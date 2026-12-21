@@ -256,7 +256,9 @@ mod tests {
         let l = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = l.local_addr().unwrap();
         drop(l);
-        assert!(tcp_connect_rtt(addr, Duration::from_millis(500)).await.is_some());
+        // Windows retries SYNs to a closed local port for ~2 s before reporting "refused".
+        let limit = Duration::from_millis(if cfg!(windows) { 4000 } else { 500 });
+        assert!(tcp_connect_rtt(addr, limit).await.is_some());
 
         let cancel = CancellationToken::new();
         let c2 = cancel.clone();

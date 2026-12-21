@@ -36,7 +36,7 @@ jobs:
         env:
           VITE_API_BASE: ${{ vars.MR_API_BASE }}
       - name: Rust tests (types, engine, extras, app shell)
-        run: cargo test --workspace
+        run: cargo test --workspace --no-fail-fast
         shell: bash
       - name: Build desktop app (no bundle)
         run: cargo build -p matchready --release
@@ -93,4 +93,4 @@ jobs:
         env:
           VITE_API_BASE: ${{ vars.MR_API_BASE }}
       - working-directory: site
-        run: npx playwright install --with-deps chromium && npm run test:only
+        run: npx playwright install --with-deps chromium && npm test
