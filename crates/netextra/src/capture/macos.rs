@@ -13,7 +13,12 @@ use std::time::Duration;
 /// `max` seconds pass, or if tcpdump dies. The file is then handed back to the user.
 const ROOT_SCRIPT: &str = r#"#!/bin/sh
 OUT="$1"; SENT="$2"; MAX="$3"; IFACE="$4"; OWNER="$5"
-/usr/sbin/tcpdump -i "$IFACE" -n -s 96 -U -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" &
+# The iPhone USB mirror (rvi*) puts Apple's ~156-byte PKTAP header in front of every packet,
+# so it needs a larger snapshot to reach the IP/UDP headers; other adapters keep 96 bytes.
+case "$IFACE" in
+  rvi*) /usr/sbin/tcpdump -i "$IFACE" -n -s 512 -U -w "$OUT" >/dev/null 2>"$OUT.log" & ;;
+  *)    /usr/sbin/tcpdump -i "$IFACE" -n -s 96 -U -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" & ;;
+esac
 PID=$!
 i=0
 while [ -f "$SENT" ] && [ "$i" -lt "$MAX" ] && kill -0 "$PID" 2>/dev/null; do
