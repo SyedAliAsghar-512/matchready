@@ -281,6 +281,34 @@ fn server_from(ip: IpAddr, region: RegionId, kind: &str, info: Option<&IpOwnerIn
     }
 }
 
+/// Recognise capture files: classic pcap (µs or ns, either byte order) and pcapng.
+pub fn capture_kind(b: &[u8]) -> Option<&'static str> {
+    if b.len() < 24 {
+        return None;
+    }
+    match &b[0..4] {
+        [0xd4, 0xc3, 0xb2, 0xa1] | [0xa1, 0xb2, 0xc3, 0xd4] | [0x4d, 0x3c, 0xb2, 0xa1] | [0xa1, 0xb2, 0x3c, 0x4d] => Some("pcap"),
+        [0x0a, 0x0d, 0x0d, 0x0a] => Some("pcapng"),
+        _ => None,
+    }
+}
+
+/// Analyse a capture file recorded somewhere else — for example by PCAPdroid on an Android
+/// phone (no cable needed). Only headers and timing are read; the bytes are dropped after.
+pub async fn analyze_bytes(bytes: Vec<u8>, mode: CaptureMode, setup: ConnectionSetup, a: AnalyzeOptions<'_>) -> Result<CaptureResult, AppError> {
+    if capture_kind(&bytes).is_none() {
+        return Err(AppError::new(
+            "capture-format",
+            "That file isn't a traffic recording. In PCAPdroid choose Settings › Traffic dump › PCAP file, record again and send the .pcap file.",
+        ));
+    }
+    let packets = tokio::task::spawn_blocking(move || parse_capture(std::io::Cursor::new(bytes)))
+        .await
+        .map_err(|e| AppError::new("capture-parse", e.to_string()))??;
+    let cap = CapturedPackets { packets, duration_sec: 0.0, may_duplicate: false };
+    Ok(analyze(cap, mode, setup, "phone", a).await)
+}
+
 /// Analyse captured headers into a [`CaptureResult`].
 pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: ConnectionSetup, interface_name: &str, a: AnalyzeOptions<'_>) -> CaptureResult {
     if cap.may_duplicate {
@@ -507,5 +535,48 @@ mod tests {
         assert!(!valid_iface("en0; rm -rf /"));
         assert!(!valid_iface("a'b"));
         assert!(!valid_iface(""));
+    }
+}
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use crate::capture::packets::tests::{eth_udp, pcap};
+
+    /// A phone-side recording (like PCAPdroid): the phone's VPN address talks to a game server
+    /// at ~30 packets a second each way for 60 s, plus a little DNS noise.
+    fn phone_match_capture() -> Vec<u8> {
+        let phone = [10, 215, 173, 1];
+        let server = [43, 155, 1, 2];
+        let mut frames = Vec::new();
+        let mut id = 0u16;
+        for i in 0..1800 {
+            let t = 1000.0 + i as f64 / 30.0;
+            id = id.wrapping_add(1);
+            frames.push((t, eth_udp(phone, server, 40000, 17500, 60, id)));
+            frames.push((t + 0.014, eth_udp(server, phone, 17500, 40000, 120, id)));
+        }
+        frames.push((1001.0, eth_udp(phone, [8, 8, 8, 8], 5353, 53, 40, 1)));
+        pcap(&frames, 1)
+    }
+
+    #[tokio::test]
+    async fn imports_a_phone_recording_and_finds_the_match_server() {
+        let r = analyze_bytes(phone_match_capture(), CaptureMode::Match, ConnectionSetup::PhoneCapture, AnalyzeOptions::default())
+            .await
+            .expect("analysis");
+        assert_eq!(r.setup, ConnectionSetup::PhoneCapture);
+        let s = r.match_server.expect("match server found");
+        assert_eq!(s.ip, "43.155.1.2");
+        assert!(r.duration_sec > 50.0);
+    }
+
+    #[tokio::test]
+    async fn rejects_files_that_are_not_recordings() {
+        let e = analyze_bytes(b"PK\x03\x04 this is a zip, not a pcap file at all".to_vec(), CaptureMode::Match, ConnectionSetup::PhoneCapture, AnalyzeOptions::default())
+            .await
+            .unwrap_err();
+        assert_eq!(e.code, "capture-format");
+        assert!(capture_kind(&phone_match_capture()).is_some());
     }
 }

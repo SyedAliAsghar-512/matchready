@@ -25,7 +25,7 @@ str_enum!(CheckKind { Quick => "quick", Full => "full", Deep => "deep" });
 str_enum!(Verdict { Ready => "ready", Playable => "playable", NotRecommended => "not-recommended" });
 str_enum!(Band { B2_4 => "2.4", B5 => "5", B6 => "6" });
 str_enum!(Confidence { High => "high", Medium => "medium", Low => "low" });
-str_enum!(ConnectionSetup { WiredThroughPc => "wired-through-pc", Hotspot => "hotspot", UsbMirror => "usb-mirror", Emulator => "emulator", None => "none" });
+str_enum!(ConnectionSetup { WiredThroughPc => "wired-through-pc", Hotspot => "hotspot", UsbMirror => "usb-mirror", Emulator => "emulator", PhoneCapture => "phone-capture", None => "none" });
 str_enum!(StageId { Link => "link", Router => "router", Stability => "stability", Servers => "servers", Load => "load", Route => "route", Network => "network", Phone => "phone", Wifi => "wifi", Done => "done" });
 str_enum!(Grade { APlus => "A+", A => "A", B => "B", C => "C", D => "D", F => "F" });
 

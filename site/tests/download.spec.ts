@@ -66,12 +66,13 @@ test.describe('download buttons', () => {
     await ctx.close();
   });
 
-  test('falls back to GitHub Releases when the API is unavailable', async ({ browser, baseURL }) => {
+  test('still downloads directly when the GitHub API is unavailable', async ({ browser, baseURL }) => {
     const { ctx, page } = await open(browser, UA.windows, baseURL, { fail: true });
     const primary = page.locator('[data-download="full"] [data-dl-primary]');
     await expect(page.locator('[data-download="full"] [data-dl-meta]')).toContainText('All versions on GitHub');
-    await expect(primary).toHaveAttribute('href', 'https://github.com/SyedAliAsghar-512/matchready/releases');
-    await expect(primary).toContainText('Download MatchReady');
+    await expect(primary).toHaveAttribute('href', 'https://github.com/SyedAliAsghar-512/matchready/releases/latest/download/MatchReady-Windows-Setup.exe');
+    await expect(primary).toContainText('Download for Windows');
+    await expect(page.locator('[data-download="full"] [data-dl-other]').first()).toHaveAttribute('href', /MatchReady-(Windows\.msi|macOS\.dmg)$/);
     await ctx.close();
   });
 });

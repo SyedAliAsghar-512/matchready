@@ -8,7 +8,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, here, 'VITE_'), ...process.env };
-  const apiBase = env.VITE_API_BASE ?? 'https://matchready-api.workers.dev';
+  const apiBase = env.VITE_API_BASE || 'https://matchready-api.aligee512.workers.dev';
 
   return {
     root: here,

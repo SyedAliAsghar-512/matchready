@@ -42,6 +42,8 @@ pub use ua::device_label;
 pub const PAGE_HTML: &str = include_str!("../../assets/phone.html");
 /// Largest screenshot accepted from the phone.
 pub const MAX_UPLOAD_BYTES: usize = 15 * 1024 * 1024;
+/// Largest traffic recording accepted from the phone.
+pub const MAX_CAPTURE_BYTES: usize = 80 * 1024 * 1024;
 /// A ping without an echo after this long counts as lost.
 const LOSS_TIMEOUT: Duration = Duration::from_millis(1000);
 
@@ -57,6 +59,8 @@ pub enum PhoneMode {
     Room,
     /// Only the screenshot upload.
     UploadScreenshot,
+    /// Only the capture-file upload (PCAPdroid recording from an Android phone).
+    UploadCapture,
 }
 
 impl PhoneMode {
@@ -67,6 +71,7 @@ impl PhoneMode {
             PhoneMode::SpikeHunter => "spike-hunter",
             PhoneMode::Room => "room",
             PhoneMode::UploadScreenshot => "upload-screenshot",
+            PhoneMode::UploadCapture => "upload-capture",
         }
     }
     /// Parse a wire name.
@@ -76,6 +81,7 @@ impl PhoneMode {
             "spike-hunter" => Some(PhoneMode::SpikeHunter),
             "room" => Some(PhoneMode::Room),
             "upload-screenshot" => Some(PhoneMode::UploadScreenshot),
+            "upload-capture" => Some(PhoneMode::UploadCapture),
             _ => None,
         }
     }
@@ -165,6 +171,14 @@ pub enum PhoneEvent {
     Done(PhoneTestResult),
     /// A screenshot uploaded from the phone (PNG / JPEG / HEIC / WebP bytes).
     Screenshot(Vec<u8>),
+    /// A traffic recording uploaded from the phone (pcap / pcapng), with what it contains:
+    /// `"match"` or `"server-list"`.
+    CaptureFile {
+        /// File bytes.
+        bytes: Vec<u8>,
+        /// "match" | "server-list".
+        mode: String,
+    },
     /// The server stopped (`"expired"`, `"stopped"` or `"server-error"`).
     Closed {
         /// Why it stopped.
@@ -316,7 +330,7 @@ fn router(shared: Arc<Shared>) -> Router {
     Router::new()
         .route("/p/{token}", get(page))
         .route("/p/{token}/ws", get(ws_handler))
-        .route("/p/{token}/upload", post(upload).layer(DefaultBodyLimit::max(MAX_UPLOAD_BYTES + 64 * 1024)))
+        .route("/p/{token}/upload", post(upload).layer(DefaultBodyLimit::max(MAX_CAPTURE_BYTES + 64 * 1024)))
         .fallback(not_found)
         .with_state(shared)
 }
@@ -389,6 +403,8 @@ async fn upload(State(sh): State<Arc<Shared>>, Path(token): Path<String>, mut mp
     if !ct_eq(&token, &sh.token) {
         return not_found().await;
     }
+    let mut file: Option<Vec<u8>> = None;
+    let mut kind = String::from("match");
     loop {
         let field = match mp.next_field().await {
             Ok(Some(f)) => f,
@@ -401,11 +417,19 @@ async fn upload(State(sh): State<Arc<Shared>>, Path(token): Path<String>, mut mp
                 );
             }
         };
+        if field.name() == Some("kind") {
+            if let Ok(t) = field.text().await {
+                if t == "server-list" || t == "match" {
+                    kind = t;
+                }
+            }
+            continue;
+        }
         if field.name() != Some("file") && field.file_name().is_none() {
             continue;
         }
-        let bytes = match field.bytes().await {
-            Ok(b) => b,
+        match field.bytes().await {
+            Ok(b) => file = Some(b.to_vec()),
             Err(e) => {
                 let too_big = e.status() == StatusCode::PAYLOAD_TOO_LARGE;
                 return json_response(
@@ -413,18 +437,28 @@ async fn upload(State(sh): State<Arc<Shared>>, Path(token): Path<String>, mut mp
                     json!({"ok": false, "error": if too_big { "too-large" } else { "bad-upload" }}),
                 );
             }
-        };
+        }
+    }
+    let Some(bytes) = file else {
+        return json_response(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "no-file"}));
+    };
+    if image_kind(&bytes).is_some() {
         if bytes.len() > MAX_UPLOAD_BYTES {
             return json_response(StatusCode::PAYLOAD_TOO_LARGE, json!({"ok": false, "error": "too-large"}));
         }
-        if image_kind(&bytes).is_none() {
-            return json_response(StatusCode::UNSUPPORTED_MEDIA_TYPE, json!({"ok": false, "error": "not-an-image"}));
-        }
-        sh.emit(PhoneEvent::Screenshot(bytes.to_vec())).await;
-        return json_response(StatusCode::OK, json!({"ok": true}));
+        sh.emit(PhoneEvent::Screenshot(bytes)).await;
+        return json_response(StatusCode::OK, json!({"ok": true, "kind": "image"}));
     }
-    json_response(StatusCode::BAD_REQUEST, json!({"ok": false, "error": "no-file"}))
+    if crate::capture::capture_kind(&bytes).is_some() {
+        if bytes.len() > MAX_CAPTURE_BYTES {
+            return json_response(StatusCode::PAYLOAD_TOO_LARGE, json!({"ok": false, "error": "too-large"}));
+        }
+        sh.emit(PhoneEvent::CaptureFile { bytes, mode: kind }).await;
+        return json_response(StatusCode::OK, json!({"ok": true, "kind": "capture"}));
+    }
+    json_response(StatusCode::UNSUPPORTED_MEDIA_TYPE, json!({"ok": false, "error": "not-an-image"}))
 }
+
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PhaseKind {
@@ -591,7 +625,7 @@ async fn session_loop(mut socket: WebSocket, sh: Arc<Shared>, ua: String) {
                             PhoneMode::Test => (PhaseKind::Test, cfg.test_secs, cfg.test_interval_ms),
                             PhoneMode::SpikeHunter => (PhaseKind::Spike, cfg.spike_secs.clamp(120, 300), cfg.spike_interval_ms),
                             PhoneMode::Room => (PhaseKind::Room, cfg.room_secs, cfg.test_interval_ms),
-                            PhoneMode::UploadScreenshot => {
+                            PhoneMode::UploadScreenshot | PhoneMode::UploadCapture => {
                                 let _ = send_json(&mut socket, json!({"type": "error", "error": "upload-only"})).await;
                                 continue;
                             }
@@ -802,7 +836,7 @@ mod tests {
 
     #[test]
     fn modes_round_trip() {
-        for m in [PhoneMode::Test, PhoneMode::SpikeHunter, PhoneMode::Room, PhoneMode::UploadScreenshot] {
+        for m in [PhoneMode::Test, PhoneMode::SpikeHunter, PhoneMode::Room, PhoneMode::UploadScreenshot, PhoneMode::UploadCapture] {
             assert_eq!(PhoneMode::parse(m.as_str()), Some(m));
             assert_eq!(serde_json::to_value(m).unwrap(), serde_json::Value::String(m.as_str().into()));
         }

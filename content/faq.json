@@ -54,6 +54,10 @@
       "a": "An Advanced feature that finds the real game server you are playing on. Your phone's traffic passes through your PC, and MatchReady watches only the addresses and timing of the packets, the same information your router sees, never their contents. It then shows the server's owner and city and can watch your ping live during the match. It never changes or redirects game traffic and never sends anything to the game server."
     },
     {
+      "q": "Can I use Find my server with an Android phone and no Ethernet cable?",
+      "a": "Yes. Install PCAPdroid on the phone (free and open source, on Google Play, no root needed). In PCAPdroid set Traffic dump to PCAP file and Target app to PUBG MOBILE, tap Start, then play one TDM or open the in-game server list twice. Tap Stop, then scan the QR code in MatchReady and send the saved .pcap file. MatchReady finds the exact server, its data center and your ping, the same as with a cable. PCAPdroid only records which servers the game talks to on your phone; it doesn't change your game traffic. Turn it off after the test. This works on both Mac and Windows."
+    },
+    {
       "q": "How do I set up a fully wired test?",
       "a": "Best setup: phone on a USB-C Ethernet adapter, cable into a second Ethernet port on your PC (a USB Ethernet adapter works), and the PC on a cable to the router. MatchReady walks you through turning on Internet Sharing on Mac or Windows. If you cannot wire the phone, a PC hotspot works but adds Wi-Fi delay. iPhone with a Mac can use a USB cable. A fully wired test gives the most exact ping, and ISPs take it seriously."
     },

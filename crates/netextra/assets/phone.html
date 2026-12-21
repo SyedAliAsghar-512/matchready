@@ -94,6 +94,10 @@ canvas { display: block; width: 100%; height: 120px; }
 .drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 140px; margin-top: 12px;
   border: 1px dashed var(--line-strong); border-radius: var(--r); background: var(--bg-3); color: var(--text-2); font-size: 14px; text-align: center; padding: 12px; }
 .drop img { max-width: 100%; max-height: 260px; border-radius: var(--r-sm); }
+.kind { border: 0; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.kind legend { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); margin-bottom: 6px; }
+.kind label { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-3); font-size: 15px; }
+.kind input { accent-color: var(--accent); width: 18px; height: 18px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 [hidden] { display: none !important; }
 footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px 12px 0; }
@@ -132,8 +136,13 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
   </section>
 
   <section class="card" id="upload" hidden>
-    <h1>Send a screenshot</h1>
-    <p>Open the server list in the game so the ping numbers show, take a screenshot, then pick it here.</p>
+    <h1 id="upTitle">Send a screenshot</h1>
+    <p id="upText">Open the server list in the game so the ping numbers show, take a screenshot, then pick it here.</p>
+    <fieldset class="kind" id="kindBox" hidden>
+      <legend>What did you record?</legend>
+      <label><input type="radio" name="kind" value="match" checked> A TDM match</label>
+      <label><input type="radio" name="kind" value="server-list"> The server list, opened twice</label>
+    </fieldset>
     <label class="drop" id="drop" for="file">
       <span id="dropText">Tap to choose a screenshot</span>
       <img id="preview" alt="Selected screenshot" hidden>
@@ -217,9 +226,17 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
 
   function setupMode() {
     var t = $("introTitle"), x = $("introText"), b = $("startBtn");
-    $("upload").hidden = MODE !== "upload-screenshot";
-    $("connCard").hidden = MODE === "upload-screenshot";
-    $("intro").hidden = MODE === "upload-screenshot";
+    var UP = MODE === "upload-screenshot" || MODE === "upload-capture";
+    $("upload").hidden = !UP;
+    $("connCard").hidden = UP;
+    $("intro").hidden = UP;
+    if (MODE === "upload-capture") {
+      $("upTitle").textContent = "Send the PCAPdroid file";
+      $("upText").textContent = "Pick the .pcap file PCAPdroid saved (usually in Downloads), say what you recorded, then send it to your PC.";
+      $("kindBox").hidden = false;
+      $("file").setAttribute("accept", "*/*");
+      $("dropText").textContent = "Tap to choose the .pcap file";
+    }
     $("roomBox").hidden = MODE !== "room";
     $("spikeBtn").hidden = MODE !== "test";
     if (MODE === "spike-hunter") {
@@ -234,6 +251,8 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
       b.textContent = "Test this spot";
     } else if (MODE === "upload-screenshot") {
       $("sub").textContent = "Send a screenshot";
+    } else if (MODE === "upload-capture") {
+      $("sub").textContent = "Find my server";
     } else {
       t.textContent = "Phone to PC test";
       x.textContent = "Keep this page open and the screen on. The test takes " + testSecs + " seconds.";
@@ -353,7 +372,7 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
       case "rtt": onRtt(m); break;
       case "result": showResult(m); break;
       case "cancelled":
-        running = false; phase = null; keepAwake(false); $("live").hidden = true; $("intro").hidden = MODE === "upload-screenshot"; break;
+        running = false; phase = null; keepAwake(false); $("live").hidden = true; $("intro").hidden = MODE === "upload-screenshot" || MODE === "upload-capture"; break;
       case "busy": break;
       case "bye": serverClosed = true; setStatus("lost", "Test closed on PC"); disableAll(); break;
       case "error": break;
@@ -415,6 +434,13 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
     var f = this.files && this.files[0];
     $("upMsg").textContent = "";
     if (!f) { return; }
+    if (MODE === "upload-capture") {
+      if (f.size > 80 * 1024 * 1024) { $("upMsg").textContent = "This file is bigger than 80 MB. In PCAPdroid, set Target app to PUBG MOBILE and record just one match."; return; }
+      chosen = f;
+      $("dropText").textContent = (f.name || "Recording") + " · " + (f.size / 1048576).toFixed(1) + " MB · tap to change";
+      $("sendBtn").disabled = false;
+      return;
+    }
     if (f.size > 15 * 1024 * 1024) { $("upMsg").textContent = "This picture is bigger than 15 MB. Take a normal screenshot instead."; return; }
     chosen = f;
     var img = $("preview");
@@ -424,16 +450,21 @@ footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px
   });
   $("sendBtn").onclick = function () {
     if (!chosen) { return; }
-    var fd = new FormData(); fd.append("file", chosen, chosen.name || "screenshot");
+    var fd = new FormData();
+    if (MODE === "upload-capture") {
+      var k = document.querySelector('input[name="kind"]:checked');
+      fd.append("kind", k ? k.value : "match");
+    }
+    fd.append("file", chosen, chosen.name || (MODE === "upload-capture" ? "capture.pcap" : "screenshot"));
     var xhr = new XMLHttpRequest(), bar = $("upBar");
     bar.hidden = false; bar.firstElementChild.style.width = "0%";
     $("sendBtn").disabled = true; $("upMsg").textContent = "Sending";
     xhr.upload.onprogress = function (e) { if (e.lengthComputable) { bar.firstElementChild.style.width = (100 * e.loaded / e.total).toFixed(0) + "%"; } };
     xhr.onload = function () {
       var res = {}; try { res = JSON.parse(xhr.responseText); } catch (e) {}
-      if (xhr.status === 200 && res.ok) { $("upMsg").textContent = "Sent. Check your PC for the ping numbers."; }
-      else if (res.error === "too-large") { $("upMsg").textContent = "This picture is bigger than 15 MB."; }
-      else if (res.error === "not-an-image") { $("upMsg").textContent = "That file is not a picture. Pick a screenshot."; }
+      if (xhr.status === 200 && res.ok) { $("upMsg").textContent = res.kind === "capture" ? "Sent. Your PC is reading the recording now." : "Sent. Check your PC for the ping numbers."; }
+      else if (res.error === "too-large") { $("upMsg").textContent = MODE === "upload-capture" ? "This file is too big. Record just one match." : "This picture is bigger than 15 MB."; }
+      else if (res.error === "not-an-image") { $("upMsg").textContent = MODE === "upload-capture" ? "That file isn't a PCAPdroid recording. In PCAPdroid choose Traffic dump › PCAP file and record again." : "That file is not a picture. Pick a screenshot."; }
       else if (xhr.status === 404) { $("upMsg").textContent = "This link has expired. Scan the new QR code on your PC."; }
       else { $("upMsg").textContent = "Could not send. Try again."; }
       $("sendBtn").disabled = false;

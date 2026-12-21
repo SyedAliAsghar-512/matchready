@@ -22,7 +22,7 @@ import type { Ctx } from "../router";
 
 const KINDS = ["match", "region-test"] as const;
 const MODES = ["tdm", "classic", "arena", "unknown"] as const;
-const SETUPS = ["wired-through-pc", "hotspot", "usb-mirror", "emulator", "none"] as const;
+const SETUPS = ["wired-through-pc", "hotspot", "usb-mirror", "emulator", "phone-capture", "none"] as const;
 const REGIONS = ["me", "asia", "eu", "krjp", "na", "sa", "af"] as const;
 const REPORT_KEYS = [
   "installId",

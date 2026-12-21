@@ -22,9 +22,10 @@ WORK="$(mktemp -d)"
 trap 'hdiutil detach "$WORK/mnt" >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 echo "Working in $WORK"
 
-gh release download "$TAG" -R "$REPO" -D "$WORK" -p '*.dmg' -p '*-setup.exe'
-DMG="$(ls "$WORK"/*.dmg | head -1)"
-EXE="$(ls "$WORK"/*-setup.exe | head -1)"
+gh release download "$TAG" -R "$REPO" -D "$WORK" -p 'MatchReady_*.dmg' -p 'MatchReady_*-setup.exe' -p 'MatchReady_*.msi'
+DMG="$(ls "$WORK"/MatchReady_*.dmg | head -1)"
+EXE="$(ls "$WORK"/MatchReady_*-setup.exe | head -1)"
+MSI="$(ls "$WORK"/MatchReady_*.msi 2>/dev/null | head -1 || true)"
 [ -f "$DMG" ] && [ -f "$EXE" ] || { echo "Missing .dmg or setup .exe in the draft release"; exit 1; }
 
 # macOS update bundle: a tar.gz of the .app (same layout Tauri's updater expects)
@@ -57,6 +58,14 @@ const doc = {
 require("fs").writeFileSync(out, JSON.stringify(doc, null, 2));
 ' "$VERSION" "$NOTES" "$BASE/MatchReady.app.tar.gz" "$MAC_SIG" "$BASE/$EXE_NAME" "$WIN_SIG" "$WORK/latest.json"
 
-gh release upload "$TAG" -R "$REPO" --clobber "$TARBALL" "$TARBALL.sig" "$EXE.sig" "$WORK/latest.json"
+# Fixed-name copies: the website's direct-download buttons link to
+# releases/latest/download/<these names>, so they never change between versions.
+mkdir -p "$WORK/fixed"
+cp "$DMG" "$WORK/fixed/MatchReady-macOS.dmg"
+cp "$EXE" "$WORK/fixed/MatchReady-Windows-Setup.exe"
+FIXED=("$WORK/fixed/MatchReady-macOS.dmg" "$WORK/fixed/MatchReady-Windows-Setup.exe")
+if [ -n "$MSI" ] && [ -f "$MSI" ]; then cp "$MSI" "$WORK/fixed/MatchReady-Windows.msi"; FIXED+=("$WORK/fixed/MatchReady-Windows.msi"); fi
+
+gh release upload "$TAG" -R "$REPO" --clobber "$TARBALL" "$TARBALL.sig" "$EXE.sig" "$WORK/latest.json" "${FIXED[@]}"
 gh release edit "$TAG" -R "$REPO" --draft=false --latest
 echo "Published $TAG. Apps check https://github.com/$REPO/releases/latest/download/latest.json for updates."

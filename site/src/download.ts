@@ -1,5 +1,5 @@
 // Download buttons: detect the visitor's OS and pick the right installer from the latest GitHub release.
-import { RELEASES_URL } from './config';
+import { DIRECT, RELEASES_URL } from './config';
 import { clear, h } from './lib/dom';
 import { formatBytes, formatDate } from './lib/format';
 import {
@@ -79,19 +79,38 @@ function render(root: HTMLElement, os: OS, release: Release | null) {
   root.dataset.os = os;
   clear(othersEl);
 
+  // GitHub's release lookup is limited to 60 requests an hour per address, and many players
+  // in Pakistan share one address. Without it, the buttons still download directly through
+  // the fixed file names every release carries.
+  const picked: PickedAssets = release
+    ? pickAssets(release)
+    : {
+        mac: { name: 'MatchReady-macOS.dmg', size: 0, browser_download_url: DIRECT.mac },
+        winExe: { name: 'MatchReady-Windows-Setup.exe', size: 0, browser_download_url: DIRECT.winExe },
+        winMsi: { name: 'MatchReady-Windows.msi', size: 0, browser_download_url: DIRECT.winMsi },
+      };
   if (!release) {
-    // API unavailable or rate limited: plain link to GitHub Releases.
-    primaryEl.href = RELEASES_URL;
-    primaryEl.dataset.asset = '';
-    labelEl.textContent = 'Download MatchReady';
-    subEl.textContent = 'From GitHub Releases';
+    const p = plan(os, picked);
+    if (p.primary) {
+      primaryEl.href = p.primary.href;
+      primaryEl.dataset.asset = p.primary.asset?.name ?? '';
+      labelEl.textContent = p.primary.label;
+      subEl.textContent = p.primary.sub;
+      primaryEl.hidden = false;
+    } else {
+      primaryEl.hidden = true;
+    }
+    for (const o of p.others) {
+      othersEl.append(h('li', null, h('a', { href: o.href, 'data-dl-other': o.ext }, o.text)));
+    }
     clear(metaEl);
     metaEl.append('Free. No account. ', h('a', { href: RELEASES_URL }, 'All versions on GitHub'));
-    noteEl.hidden = true;
+    noteEl.hidden = !p.note;
+    noteEl.textContent = p.note ?? '';
     return;
   }
 
-  const p = plan(os, pickAssets(release));
+  const p = plan(os, picked);
   if (p.primary) {
     primaryEl.href = p.primary.href;
     primaryEl.dataset.asset = p.primary.asset?.name ?? '';

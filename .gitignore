@@ -17,3 +17,7 @@ site/previews/
 app/test-results/
 app/playwright-report/
 backend/.wrangler/
+# Public build settings (not secrets)
+!site/.env.production
+!app/.env.production
+target-stable/

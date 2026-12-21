@@ -121,6 +121,18 @@ pub async fn phone_session_start<R: Runtime>(app: AppHandle<R>, state: State<'_,
                         }
                     }
                 }
+                PhoneEvent::CaptureFile { bytes, mode } => {
+                    let _ = handle.emit("phone://capture-received", serde_json::json!({ "bytes": bytes.len(), "mode": mode }));
+                    let Some(st) = handle.try_state::<AppState>() else { continue };
+                    match analyze_recording(&st, bytes, &mode).await {
+                        Ok(result) => {
+                            let _ = handle.emit("phone://capture", result);
+                        }
+                        Err(e) => {
+                            let _ = handle.emit("phone://error", e);
+                        }
+                    }
+                }
                 PhoneEvent::Closed { reason } => {
                     let _ = handle.emit("phone://closed", serde_json::json!({ "reason": reason }));
                 }
@@ -200,6 +212,89 @@ pub async fn capture_start<R: Runtime>(app: AppHandle<R>, state: State<'_, AppSt
     Ok(CaptureStarted { capture_id: id })
 }
 
+/// Share what a capture found (anonymous, opt-in) so the community server list grows.
+async fn share_findings(state: &AppState, result: &CaptureResult, reading: Option<GamePingReading>) {
+    let settings = state.settings.lock().get();
+    if !settings.share_anonymous {
+        return;
+    }
+    let isp = state.engine.isp(settings.city.clone(), settings.isp_override.as_deref()).await;
+    let mut reports = Vec::new();
+    if let Some(s) = &result.match_server {
+        let flow = result.flows.iter().find(|f| f.remote_ip == s.ip);
+        reports.push((s.clone(), flow.and_then(|f| f.rtt_ms), "match"));
+    }
+    for r in &result.region_servers {
+        reports.push((r.server.clone(), r.rtt_ms, "region-test"));
+    }
+    let api = state.engine.api().clone();
+    let version = state.app_version.clone();
+    let install = settings.install_id.clone();
+    let setup = result.setup;
+    tauri::async_runtime::spawn(async move {
+        for (server, rtt, kind) in reports {
+            let game_ms = reading.as_ref().and_then(|g| g.regions.iter().find(|r| r.region_id == server.region_id).and_then(|r| r.ms));
+            let rep = netcore::api::ServerReport {
+                install_id: install.clone(),
+                app_version: version.clone(),
+                ip: server.ip.clone(),
+                region_id: server.region_id,
+                kind: kind.into(),
+                mode: server.mode.clone(),
+                isp_asn: isp.asn,
+                city: isp.city.clone(),
+                setup,
+                game_ms,
+                measured_ms: None,
+                rtt_from_capture_ms: rtt,
+                at: chrono::Utc::now().to_rfc3339(),
+            };
+            let _ = api.report_server(&rep).await;
+        }
+    });
+}
+
+/// Analyse a recording made on the phone (PCAPdroid) or chosen on this computer.
+async fn analyze_recording(state: &AppState, bytes: Vec<u8>, mode: &str) -> Res<CaptureResult> {
+    let mode = match mode {
+        "server-list" => CaptureMode::ServerList,
+        _ => CaptureMode::Match,
+    };
+    let settings = state.settings.lock().get();
+    let reading = state.history.lock().recent_readings(1).ok().and_then(|mut v| v.pop());
+    let lookup = BackendLookup { engine: state.engine.clone() };
+    let city = settings.city.clone();
+    let opts = AnalyzeOptions {
+        reading: reading.as_ref(),
+        lookup: Some(&lookup),
+        user_location: None,
+        user_city: city.as_deref(),
+        default_region: Some(settings.game_region),
+        game_mode: Some("tdm"),
+        cities: None,
+    };
+    let result = capture::analyze_bytes(bytes, mode, ConnectionSetup::PhoneCapture, opts).await?;
+    share_findings(state, &result, reading).await;
+    Ok(result)
+}
+
+/// Import a .pcap / .pcapng recording (PCAPdroid on Android, or any capture tool).
+#[tauri::command]
+pub async fn capture_import(state: State<'_, AppState>, path: Option<String>, base64: Option<String>, mode: String) -> Res<CaptureResult> {
+    let bytes = if let Some(p) = path.filter(|p| !p.is_empty()) {
+        let meta = std::fs::metadata(&p).map_err(|_| AppError::new("not-found", "That file is no longer there."))?;
+        if meta.len() > netextra::phone::MAX_CAPTURE_BYTES as u64 {
+            return Err(AppError::new("too-large", "This recording is too big. Record just one match."));
+        }
+        std::fs::read(&p).map_err(|e| AppError::new("io", e.to_string()))?
+    } else if let Some(b) = base64.filter(|b| !b.is_empty()) {
+        netextra::ocr::decode_base64(&b)?
+    } else {
+        return Err(AppError::new("capture-input", "Choose the recording first."));
+    };
+    analyze_recording(&state, bytes, &mode).await
+}
+
 #[tauri::command]
 pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res<CaptureResult> {
     let session = state
@@ -222,46 +317,9 @@ pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res
         game_mode: Some("tdm"),
         cities: None,
     };
-    let setup = session.options().setup;
     let result = session.stop_and_analyze(opts).await?;
 
-    // Share what we found (anonymous, opt-in) so the community server list grows.
-    if settings.share_anonymous {
-        let isp = state.engine.isp(settings.city.clone(), settings.isp_override.as_deref()).await;
-        let mut reports = Vec::new();
-        if let Some(s) = &result.match_server {
-            let flow = result.flows.iter().find(|f| f.remote_ip == s.ip);
-            reports.push((s.clone(), flow.and_then(|f| f.rtt_ms), "match"));
-        }
-        for r in &result.region_servers {
-            reports.push((r.server.clone(), r.rtt_ms, "region-test"));
-        }
-        let api = state.engine.api().clone();
-        let version = state.app_version.clone();
-        let install = settings.install_id.clone();
-        let game = reading.clone();
-        tauri::async_runtime::spawn(async move {
-            for (server, rtt, kind) in reports {
-                let game_ms = game.as_ref().and_then(|g| g.regions.iter().find(|r| r.region_id == server.region_id).and_then(|r| r.ms));
-                let rep = netcore::api::ServerReport {
-                    install_id: install.clone(),
-                    app_version: version.clone(),
-                    ip: server.ip.clone(),
-                    region_id: server.region_id,
-                    kind: kind.into(),
-                    mode: server.mode.clone(),
-                    isp_asn: isp.asn,
-                    city: isp.city.clone(),
-                    setup,
-                    game_ms,
-                    measured_ms: None,
-                    rtt_from_capture_ms: rtt,
-                    at: chrono::Utc::now().to_rfc3339(),
-                };
-                let _ = api.report_server(&rep).await;
-            }
-        });
-    }
+    share_findings(&state, &result, reading).await;
     Ok(result)
 }
 
