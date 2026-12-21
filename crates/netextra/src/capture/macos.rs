@@ -249,6 +249,63 @@ pub async fn rvictl_start(udid: &str) -> Result<(), AppError> {
     }
 }
 
+/// Turn a USB serial number into an iPhone UDID: newer devices report 24 hex digits that
+/// need a dash after the first 8 ("00008150-0019…"); older ones use the 40-digit form as is.
+pub fn udid_from_serial(serial: &str) -> Option<String> {
+    let s = serial.trim();
+    if !s.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match s.len() {
+        24 => Some(format!("{}-{}", &s[..8], &s[8..])),
+        40 => Some(s.to_string()),
+        _ => None,
+    }
+}
+
+fn collect_iphones(v: &serde_json::Value, out: &mut Vec<String>) {
+    match v {
+        serde_json::Value::Object(m) => {
+            let name = m.get("_name").and_then(|n| n.as_str()).unwrap_or("");
+            if name.contains("iPhone") || name.contains("iPad") {
+                if let Some(u) = m.get("serial_num").and_then(|n| n.as_str()).and_then(udid_from_serial) {
+                    if !out.contains(&u) {
+                        out.push(u);
+                    }
+                }
+            }
+            for child in m.values() {
+                collect_iphones(child, out);
+            }
+        }
+        serde_json::Value::Array(a) => a.iter().for_each(|c| collect_iphones(c, out)),
+        _ => {}
+    }
+}
+
+/// UDIDs of iPhones / iPads plugged in by USB (read from System Information; no Xcode needed).
+pub async fn connected_iphones() -> Vec<String> {
+    let Ok(out) = run_cmd("/usr/sbin/system_profiler", &["SPUSBDataType", "-json"], Duration::from_secs(25)).await else { return vec![] };
+    let Ok(v) = serde_json::from_str::<serde_json::Value>(&out.stdout) else { return vec![] };
+    let mut found = Vec::new();
+    collect_iphones(&v, &mut found);
+    found
+}
+
+/// If an iPhone is plugged in and no `rvi` mirror exists yet, start one (`rvictl -s`, no admin).
+pub async fn ensure_iphone_mirror() -> Option<String> {
+    let have = run_cmd("/sbin/ifconfig", &["-l"], Duration::from_secs(5)).await.ok()?;
+    if have.stdout.split_whitespace().any(|i| i.starts_with("rvi")) {
+        return None;
+    }
+    for udid in connected_iphones().await {
+        if rvictl_start(&udid).await.is_ok() {
+            return Some(udid);
+        }
+    }
+    None
+}
+
 /// Remove the iPhone USB mirror interface (`rvictl -x <udid>`).
 pub async fn rvictl_stop(udid: &str) -> Result<(), AppError> {
     if !valid_udid(udid) {
@@ -282,6 +339,17 @@ mod tests {
         assert!(build_interfaces(&no_bridge, &ports, Some("en0")).iter().find(|i| i.suggested).unwrap().name == "rvi0");
         let plain: Vec<_> = no_bridge.iter().filter(|b| b.0 != "rvi0").cloned().collect();
         assert!(build_interfaces(&plain, &ports, Some("en0")).iter().find(|i| i.suggested).unwrap().name == "en0");
+    }
+
+    #[test]
+    fn udid_from_usb_serial() {
+        assert_eq!(udid_from_serial("000081500019493E0112401C").as_deref(), Some("00008150-0019493E0112401C"));
+        assert_eq!(udid_from_serial(&"a".repeat(40)).as_deref(), Some("a".repeat(40).as_str()));
+        assert!(udid_from_serial("not-a-serial").is_none());
+        let json: serde_json::Value = serde_json::from_str(r#"{"SPUSBDataType":[{"_items":[{"_name":"iPhone","serial_num":"000081500019493E0112401C"},{"_name":"USB Keyboard","serial_num":"123"}]}]}"#).unwrap();
+        let mut out = vec![];
+        collect_iphones(&json, &mut out);
+        assert_eq!(out, vec!["00008150-0019493E0112401C".to_string()]);
     }
 
     #[test]

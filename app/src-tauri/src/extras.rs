@@ -20,6 +20,31 @@ pub struct ExtrasState {
     pub captures: tokio::sync::Mutex<HashMap<String, CaptureSession>>,
     /// Last screen / phone screenshot, kept in memory only (for the report proof image).
     pub last_screenshot: parking_lot::Mutex<Option<Vec<u8>>>,
+    /// Last capture result, so a game ping typed afterwards can be attached to its servers.
+    pub last_capture: parking_lot::Mutex<Option<(std::time::Instant, CaptureResult)>>,
+}
+
+/// After the player types the ping the game showed, attach it to the servers the last capture
+/// (within 30 minutes) found in that region, and share it if sharing is on.
+pub async fn attach_game_ping(state: &AppState, reading: &GamePingReading) {
+    let recent = state
+        .extras
+        .last_capture
+        .lock()
+        .as_ref()
+        .filter(|(t, _)| t.elapsed() < std::time::Duration::from_secs(30 * 60))
+        .map(|(_, r)| r.clone());
+    let Some(result) = recent else { return };
+    let mut matched = result.clone();
+    matched.region_servers.retain(|r| reading.regions.iter().any(|g| g.region_id == r.region_id && g.ms.is_some()));
+    if let Some(ms) = &matched.match_server {
+        if !reading.regions.iter().any(|g| g.region_id == ms.region_id && g.ms.is_some()) {
+            matched.match_server = None;
+        }
+    }
+    if matched.match_server.is_some() || !matched.region_servers.is_empty() {
+        share_findings(state, &matched, Some(reading.clone())).await;
+    }
 }
 
 /// Wi-Fi scanning for the engine's check.
@@ -191,6 +216,23 @@ pub async fn capture_start<R: Runtime>(app: AppHandle<R>, state: State<'_, AppSt
         "server-list" => CaptureMode::ServerList,
         _ => return Err(AppError::new("capture-mode", "Unknown capture mode.")),
     };
+    // The PC's own internet adapter never carries the phone's traffic (unless the game runs in
+    // an emulator on this PC), so stop here with a clear explanation instead of an empty result.
+    let own = state.engine.environment().await.link.interface_name;
+    if setup != ConnectionSetup::Emulator && !own.is_empty() && own == interface_name {
+        return Err(AppError::new(
+            "phone-not-through-pc",
+            "Your phone's game traffic doesn't go through this adapter: it's this computer's own internet connection. \
+             iPhone: plug it in by cable and pick \"iPhone over USB (rvi0)\". Android without a cable: use the PCAPdroid option. \
+             Or connect the phone through this computer with a cable or hotspot first.",
+        ));
+    }
+    if setup == ConnectionSetup::UsbMirror && !interface_name.starts_with("rvi") {
+        return Err(AppError::new(
+            "pick-iphone-adapter",
+            "For an iPhone on a USB cable, pick the adapter \"iPhone over USB (rvi0)\". If it isn't listed, unlock the iPhone, tap Trust, and refresh.",
+        ));
+    }
     let session = capture::start_capture(CaptureOptions { mode, interface_name, setup, max_secs: None }).await?;
     let id = session.id().to_string();
     state.extras.captures.lock().await.insert(id.clone(), session);
@@ -274,6 +316,7 @@ async fn analyze_recording(state: &AppState, bytes: Vec<u8>, mode: &str) -> Res<
         cities: None,
     };
     let result = capture::analyze_bytes(bytes, mode, ConnectionSetup::PhoneCapture, opts).await?;
+    *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
     share_findings(state, &result, reading).await;
     Ok(result)
 }
@@ -319,6 +362,7 @@ pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res
     };
     let result = session.stop_and_analyze(opts).await?;
 
+    *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
     share_findings(&state, &result, reading).await;
     Ok(result)
 }

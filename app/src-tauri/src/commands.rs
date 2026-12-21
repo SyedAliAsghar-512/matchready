@@ -323,8 +323,12 @@ pub async fn get_servers(state: State<'_, AppState>, region_id: Option<RegionId>
 }
 
 #[tauri::command]
-pub fn save_game_reading(state: State<'_, AppState>, reading: GamePingReading) -> Res<()> {
+pub async fn save_game_reading(state: State<'_, AppState>, reading: GamePingReading) -> Res<()> {
+    if reading.regions.iter().any(|r| r.ms.map(|m| !(1.0..=999.0).contains(&m)).unwrap_or(false)) {
+        return Err(AppError::new("bad-ping", "Game ping must be between 1 and 999 ms."));
+    }
     state.history.lock().save_reading(&reading)?;
+    crate::extras::attach_game_ping(&state, &reading).await;
     // Update calibration offsets from the latest estimates we have for each region.
     let latest = state.reports.lock().values().max_by(|a, b| a.started_at.cmp(&b.started_at)).cloned();
     if let Some(report) = latest {

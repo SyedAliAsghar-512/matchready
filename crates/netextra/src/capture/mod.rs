@@ -31,7 +31,7 @@ pub use regions::{
 };
 
 #[cfg(target_os = "macos")]
-pub use macos::{rvictl_instructions, rvictl_start, rvictl_stop};
+pub use macos::{connected_iphones, ensure_iphone_mirror, rvictl_instructions, rvictl_start, rvictl_stop, udid_from_serial};
 
 use crate::util::{now_iso, random_hex, round_to};
 use mrtypes::{AppError, CaptureResult, CapturedFlow, Confidence, ConnectionSetup, GamePingReading, GameServer, RegionId, RegionServerFinding};
@@ -136,6 +136,8 @@ type PlatformCapture = windows::Platform;
 pub async fn list_interfaces() -> Result<Vec<CaptureInterface>, AppError> {
     #[cfg(target_os = "macos")]
     {
+        // A plugged-in iPhone needs Apple's USB mirror (rvi0) before it can be captured.
+        let _ = macos::ensure_iphone_mirror().await;
         macos::list_interfaces().await
     }
     #[cfg(windows)]
@@ -281,6 +283,20 @@ fn server_from(ip: IpAddr, region: RegionId, kind: &str, info: Option<&IpOwnerIn
     }
 }
 
+/// Addresses on a home or carrier network (private, CGNAT, link-local): the devices on this side.
+fn is_local_address(ip: &IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v) => {
+            let o = v.octets();
+            v.is_private() || v.is_link_local() || (o[0] == 100 && (64..128).contains(&o[1]))
+        }
+        IpAddr::V6(v) => {
+            let s = v.segments()[0];
+            (s & 0xfe00) == 0xfc00 || (s & 0xffc0) == 0xfe80
+        }
+    }
+}
+
 /// Recognise capture files: classic pcap (µs or ns, either byte order) and pcapng.
 pub fn capture_kind(b: &[u8]) -> Option<&'static str> {
     if b.len() < 24 {
@@ -319,6 +335,8 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
     let end = cap.packets.last().map(|p| p.ts).unwrap_or(0.0);
     let duration = cap.duration_sec.max(end - start);
     let flows = build_flows(&cap.packets);
+    let local_devices: std::collections::HashSet<IpAddr> =
+        cap.packets.iter().flat_map(|p| [p.src, p.dst]).filter(is_local_address).collect();
     let cities: &CitiesConfig = match a.cities {
         Some(c) => c,
         None => builtin_cities(),
@@ -443,6 +461,17 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
                     if unplaced == 1 { "" } else { "s" }
                 ));
             }
+        }
+    }
+    if result.match_server.is_none() && result.region_servers.is_empty() && !cap.packets.is_empty() {
+        notes.push(format!("Recorded {} packets.", cap.packets.len()));
+        if local_devices.len() <= 1 {
+            notes.push(
+                "Only one device's traffic was seen, so the phone's game traffic did not pass through this adapter. \
+                 iPhone: plug it in by cable and choose \"iPhone over USB (rvi0)\". Android without a cable: use the PCAPdroid option. \
+                 Or connect the phone through this computer with a cable or hotspot."
+                    .into(),
+            );
         }
     }
     result.notes = notes;

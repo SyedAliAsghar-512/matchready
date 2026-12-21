@@ -11,6 +11,7 @@ import { REGION_NAME } from '../../lib/config';
 import { cls, ms } from '../../lib/format';
 import { PhoneCaptureIllus, SetupDiagram } from '../../components/illus';
 import { QrBox } from '../../components/QrBox';
+import { GamePingAsk } from '../../components/GamePingAsk';
 import { Choice, IC, Note, Spinner, Status } from '../../components/ui';
 
 type Setup = Exclude<ConnectionSetup, 'none'>;
@@ -94,8 +95,17 @@ export function FindServer() {
     if (step !== 2 || setup === 'phone-capture') return;
     api.captureInterfaces().then((l) => {
       setIfaces(l);
-      const pref = setup === 'usb-mirror' ? l.find((x) => x.kind === 'usb') : setup === 'emulator' ? l.find((x) => x.kind === 'wifi' || x.kind === 'ethernet') : l.find((x) => x.suggested);
-      setIface((pref ?? l[0])?.name ?? '');
+      const own = env?.link.interfaceName;
+      const isMirror = (x: CaptureInterface) => x.kind === 'usb-mirror' || x.name.startsWith('rvi');
+      const pref =
+        setup === 'usb-mirror'
+          ? l.find(isMirror)
+          : setup === 'emulator'
+            ? l.find((x) => x.name === own) ?? l.find((x) => x.kind === 'wifi' || x.kind === 'ethernet')
+            : l.find((x) => x.suggested && x.name !== own) ?? l.find((x) => x.name !== own && x.kind !== 'wifi' && x.kind !== 'ethernet');
+      // Never fall back to this computer's own internet adapter: it can't see the phone.
+      setIface(pref?.name ?? (setup === 'emulator' ? l[0]?.name ?? '' : ''));
+      if (setup === 'usb-mirror' && !pref) setError('No iPhone found on USB. Plug it in, unlock it, tap Trust, then go back and try again.');
     }).catch((e) => setError(errorMessage(e)));
   }, [step, setup]);
 
@@ -107,7 +117,9 @@ export function FindServer() {
   const turnOnSharing = async () => {
     setSharingBusy(true);
     try {
-      const r = await api.sharingStart('en0', ifaces.find((x) => x.suggested)?.name ?? 'en7');
+      const from = env?.link.interfaceName || 'en0';
+      const to = ifaces.find((x) => x.suggested && x.name !== from)?.name ?? ifaces.find((x) => x.name !== from)?.name ?? '';
+      const r = await api.sharingStart(from, to);
       setSharing(r);
       if (r.ok) toast('Sharing is on. It will be turned off automatically when you finish.', 'good');
     } catch (e) {
@@ -580,6 +592,14 @@ function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult;
           </table>
         </details>
       )}
+      <GamePingAsk
+        defaultRegion={m?.regionId ?? result.regionServers[0]?.regionId}
+        title="What ping did the game show?"
+        hint={result.mode === 'match'
+          ? "Type the ping you saw in the match (top-left corner) or in Settings › Basic › Server, and which server it was. It's saved with this server so the community list shows real in-game ping."
+          : "Type the number the server list showed for the server you play on. It's saved with these servers and calibrates your estimates."}
+        measuredMs={game?.rttMs ?? null}
+      />
       <div className="row">
         <button className="btn" onClick={onAgain}>{phone ? 'Send another file' : 'Capture again'}</button>
         {phone && <span className="small dim">Done testing? Tap Stop in PCAPdroid if it is still running.</span>}

@@ -11,6 +11,7 @@ import { IssueCard } from '../../components/IssueCard';
 import { ConnectionMap } from './ConnectionMap';
 import { TechDetails } from './TechDetails';
 import { ShareCard } from './ShareCard';
+import { GamePingAsk } from '../../components/GamePingAsk';
 
 const CHAIN: Zone[] = ['phone', 'wifi', 'pc', 'router', 'isp', 'international', 'server'];
 const WHERE: Record<Zone, string> = {
@@ -93,6 +94,14 @@ export function Results({ report }: { report: CheckReport }) {
         {notes.length > 0 && (
           <p className="dim small mt-12">Also noted: {notes.map((n) => n.title).join(' · ')}</p>
         )}
+      </section>
+
+      <section className="section">
+        <GamePingAsk
+          defaultRegion={chosen?.regionId}
+          measuredMs={chosen?.calibratedMs ?? chosen?.estimate?.medianMs ?? null}
+          hint="Open Settings › Basic › Server in PUBG MOBILE (just look, don't switch) and type the ping next to the server you play on. Your next checks will match the game's own numbers."
+        />
       </section>
 
       <section className="section">
