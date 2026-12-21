@@ -1,5 +1,6 @@
 // Site-wide constants. The lead sets VITE_API_BASE at build time; never hard-code another guess.
-export const API_BASE = import.meta.env.VITE_API_BASE ?? 'https://matchready-api.workers.dev';
+// Empty or missing at build time falls back to the production Worker.
+export const API_BASE = import.meta.env.VITE_API_BASE || 'https://matchready-api.aligee512.workers.dev';
 
 /** API base without a trailing slash. */
 export const API = API_BASE.replace(/\/+$/, '');

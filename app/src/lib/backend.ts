@@ -12,7 +12,8 @@ import type {
 } from './extra-types';
 
 const ENV_BASE = import.meta.env.VITE_API_BASE as string | undefined;
-export const API_BASE = (ENV_BASE || 'http://127.0.0.1:8787').replace(/\/$/, '');
+// Production builds fall back to the live Worker; dev builds to a local `wrangler dev`.
+export const API_BASE = (ENV_BASE || (import.meta.env.PROD ? 'https://matchready-api.aligee512.workers.dev' : 'http://127.0.0.1:8787')).replace(/\/$/, '');
 const APP_VERSION = '1.0.0';
 const forced = isTauri || typeof location === 'undefined'
   ? null
