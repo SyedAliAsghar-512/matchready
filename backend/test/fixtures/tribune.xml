@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel>
+                        <title>express tribune</title>
+                        <link>https://tribune.com.pk</link>
+                        <description>home</description>
+                        <lastBuildDate>Mon, 21 Dec 26 15:54:03 +0500</lastBuildDate>
+                        <generator>https://laravel.com/</generator><item>
+			<title>Internet outage hits parts of the country</title>
+			<link>https://tribune.com.pk/story/3000001/internet-outage-hits-parts-of-the-country</link>
+			<pubDate>Mon, 21 Dec 26 15:54:03 +0500</pubDate>
+			<dc:creator>
+				<![CDATA[Web Desk]]>
+			</dc:creator>
+			<description><![CDATA[Users in several cities could not connect for hours.]]></description>
+		</item><item>
+			<title>Foreign secretary briefs diplomats</title>
+			<link>https://tribune.com.pk/story/3000002/foreign-secretary-briefs-diplomats</link>
+			<pubDate>Mon, 21 Dec 26 09:07:27 +0500</pubDate>
+			<description><![CDATA[Briefing held in Islamabad.]]></description>
+		</item></channel></rss>

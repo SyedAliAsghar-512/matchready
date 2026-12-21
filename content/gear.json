@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "note": "No affiliate links. Prices are approximate Pakistani market prices from late 2026 and change often. Buy from a shop that accepts returns.",
+  "items": [
+    {
+      "id": "phone-ethernet-adapter",
+      "name": "USB-C to Ethernet adapter with charging (for the phone)",
+      "why": "Puts your phone on a cable, so Wi-Fi delay, scanning spikes and interference disappear. The charging port keeps the phone powered during long sessions.",
+      "whatToBuy": "A USB-C to Gigabit Ethernet adapter with a USB-C PD charging port (pass-through charging, 60 W or more). Ugreen, Baseus, Anker and Orico make them. Most modern Android phones work with them; test before you keep it. iPhone 15 and later use USB-C. On some OPPO, realme and vivo phones, turn on OTG in Settings first.",
+      "priceHintPkr": "Rs 4,000 to 9,000 (approx.)",
+      "priority": 1
+    },
+    {
+      "id": "cat6-cable",
+      "name": "Cat6 Ethernet cable",
+      "why": "Old, flat or very cheap cables often fall back to 100 Mbps or pick up errors. A good cable is the cheapest fix there is.",
+      "whatToBuy": "A Cat6 patch cable in the length you need, with pure copper wires (not CCA). Measure the route first and add a metre.",
+      "priceHintPkr": "Rs 400 to 2,000 depending on length (approx.)",
+      "priority": 1
+    },
+    {
+      "id": "mini-ups",
+      "name": "Mini DC UPS for the router and ONT",
+      "why": "Load-shedding restarts your router, and it takes 2 to 3 minutes to reconnect. A mini UPS keeps the internet running for hours through power cuts.",
+      "whatToBuy": "A DC mini UPS with outputs that match your devices. Check the label on each power adapter: most are 12 V, some are 9 V or 5 V. If you have an ONT and a separate router, get one with two outputs.",
+      "priceHintPkr": "Rs 3,500 to 8,000 (approx.)",
+      "priority": 1
+    },
+    {
+      "id": "pc-usb-ethernet",
+      "name": "USB Ethernet adapter for the PC",
+      "why": "Gives a laptop without a port a wired connection, or gives a PC a second port so your phone can plug into it for Find my server and wired-through-PC testing.",
+      "whatToBuy": "A USB 3.0 (or USB-C) to Gigabit Ethernet adapter from a known brand.",
+      "priceHintPkr": "Rs 2,000 to 4,500 (approx.)",
+      "priority": 2
+    },
+    {
+      "id": "iphone-lightning-adapter",
+      "name": "Lightning to USB 3 Camera Adapter (older iPhones)",
+      "why": "iPhone 14 and earlier have a Lightning port. This adapter plus a USB Ethernet adapter puts them on a cable.",
+      "whatToBuy": "Apple's Lightning to USB 3 Camera Adapter, which has a charging port, plus a USB Ethernet adapter. Cheap copies often do not work with Ethernet.",
+      "priceHintPkr": "Rs 10,000 to 15,000 for the Apple adapter (approx.)",
+      "priority": 2
+    },
+    {
+      "id": "qos-router",
+      "name": "Router with QoS or SQM",
+      "why": "Most ISP units have no QoS, so your ping jumps when someone downloads. A router with good QoS or SQM keeps it steady. Only buy this if MatchReady finds bufferbloat at home.",
+      "whatToBuy": "A dual-band router with QoS and device priority, such as TP-Link Archer models. For SQM (CAKE or fq_codel), pick a router that OpenWrt supports. Connect it behind the ISP unit and ask your ISP about bridge mode.",
+      "priceHintPkr": "Rs 8,000 to 25,000 (approx.)",
+      "priority": 2
+    },
+    {
+      "id": "wired-access-point",
+      "name": "Access point or mesh with a cable between units",
+      "why": "For rooms far from the router. A second access point on a cable gives strong Wi-Fi without the extra delay of a wireless repeater.",
+      "whatToBuy": "A second router set to Access Point mode, or a mesh system that supports Ethernet backhaul. Run a Cat6 cable between them.",
+      "priceHintPkr": "Rs 6,000 to 25,000 (approx.)",
+      "priority": 3
+    },
+    {
+      "id": "gigabit-switch",
+      "name": "Gigabit switch",
+      "why": "Some ISP units have only one gigabit port. A small switch on that port gives every wired device full speed.",
+      "whatToBuy": "A 5-port gigabit (10/100/1000) unmanaged switch.",
+      "priceHintPkr": "Rs 2,500 to 5,000 (approx.)",
+      "priority": 3
+    },
+    {
+      "id": "phone-cooler",
+      "name": "Phone cooler",
+      "why": "A hot phone lowers its own speed and the game stutters. A cooler helps with frame drops from heat. It does not change ping.",
+      "whatToBuy": "A clip-on or magnetic cooler with a fan and a cooling plate, powered by USB.",
+      "priceHintPkr": "Rs 2,000 to 6,000 (approx.)",
+      "priority": 3
+    }
+  ]
+}

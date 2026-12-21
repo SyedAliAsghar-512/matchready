@@ -1,0 +1,17 @@
+.phone-setup { display: flex; gap: var(--s-6); align-items: flex-start; }
+.phone-actions { display: flex; align-items: center; gap: 8px; }
+.grid-phone { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--s-4); }
+.phone-wait { height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.wifi-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.wifi-gauge { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 4px; }
+.wifi-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+.wifi-facts > div { display: flex; flex-direction: column; gap: 4px; }
+.wifi-loc { align-items: center; }
+.guide-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.guide-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; }
+.guide-nav-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 6px 10px; border-radius: var(--r-sm); border: 0; background: none; color: var(--text-2); cursor: pointer; text-align: left; font-weight: var(--fw-medium); }
+.guide-nav-item:hover { background: var(--bg-3); color: var(--text-1); }
+.guide-nav-item.sel { background: var(--bg-3); color: var(--text-1); }
+.path { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--fs-12); color: var(--text-2); background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; }
+.router-head { display: flex; align-items: center; gap: var(--s-5); }
+.router-task { display: flex; align-items: center; gap: 8px; height: 32px; border: 0; background: none; color: var(--text-1); cursor: pointer; padding: 0; width: 100%; }

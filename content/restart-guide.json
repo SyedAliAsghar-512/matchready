@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "id": "check-lights",
+      "title": "Check the lights first",
+      "body": "Look at the ONT, the box where the thin fibre cable comes in. If the LOS light is red, steady or blinking, stop here. That is a fibre problem, and a restart will not fix it. Call your ISP. If LOS is off, carry on.",
+      "illustration": "ont-lights"
+    },
+    {
+      "id": "power-off",
+      "title": "Switch both off",
+      "body": "Switch off the ONT and your router, if you have a separate one, using the power button or the wall socket. Wait 30 to 60 seconds.",
+      "seconds": 60,
+      "illustration": "power-off"
+    },
+    {
+      "id": "ont-on",
+      "title": "Switch on the ONT first",
+      "body": "Switch on only the ONT. Wait until the PON light stops blinking and stays steady. This usually takes 2 to 3 minutes.",
+      "seconds": 180,
+      "illustration": "ont-on"
+    },
+    {
+      "id": "router-on",
+      "title": "Switch on the router",
+      "body": "Now switch on your router. Wait about 2 minutes for the internet light and Wi-Fi to come back. If your ONT is also your Wi-Fi router, skip this step.",
+      "seconds": 120,
+      "illustration": "router-on"
+    },
+    {
+      "id": "retest",
+      "title": "Run the check again",
+      "body": "Run a Quick check to see if the router is fixed. If it is still slow or losing packets, make an ISP report.",
+      "illustration": "retest"
+    }
+  ],
+  "warnings": [
+    "Never press the reset pinhole. It erases the ISP's settings, and you may need a technician visit to get back online.",
+    "A red LOS light means a fibre fault. Do not restart. Call your ISP.",
+    "Do not unplug the fibre cable or look into its connector. The laser light can hurt your eyes.",
+    "During a cable fault or ISP outage, a restart will not help. Check the incident banner first.",
+    "Restart only when MatchReady shows the router is slow or dropping packets. A healthy router does not get faster after a restart.",
+    "If you need to restart often, the router may be overheating or failing. Keep it in the open and ask your ISP to check or replace it."
+  ],
+  "ledGuide": [
+    {
+      "led": "POWER",
+      "normal": "Steady green.",
+      "problem": "Off, or red on some models.",
+      "action": "Check the power adapter, the socket and the UPS. If it stays off with power connected, call your ISP."
+    },
+    {
+      "led": "PON",
+      "normal": "Steady: the ONT is connected to the ISP's fibre network.",
+      "problem": "Blinking for more than 5 minutes, or off.",
+      "action": "Wait 5 minutes after switching on. If it still blinks or stays off, call your ISP. Do not reset."
+    },
+    {
+      "led": "LOS",
+      "normal": "Off.",
+      "problem": "Red, steady or blinking: the fibre signal is missing or too weak.",
+      "action": "Do not restart. Check the fibre cable for sharp bends or pinches without unplugging it, then call your ISP."
+    },
+    {
+      "led": "LAN",
+      "normal": "On or blinking when a device is plugged into that port.",
+      "problem": "Off while a cable is plugged in.",
+      "action": "Plug the cable in again firmly, then try another port or another cable."
+    },
+    {
+      "led": "WLAN",
+      "normal": "On or blinking: Wi-Fi is on.",
+      "problem": "Off.",
+      "action": "Wi-Fi is switched off. Press the WLAN button once if your unit has one, or turn Wi-Fi on in the admin page."
+    },
+    {
+      "led": "INTERNET",
+      "normal": "Steady green on units that have this light: connected to the ISP.",
+      "problem": "Off, red or orange.",
+      "action": "Wait 3 minutes after a restart. If it stays off while PON is steady, call your ISP. It is often an account or login problem on their side."
+    }
+  ]
+}

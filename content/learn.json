@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "ping",
+      "title": "Ping",
+      "short": "How long a packet takes to reach the server and come back, in milliseconds.",
+      "body": [
+        "Ping is the round trip: your phone sends a packet, the server answers, and the time in between is your ping. Lower is better.",
+        "Most of your ping comes from distance. Every 100 km between you and the server adds at least 1 ms of round-trip time through fibre, so a server 2,500 km away can never be much under 25 ms, no matter what you change at home.",
+        "The rest comes from your Wi-Fi, your router, and queues inside your ISP's network. Those are the parts MatchReady checks.",
+        "For PUBG MOBILE, under 60 ms is good, 60 to 100 ms is playable and over 100 ms starts to hurt. A steady 80 ms plays better than a ping that swings between 40 and 160."
+      ],
+      "visual": "ping"
+    },
+    {
+      "id": "jitter",
+      "title": "Jitter",
+      "short": "How much your ping changes from one packet to the next.",
+      "body": [
+        "If your ping goes 40, 41, 40, 42, jitter is low. If it goes 40, 90, 45, 130, jitter is high, and the game has to guess where other players are.",
+        "High jitter feels like rubber-banding, shots that do not land and players who jump around.",
+        "Common causes are weak Wi-Fi, someone else downloading at home, and a busy ISP network in the evening.",
+        "PTA's limit for fixed broadband is 15 ms. Under 5 ms is good for gaming."
+      ],
+      "visual": "jitter"
+    },
+    {
+      "id": "packet-loss",
+      "title": "Packet loss",
+      "short": "Packets that leave your phone and never arrive.",
+      "body": [
+        "Every lost packet is a moment of the match the server never heard about. In game this shows as teleporting, doors that will not open and the network lag warning.",
+        "A burst of losses in a row hurts more than the same number spread out, so MatchReady also shows the longest run of lost packets.",
+        "Even 1% loss is noticeable. PTA's limit is 1%, and a healthy line should show 0%.",
+        "Short tests can miss loss. At 1% real loss, a 100-packet test shows zero loss about a third of the time. That is why MatchReady sends 300 probes or more."
+      ],
+      "visual": "loss"
+    },
+    {
+      "id": "bufferbloat",
+      "title": "Bufferbloat",
+      "short": "Your ping jumps when someone else on the network downloads or uploads.",
+      "body": [
+        "Routers hold packets in a queue when the line is full. If the queue is too big, your game packets wait behind a download, and your ping goes up by tens or hundreds of milliseconds.",
+        "MatchReady measures it by pinging while it downloads and uploads, then grades the extra delay: A+ under 5 ms, A under 30, B under 60, C under 200, D under 400, F above that.",
+        "If the router's own ping rises too, the queue is at home and QoS or SQM on the router can fix it. If only the hops after your router rise, the queue is on the ISP's side.",
+        "Upload is often the worst part. A phone backing up photos can ruin a match for everyone at home."
+      ],
+      "visual": "bufferbloat"
+    },
+    {
+      "id": "nat",
+      "title": "NAT and NAT type",
+      "short": "How your router shares one internet address among all your devices.",
+      "body": [
+        "Your router gives each device a private address and swaps it for your public address on the way out. That is NAT.",
+        "NAT type (open, moderate, strict) matters for games where players connect to each other directly. PUBG MOBILE matches run on the game's own servers, and your phone connects out to them, so NAT type has almost no effect on match ping.",
+        "MatchReady shows NAT type as information. It only matters if voice chat or party features fail."
+      ],
+      "visual": "nat"
+    },
+    {
+      "id": "cgnat",
+      "title": "CGNAT",
+      "short": "Your ISP shares one public address among many customers.",
+      "body": [
+        "With carrier-grade NAT, your ISP does a second NAT for many homes at once. Mobile 4G internet almost always works this way, and some fixed ISPs do too.",
+        "It does not raise PUBG MOBILE ping. Your packets still take the same path to the game server.",
+        "It can stop things that need incoming connections, like hosting a server. If that matters to you, ask your ISP for a public IP. Do not pay for one to lower ping."
+      ],
+      "visual": "cgnat"
+    },
+    {
+      "id": "routes",
+      "title": "Routes and hops",
+      "short": "The chain of routers your packets pass through on the way to the server.",
+      "body": [
+        "Your packets go through your router, your ISP's local network, its backbone, an international link out of Pakistan, and then the game's data center. Each router on the way is a hop.",
+        "The hop view shows ping and loss at each hop, in plain words: your router, your ISP, international link, game data center.",
+        "One hop showing loss or high ping is usually harmless. Many routers answer test packets last because they are busy forwarding real traffic. If the next hops and the destination look fine, ignore it.",
+        "A real problem starts at one hop and continues all the way to the end. MatchReady marks that hop as the problem and puts it in your ISP report.",
+        "Sometimes the route takes a detour, for example through Europe on the way to the Middle East. Only your ISP can change that."
+      ],
+      "visual": "route"
+    },
+    {
+      "id": "region-estimates",
+      "title": "Our estimates vs the game's ping",
+      "short": "Why MatchReady's region numbers are close to, but not the same as, the ping you see in the game.",
+      "body": [
+        "PUBG MOBILE does not publish its server addresses. So MatchReady times connections to cloud data centers in the same regions and labels the result as estimated.",
+        "The game's number is the one that counts. Ours is useful for comparing regions, times of day and ISPs, and for spotting when something changes.",
+        "You can calibrate: type in the ping the game shows once, and MatchReady remembers the difference for that region.",
+        "Find my server and Read server list measure the game's own servers when your phone's traffic passes through the PC. Those numbers are much closer to what the game shows."
+      ],
+      "visual": "route"
+    },
+    {
+      "id": "why-ethernet",
+      "title": "Why test on Ethernet",
+      "short": "A cable shows your router and ISP without Wi-Fi noise mixed in.",
+      "body": [
+        "Wi-Fi adds its own delay and spikes. A laptop's Wi-Fi card scanning for networks can add regular spikes of 15 to 100 ms by itself.",
+        "If the PC tests over Wi-Fi, you cannot tell whether a problem is the Wi-Fi, the router or the ISP. On a cable, anything bad is the router or beyond.",
+        "Then the phone test measures the Wi-Fi part separately. Comparing the two tells you exactly where the lag is.",
+        "ISPs also take wired results seriously. A Wi-Fi test is the first thing support will dismiss.",
+        "For the most accurate game ping, put the phone on a cable too, with a USB-C Ethernet adapter."
+      ],
+      "visual": "jitter"
+    },
+    {
+      "id": "pta-limits",
+      "title": "What PTA's limits mean",
+      "short": "Pakistan's regulator sets quality limits for fixed broadband. Your report compares your line with them.",
+      "body": [
+        "PTA's quality of service rules for fixed broadband set jitter at 15 ms or less and packet loss at 1% or less. They also set latency limits for local and international traffic.",
+        "PTA runs surveys against these limits and publishes the results. ISPs have failed them in some cities.",
+        "When your line breaks these limits on a cable at the times you play, that is evidence your ISP should act on. MatchReady puts your numbers next to the limits in the ISP report.",
+        "The steps are: complain to your ISP, keep the ticket number, and if it is not fixed, complain to PTA quoting that number."
+      ],
+      "visual": "loss"
+    },
+    {
+      "id": "pakistan-lag",
+      "title": "Evening lag and cable faults",
+      "short": "Why lag in Pakistan is often worse at night, and why some days everything is slow.",
+      "body": [
+        "Between about 6 and 11 PM, many people use the internet at once and ISP networks get busy. Ping often rises and jitter gets worse.",
+        "All of Pakistan's international internet comes in through a few submarine cables that land in Karachi. When one is cut or under repair, the others get crowded, and everyone on that ISP feels it.",
+        "Nothing at home fixes either of these. MatchReady shows an incident banner during known faults so you do not waste time restarting your router.",
+        "Testing at peak and off-peak gives your ISP report the evidence it needs."
+      ],
+      "visual": "route"
+    }
+  ]
+}

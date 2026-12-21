@@ -1,0 +1,53 @@
+[package]
+name = "netextra"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "MatchReady platform extras: Wi-Fi, packet capture, OCR, phone test server, LAN devices, PC apps, connection sharing."
+
+[dependencies]
+mrtypes = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws", "multipart", "query"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+pcap-parser = "0.17"
+getrandom = "0.4"
+dns-lookup = "4"
+base64 = "0.22"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-core-wlan = { version = "0.3", default-features = false, features = ["std", "CWChannel", "CWInterface", "CWNetwork", "CWWiFiClient", "CoreWLANTypes"] }
+objc2-core-location = { version = "0.3", default-features = false, features = ["std", "CLLocationManager"] }
+objc2-vision = { version = "0.3", default-features = false, features = ["std", "VNRequest", "VNRecognizeTextRequest", "VNRequestHandler", "VNObservation", "VNTypes", "objc2-core-foundation"] }
+dispatch2 = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_WiFi",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+    "Win32_System_Threading",
+    "Win32_System_Services",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_WindowsAndMessaging",
+    "Foundation",
+    "Foundation_Collections",
+    "Devices_WiFi",
+    "Media_Ocr",
+    "Graphics_Imaging",
+    "Storage_Streams",
+    "Globalization",
+] }
+windows-core = "0.62"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[dev-dependencies]
+tokio-tungstenite = "0.29"
+futures-util = "0.3"

@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "q": "Is MatchReady safe? Can I get banned for using it?",
+      "a": "MatchReady runs only on your PC or Mac and installs nothing on your phone. It never reads or changes the game, its memory or its files, and it never tunnels or redirects game traffic. It measures your own network, the same way a speed test does. No tool can speak for another company's rules, but MatchReady stays away from everything PUBG MOBILE says leads to bans: modified game files, GFX tools and apps that interfere with the game."
+    },
+    {
+      "q": "Does MatchReady lower my ping?",
+      "a": "No, and be careful of any app that says it can. Nothing on your PC can shorten the distance to the server or repair a cut cable. MatchReady finds where your lag comes from (phone Wi-Fi, PC, router, ISP, international link or game region) and tells you how to fix it, or gives you a report your ISP has to answer."
+    },
+    {
+      "q": "Why does Windows or macOS warn me when I install it?",
+      "a": "MatchReady is not yet signed with a paid developer certificate, so your computer cannot check who made it. On Windows, click More info, then Run anyway. On a Mac, try to open it once, then go to System Settings > Privacy & Security and click Open Anyway. Only download MatchReady from our GitHub Releases page, which the website links to. Updates are signed and checked before they install."
+    },
+    {
+      "q": "Is it free?",
+      "a": "Yes. MatchReady is free to download and use."
+    },
+    {
+      "q": "What does MatchReady share?",
+      "a": "Everything is processed on your computer. At setup we ask once whether you want to share anonymous results, and you can change your mind in Settings > Privacy. If you agree, we receive things like ping per region, your ISP, the city you picked from the list, and game servers found with Find my server. We never upload your IP address, name, MAC address or Wi-Fi name. You can delete your shared data from Settings at any time."
+    },
+    {
+      "q": "Does it need admin rights?",
+      "a": "No. All normal checks run as a standard user. Only Advanced features, such as Find my server and one-click Windows sharing, ask for admin, and they explain why first."
+    },
+    {
+      "q": "Why does it ask for location permission?",
+      "a": "Windows 11 and macOS treat Wi-Fi scan data as location, so they ask before any app can scan nearby networks. MatchReady asks only at the Wi-Fi scan step, uses it only to read nearby Wi-Fi channels, and keeps working if you say no. It never uses GPS. You choose your city from a list."
+    },
+    {
+      "q": "I only play on my phone. Do I need a PC?",
+      "a": "MatchReady runs on a Windows PC or Mac, because a phone browser cannot run the deeper tests. You still play on your phone. The PC tests your router and ISP over a cable, and your phone joins by scanning a QR code to test its Wi-Fi. Nothing is installed on the phone. If you have no PC at all, join a friend's Squad Check from your phone's browser for a light test, or borrow any laptop for one Full check."
+    },
+    {
+      "q": "Does the phone test install anything on my phone?",
+      "a": "No. You scan a QR code and a page opens in your phone's browser. It talks only to MatchReady on your own PC over your home Wi-Fi, and it closes when the test ends."
+    },
+    {
+      "q": "Does it work with iPhone and iPad?",
+      "a": "Yes. The phone test works in Safari, and our setup guide covers the iPhone settings that matter: Wi-Fi Assist, Low Power Mode, Low Data Mode and Private Wi-Fi Address. iPhone 15 and later can use a USB-C Ethernet adapter. With a Mac, an iPhone on a USB cable also works with Find my server."
+    },
+    {
+      "q": "What is Squad Check? Does everyone need a PC?",
+      "a": "Squad Check tests your whole squad at once. The leader creates a room and shares a code or link. Teammates with a PC join in the app for a full test. Teammates with only a phone open the link in their browser and run a light test, marked Phone (light test). Everyone starts together, and you see one table with each player's ping and problems and the best region for the whole squad. No accounts, only nicknames, and the room closes after 3 hours."
+    },
+    {
+      "q": "Why is MatchReady's ping different from the ping in the game?",
+      "a": "PUBG MOBILE does not publish where its servers are. For region estimates, MatchReady measures cloud data centers in the same regions, so the numbers are labelled estimated. They are good for comparing regions and times of day. You can type in the game's number once to calibrate. Find my server and Read server list measure the game's own servers and get much closer."
+    },
+    {
+      "q": "What is Find my server?",
+      "a": "An Advanced feature that finds the real game server you are playing on. Your phone's traffic passes through your PC, and MatchReady watches only the addresses and timing of the packets, the same information your router sees, never their contents. It then shows the server's owner and city and can watch your ping live during the match. It never changes or redirects game traffic and never sends anything to the game server."
+    },
+    {
+      "q": "How do I set up a fully wired test?",
+      "a": "Best setup: phone on a USB-C Ethernet adapter, cable into a second Ethernet port on your PC (a USB Ethernet adapter works), and the PC on a cable to the router. MatchReady walks you through turning on Internet Sharing on Mac or Windows. If you cannot wire the phone, a PC hotspot works but adds Wi-Fi delay. iPhone with a Mac can use a USB cable. A fully wired test gives the most exact ping, and ISPs take it seriously."
+    },
+    {
+      "q": "Why should my PC be on a cable for the test?",
+      "a": "Wi-Fi adds its own delay and spikes. On a cable, the PC measures only your router and ISP, and the phone test measures your Wi-Fi separately. Comparing the two shows exactly where the lag is. ISP support will also ask whether you tested on a cable."
+    },
+    {
+      "q": "Which region should I play on from Pakistan?",
+      "a": "It depends on your ISP, city and the time of day. Middle East is often lowest from Pakistan, with Asia next, but routes change. Check the Servers page, compare with the game's own server list, and only then switch. Changing region can lock it for a while; sources say 7 to 60 days."
+    },
+    {
+      "q": "Which ISPs does it work with?",
+      "a": "All of them. MatchReady detects your ISP automatically and has extra details for PTCL, StormFiber, Nayatel, Transworld, Wateen and others, including how to contact them. It also works on Jazz, Zong and Telenor 4G, and asks before running data-heavy tests on mobile data."
+    },
+    {
+      "q": "How much data does a check use?",
+      "a": "A Quick check uses very little. A Full check includes a short download and upload test, which uses roughly what your line can move in about 20 seconds: a few tens of MB on a slow line, up to a few hundred MB on fast fibre. On 4G or a metered connection, MatchReady asks first, and data-saving mode skips the heavy parts."
+    },
+    {
+      "q": "Can MatchReady change my router settings?",
+      "a": "Not on its own. It only measures. When a fix needs a router change, it shows you the exact menus for your model, and you make the change yourself. It never resets anything."
+    },
+    {
+      "q": "Will my ISP fix the problem if I send the report?",
+      "a": "We cannot promise that, but a report with times, wired results, the problem hop and PTA's limits is much harder to dismiss than a phone call saying the internet is slow. If the ISP does not fix it, the report includes the steps to complain to PTA with your ticket number."
+    },
+    {
+      "q": "My game stutters but MatchReady says my internet is fine. Why?",
+      "a": "Then the stutter is probably your phone, not the network. Phones slow down when they get hot or cannot keep up with the frame rate you picked. Lower FPS or graphics in the game's own settings, cool the phone and turn off battery saver. Never use GFX tools."
+    },
+    {
+      "q": "Does it work with emulators like Gameloop or BlueStacks?",
+      "a": "Yes. If you play on an emulator on the same PC, MatchReady can watch the match on that PC directly, with no phone setup needed."
+    },
+    {
+      "q": "Who made MatchReady?",
+      "a": "MatchReady is made by Syed Ali Asghar (Fast Ali), for PUBG MOBILE players in Pakistan. It is an independent tool and is not affiliated with KRAFTON, Level Infinite or Tencent."
+    }
+  ]
+}

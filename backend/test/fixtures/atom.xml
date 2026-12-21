@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Example Atom feed</title>
+  <link href="https://example.org/" />
+  <updated>2026-12-21T08:00:00Z</updated>
+  <entry>
+    <title type="html">Undersea cable cut slows internet in Pakistan</title>
+    <link rel="self" href="https://example.org/feed/entry-1" />
+    <link rel="alternate" type="text/html" href="https://example.org/news/undersea-cable-cut?utm_source=rss&amp;id=7#top" />
+    <id>urn:uuid:1</id>
+    <updated>2026-12-21T08:00:00Z</updated>
+    <summary type="html">&lt;b&gt;Traffic&lt;/b&gt; is being rerouted.</summary>
+  </entry>
+  <entry>
+    <title>Cricket: Pakistan win the series</title>
+    <link href="https://example.org/news/cricket" />
+    <published>2026-12-21T07:00:00+05:00</published>
+  </entry>
+</feed>

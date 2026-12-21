@@ -1,0 +1,45 @@
+#:schema node_modules/wrangler/config-schema.json
+# MatchReady backend (Cloudflare Worker + D1 + Durable Object).
+# Deploy steps for the owner are in README.md.
+name = "matchready-api"
+main = "src/index.ts"
+compatibility_date = "2026-04-20"
+# nodejs_compat is not needed: the Worker only uses Web APIs.
+
+# Privacy: client IPs must never be logged. Invocation logs (which carry request metadata) are
+# switched off; the code itself never logs an IP.
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "matchready"
+# The owner replaces this with the id printed by `npx wrangler d1 create matchready`.
+database_id = "170b7cca-f8ec-4b81-8df9-ad8a774f1b19"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "SQUAD"
+class_name = "SquadRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SquadRoom"]
+
+[triggers]
+# */10 crowd aggregation + anomaly detection, */15 news + IODA, 03:00 UTC daily cleanup.
+crons = ["*/10 * * * *", "*/15 * * * *", "0 3 * * *"]
+
+[vars]
+MIN_APP_VERSION = "1.0.0"
+LATEST_APP_VERSION = "1.0.0"
+# Public website origin used to build squad join links and certificate links, e.g.
+# "https://example.github.io/matchready". Empty = fall back to this API's own URLs.
+SITE_URL = "https://syedaliasghar-512.github.io/matchready"
+# Extra hosting/cloud ASNs accepted for /v1/servers/report, comma separated (editable allow-list
+# on top of shared/config/isps.json "hostingAsns").
+HOSTING_ASNS_EXTRA = ""

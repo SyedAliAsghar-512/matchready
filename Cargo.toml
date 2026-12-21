@@ -1,0 +1,16 @@
+[workspace]
+resolver = "2"
+members = ["crates/mrtypes", "crates/netcore", "crates/netextra", "app/src-tauri"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+log = "0.4"
+mrtypes = { path = "crates/mrtypes" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "s"
+strip = true

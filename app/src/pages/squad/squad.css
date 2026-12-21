@@ -1,0 +1,12 @@
+.squad-head { display: flex; align-items: center; gap: var(--s-8); }
+.squad-head > :first-child { flex: 1; }
+.squad-code { font-size: 32px; font-weight: var(--fw-semibold); letter-spacing: 0.04em; margin: 4px 0 2px; color: var(--text-1); }
+.members { list-style: none; display: flex; flex-direction: column; }
+.members li { display: flex; align-items: center; gap: 10px; height: 44px; border-top: 1px solid var(--line); }
+.members li:first-child { border-top: 0; }
+.best-region { padding: var(--s-4) var(--s-5); border: 1px solid var(--accent-line); border-radius: var(--r-lg); background: var(--bg-2); }
+.best-col { background: rgba(46, 230, 214, 0.05); }
+.fix-row { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.fix-row:first-child { border-top: 0; }
+.cert { border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--bg-1); padding: var(--s-6); display: flex; flex-direction: column; gap: var(--s-5); }
+.cert-score { display: flex; align-items: center; gap: var(--s-5); }

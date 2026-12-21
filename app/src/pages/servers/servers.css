@@ -1,0 +1,29 @@
+.region-lock { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid rgba(240, 180, 60, 0.25); border-radius: var(--r); color: var(--text-2); margin-bottom: var(--s-4); font-size: var(--fs-12); }
+.filters { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.live-ms { font-weight: var(--fw-semibold); min-width: 30px; display: inline-block; text-align: right; }
+.skeleton { display: block; height: 10px; width: 60%; border-radius: 4px; background: var(--bg-3); }
+.page .note { margin-top: var(--s-4); }
+
+/* find my server */
+.find { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.find-steps { list-style: none; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; }
+.find-steps li { display: flex; align-items: center; gap: 10px; height: 34px; color: var(--text-3); font-weight: var(--fw-medium); }
+.find-steps li span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: var(--fs-11); }
+.find-steps li.cur { color: var(--text-1); }
+.find-steps li.cur span { border-color: var(--accent); color: var(--accent); }
+.find-steps li.done { color: var(--text-2); }
+.find-body { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.find-body .note { margin-top: 0; }
+.find-diagram { display: grid; place-items: center; padding: var(--s-6); }
+.find-promise { list-style: none; display: flex; flex-direction: column; gap: 8px; color: var(--text-2); }
+.find-promise li { display: flex; gap: 8px; align-items: center; }
+.capture-live { display: flex; align-items: center; gap: 14px; }
+.find-hit { display: flex; flex-direction: column; gap: var(--s-4); }
+
+/* read game ping */
+.read-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.read-src { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); color: var(--text-2); cursor: pointer; font-weight: var(--fw-medium); }
+.read-src:hover { background: var(--bg-3); color: var(--text-1); }
+.read-src.sel { border-color: var(--accent); color: var(--text-1); background: var(--bg-3); }
+.dropzone { border: 1px dashed var(--line-strong); border-radius: var(--r-lg); min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-align: center; padding: 24px; transition: border-color var(--t-fast), background var(--t-fast); }
+.dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--bg-3); }

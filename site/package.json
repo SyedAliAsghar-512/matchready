@@ -1,0 +1,22 @@
+{
+  "name": "matchready-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "MatchReady website (GitHub Pages) and the phone-browser Squad Check page.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4317 --strictPort",
+    "og": "node scripts/render-images.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^20.19.43",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

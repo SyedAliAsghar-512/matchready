@@ -1,0 +1,61 @@
+name: Release builds
+
+# Builds the macOS (universal) and Windows installers for a tag like v1.0.0 and attaches
+# them to a DRAFT GitHub release. Update signatures (latest.json + .sig files) are added
+# afterwards on the maintainer's computer by scripts/release.sh, so the update-signing key
+# never leaves that computer. The release is published by that script.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to build (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles app,dmg
+          - os: windows-latest
+            args: --bundles nsis,msi
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Install UI dependencies
+        working-directory: app
+        run: npm ci
+      - name: Build and upload installers
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_API_BASE: ${{ vars.MR_API_BASE }}
+          MR_API_BASE: ${{ vars.MR_API_BASE }}
+        with:
+          projectPath: app
+          tagName: ${{ github.event.inputs.tag || github.ref_name }}
+          releaseName: 'MatchReady ${{ github.event.inputs.tag || github.ref_name }}'
+          releaseBody: 'See the changelog below. Install help: https://syedaliasghar-512.github.io/matchready/install/'
+          releaseDraft: true
+          prerelease: false
+          includeUpdaterJson: false
+          args: ${{ matrix.args }} --config src-tauri/tauri.ci.conf.json

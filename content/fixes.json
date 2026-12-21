@@ -1,0 +1,686 @@
+{
+  "version": 1,
+  "fixes": [
+    {
+      "id": "use-ethernet",
+      "title": "Test the PC on a cable",
+      "summary": "This PC is testing over Wi-Fi, so its own Wi-Fi can add delay and spikes to every result. A cable gives a clean baseline that shows only your router and ISP.",
+      "steps": [
+        { "text": "Plug an Ethernet cable from the PC into a LAN port on your router or ONT." },
+        { "text": "If your laptop has no Ethernet port, use a USB Ethernet adapter.", "note": "See the gear guide for what to buy." },
+        { "text": "Turn the PC's Wi-Fi off so the test cannot use it by mistake." },
+        { "text": "Run the check again. MatchReady shows a cable icon when it is testing on the wired link." },
+        { "text": "For the cleanest result, put the phone on a cable too: a USB-C Ethernet adapter into the router, or into the PC's second port for Find my server.", "note": "Phone-only players can skip this. The phone test still checks your phone's Wi-Fi." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": true,
+      "appliesTo": ["pc"],
+      "related": ["cable-port", "wifi-scan-spikes-pc", "gear"],
+      "sources": [
+        { "title": "Intel Community: AX210 periodic lag spikes", "url": "https://community.intel.com/t5/Wireless/AX210-Periodic-Lag-Spike/m-p/1567109" }
+      ]
+    },
+    {
+      "id": "cable-port",
+      "title": "Fix the cable or port",
+      "summary": "Your wired link is running slower than it should, or it is showing errors. That usually means a bad cable, a bad port or the wrong port.",
+      "steps": [
+        { "text": "Move the cable to another LAN port on the router. Try LAN1 first.", "note": "Some ISP units have only one gigabit port. The others run at 100 Mbps." },
+        { "text": "Swap the cable for a Cat5e or Cat6 cable. Old, flat or very cheap cables often drop to 100 Mbps." },
+        { "text": "Check both plugs. The clip should click in, and no pins should look bent or dirty." },
+        { "text": "Keep the cable away from sharp bends and doors that pinch it." },
+        { "text": "On Windows, update the network adapter driver from the PC or motherboard maker's website." },
+        { "text": "Make sure the adapter's speed is set to Auto. On Windows: Device Manager > Network adapters > your Ethernet adapter > Properties > Advanced > Speed & Duplex > Auto Negotiation.", "note": "Names can differ slightly by adapter." },
+        { "text": "Run the check again and look at the link speed." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["pc"],
+      "related": ["use-ethernet", "gear"]
+    },
+    {
+      "id": "restart-router",
+      "title": "Restart your router the safe way",
+      "summary": "Your router itself is slow or dropping packets. A proper restart clears a stuck router. It only helps when the router is the problem.",
+      "steps": [
+        { "text": "Look at the lights on the ONT (the fibre box) first. If LOS is red or blinking red, stop here and call your ISP.", "note": "A red LOS light means a fibre problem. A restart will not fix it." },
+        { "text": "Switch off the ONT and the router at the power button or the socket. Wait 30 to 60 seconds." },
+        { "text": "Switch on the ONT first. Wait 2 to 3 minutes until the PON light stays steady." },
+        { "text": "Switch on the router, if you have a separate one. Wait about 2 minutes for Wi-Fi to come back." },
+        { "text": "Run the check again to see if the router is fixed." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": false,
+      "appliesTo": ["router"],
+      "related": ["ups-power", "router-guide"],
+      "sources": []
+    },
+    {
+      "id": "isp-report",
+      "title": "Send your ISP a report",
+      "summary": "The problem starts after your router, inside your ISP's network. You cannot fix it at home, but a clear report with times and numbers is hard for the ISP to ignore.",
+      "steps": [
+        { "text": "Make sure the PC is on a cable for the test. ISPs dismiss Wi-Fi results." },
+        { "text": "Run a Full check at your usual playing time, and once more off-peak (for example, in the morning).", "note": "Evidence mode can do this for you 3 times a day for 7 days." },
+        { "text": "Open Reports and choose Make ISP report. Pick the one request that matches your problem." },
+        { "text": "Send it to your ISP on their helpline, WhatsApp or email. Ask for a complaint or ticket number and write it down." },
+        { "text": "Add the ticket number to the complaint tracker so MatchReady can remind you." },
+        { "text": "If the ISP does not fix it in time, complain to PTA and quote the ticket number." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["isp-report-routing", "isp-report-speed", "incident"],
+      "sources": [
+        { "title": "SAMENA Council: summary of PTA broadband QoS survey (limits)", "url": "https://www.samenacouncil.org/samena_daily_news?news=113281" },
+        { "title": "ARY News: PTA guide to resolving telecom complaints", "url": "https://arynews.tv/pta-shares-guide-for-resolving-telecom-service-complaints" }
+      ]
+    },
+    {
+      "id": "choose-region",
+      "title": "Pick the closest region that works for you",
+      "summary": "Distance adds delay that no setting can remove. From Pakistan, Middle East or Asia is usually closest, but check the live numbers before you switch.",
+      "steps": [
+        { "text": "Open Servers and compare the estimated ping for Middle East, Asia and Europe." },
+        { "text": "Open the server list in the game and compare its numbers with ours. The game's number is the one that counts." },
+        { "text": "Pick the lowest region that still has enough players for quick matches." },
+        { "text": "Before you switch, read the region lock warning.", "note": "Changing your game region can lock it for a while. Sources say anything from 7 to 60 days." },
+        { "text": "Play a few matches and check the ping in the corner of the screen." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["international", "server"],
+      "related": ["isp-report-routing", "game-side"]
+    },
+    {
+      "id": "bufferbloat-fix",
+      "title": "Stop your ping jumping when others download",
+      "summary": "Your router lets downloads and uploads pile up in a queue, and your game packets wait behind them. Router QoS or SQM fixes this, at a small cost in top speed.",
+      "steps": [
+        { "text": "First, pause big uploads and downloads while you play: cloud backups, game and Windows updates, 4K video on the TV." },
+        { "text": "Open your router's admin page and look for QoS, Bandwidth Control or Smart Queue.", "note": "Many ISP-supplied Huawei and ZTE units have no QoS. See the router guide for your model." },
+        { "text": "Turn it on and set the download and upload limits to about 85 to 90% of the speeds MatchReady measured." },
+        { "text": "If it has device priority, give your phone or PC high priority." },
+        { "text": "If your ISP unit has no QoS, a router with SQM (CAKE or fq_codel) behind it is the proven fix. Ask your ISP to put their unit in bridge mode.", "note": "Bridge mode needs your ISP's login details. Ask them to do it." },
+        { "text": "Run the load test again. Aim for grade A or A+." }
+      ],
+      "level": "medium",
+      "time": "15 min",
+      "proven": true,
+      "appliesTo": ["router"],
+      "related": ["pause-downloads", "router-guide", "gear"],
+      "sources": [
+        { "title": "OpenWrt: SQM (smart queue management)", "url": "https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm" },
+        { "title": "Netduma forum: F grade on Waveform bufferbloat test", "url": "https://forum.netduma.com/topic/51707-getting-f-grade-on-waveform-bufferbloat-test/" }
+      ]
+    },
+    {
+      "id": "pause-downloads",
+      "title": "Someone else is using the internet",
+      "summary": "Other devices at home are using a big share of your connection right now. That fills the line and your game packets wait.",
+      "steps": [
+        { "text": "Open Network > Devices to see which devices are busy." },
+        { "text": "Ask people at home to pause downloads, updates and HD streaming during your match." },
+        { "text": "Set game consoles, PCs and phones to download updates late at night." },
+        { "text": "If this happens often, set up QoS or bandwidth limits on the router.", "note": "See the bufferbloat fix." },
+        { "text": "Run the check again when the line is quiet." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": true,
+      "appliesTo": ["router"],
+      "related": ["bufferbloat-fix", "pause-pc-apps"]
+    },
+    {
+      "id": "wifi-scan-spikes-pc",
+      "title": "Stop the PC's Wi-Fi spikes",
+      "summary": "This PC's Wi-Fi spikes at regular intervals. That is the Wi-Fi card leaving its channel to scan for other networks. A cable removes it completely.",
+      "steps": [
+        { "text": "Best fix: put the PC on an Ethernet cable." },
+        { "text": "Windows with an Intel Wi-Fi card: Device Manager > Network adapters > your Intel Wi-Fi > Properties > Advanced > Roaming Aggressiveness > 1. Lowest.", "note": "Names can differ slightly by driver version. Other brands may not have this option." },
+        { "text": "Windows: Control Panel > Power Options > Change plan settings > Change advanced power settings > Wireless Adapter Settings > Power Saving Mode > Maximum Performance.", "note": "Some laptops hide this setting." },
+        { "text": "Close apps that scan for Wi-Fi networks, including Wi-Fi analyzer tools, while you play." },
+        { "text": "On a Mac there is no setting for this. Use Ethernet or a USB Ethernet adapter." },
+        { "text": "Run the check again. The spike pattern should be gone." }
+      ],
+      "level": "medium",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["pc"],
+      "related": ["use-ethernet", "gear"],
+      "sources": [
+        { "title": "Intel Community: AX210 periodic lag spikes", "url": "https://community.intel.com/t5/Wireless/AX210-Periodic-Lag-Spike/m-p/1567109" }
+      ]
+    },
+    {
+      "id": "phone-wifi",
+      "title": "Your phone's Wi-Fi is adding delay",
+      "summary": "The trip from your phone to the router is slower than it should be. Your internet may be fine, but the Wi-Fi link to the phone is costing you.",
+      "steps": [
+        { "text": "Connect the phone to your 5 GHz network if you are within one wall of the router." },
+        { "text": "Play closer to the router, with fewer walls in between." },
+        { "text": "Turn Bluetooth off when you are not using it.", "note": "Bluetooth shares the 2.4 GHz band and can interfere with 2.4 GHz Wi-Fi." },
+        { "text": "Follow the setup guide for your phone brand: stop switching to mobile data, battery limits off, game mode on." },
+        { "text": "For zero Wi-Fi delay, use a USB-C Ethernet adapter on the phone." },
+        { "text": "Run the phone test again." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["phone"],
+      "related": ["use-5ghz", "move-closer", "phone-brand-setup", "gear"],
+      "sources": [
+        { "title": "Apple Support: Wi-Fi and Bluetooth interference", "url": "https://support.apple.com/en-ie/HT201542" }
+      ]
+    },
+    {
+      "id": "phone-scanning",
+      "title": "Stop your phone's regular lag spikes",
+      "summary": "Your phone's ping jumps at regular intervals. That pattern usually comes from the phone's Wi-Fi leaving its channel to scan, often because an app asked for your location.",
+      "steps": [
+        { "text": "Android: turn off Wi-Fi scanning and Bluetooth scanning in Location settings.", "note": "Your phone brand guide has the exact path." },
+        { "text": "Turn off auto-switching to mobile data (Wi-Fi Assist, Wi-Fi assistant or Switch to mobile data)." },
+        { "text": "Close apps that track your location in the background, such as maps, ride-hailing and delivery apps, before you play." },
+        { "text": "Turn on your phone's game mode or Do not disturb so other apps stay quiet." },
+        { "text": "If your router has a 2.4 GHz and a 5 GHz network, forget the one you do not use so the phone stops hopping between them." },
+        { "text": "Run the spike hunter in the phone test again.", "note": "These settings reduce scanning but may not stop every scan. A USB-C Ethernet adapter removes Wi-Fi spikes completely." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": false,
+      "appliesTo": ["phone"],
+      "related": ["phone-brand-setup", "phone-wifi", "gear"],
+      "sources": [
+        { "title": "Apple Developer Forums: periodic latency spikes from Wi-Fi scans", "url": "https://developer.apple.com/forums/thread/97805" }
+      ]
+    },
+    {
+      "id": "move-closer",
+      "title": "Get a stronger Wi-Fi signal",
+      "summary": "The Wi-Fi signal where you play is weak. Weak signal means slower speeds, retries and spikes.",
+      "steps": [
+        { "text": "Use the room tester in Phone & Wi-Fi to find the best spot in your home." },
+        { "text": "Play in the same room as the router, or one wall away." },
+        { "text": "Move the router up and into the open. Not inside a cabinet, behind a TV or next to a microwave." },
+        { "text": "Point the router's antennas straight up." },
+        { "text": "If you play far from the router, 2.4 GHz may be steadier than 5 GHz. Test both.", "note": "5 GHz is faster but does not go through walls as well." },
+        { "text": "For a room far away, use a second router or access point connected by cable, not a wireless repeater." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["wifi"],
+      "related": ["use-5ghz", "phone-wifi", "gear"],
+      "sources": [
+        { "title": "Apple Support: Wi-Fi and Bluetooth interference", "url": "https://support.apple.com/en-ie/HT201542" }
+      ]
+    },
+    {
+      "id": "change-channel",
+      "title": "Move your Wi-Fi to a quieter channel",
+      "summary": "Nearby networks are using the same or overlapping channels, so your Wi-Fi has to wait its turn. A cleaner channel helps.",
+      "steps": [
+        { "text": "Look at the best channel MatchReady suggests on the Wi-Fi page." },
+        { "text": "Open your router's admin page. The router guide has the menu path for your model." },
+        { "text": "On 2.4 GHz, use only channel 1, 6 or 11. These do not overlap each other." },
+        { "text": "On 5 GHz, prefer 36 to 48 or 149 to 165.", "note": "Channels 52 to 144 are DFS channels. If the router detects radar there it must change channel, which drops Wi-Fi for a moment." },
+        { "text": "In a crowded building, set the 2.4 GHz channel width to 20 MHz." },
+        { "text": "Save. Wi-Fi will drop for a few seconds and come back. Run the Wi-Fi scan again.", "note": "If a channel is not in the router's list, it is not allowed in the router's region setting. Pick one that is listed." }
+      ],
+      "level": "medium",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["wifi"],
+      "related": ["router-guide", "use-5ghz"],
+      "sources": [
+        { "title": "Apple Support: Wi-Fi and Bluetooth interference", "url": "https://support.apple.com/en-ie/HT201542" }
+      ]
+    },
+    {
+      "id": "use-5ghz",
+      "title": "Use 5 GHz Wi-Fi",
+      "summary": "You are on 2.4 GHz while 5 GHz is available. 5 GHz is usually faster and less crowded at short range.",
+      "steps": [
+        { "text": "Check that your router has 5 GHz. Some common ISP units, such as Huawei HG8245H and HG8546M, are 2.4 GHz only." },
+        { "text": "Turn on the 5 GHz network in the router's admin page. The router guide shows where." },
+        { "text": "Give 5 GHz its own name, for example Home-5G, so you can choose it.", "note": "On TP-Link this means turning off Smart Connect. On Huawei it means turning off band steering." },
+        { "text": "On the phone, connect to the 5 GHz name. Then forget the 2.4 GHz network or turn off its auto-join." },
+        { "text": "Run the phone test again from where you play.", "note": "If 5 GHz is weak in your room, 2.4 GHz may be steadier. Use the room tester to compare." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["wifi"],
+      "related": ["router-guide", "move-closer", "phone-brand-setup"],
+      "sources": [
+        { "title": "Apple Support: Wi-Fi and Bluetooth interference", "url": "https://support.apple.com/en-ie/HT201542" }
+      ]
+    },
+    {
+      "id": "wifi-security",
+      "title": "Use modern Wi-Fi security",
+      "summary": "Your Wi-Fi uses old or no security. WEP and WPA-TKIP are easy to break and also cap your Wi-Fi at about 54 Mbps.",
+      "steps": [
+        { "text": "Open the router's Wi-Fi settings. The router guide shows where." },
+        { "text": "Set security to WPA2-PSK with AES, or WPA2/WPA3 if offered." },
+        { "text": "Set a long password that is not your phone number or name." },
+        { "text": "Save, then reconnect your phones and PCs with the new details." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["wifi"],
+      "related": ["change-wifi-password", "router-guide"]
+    },
+    {
+      "id": "change-wifi-password",
+      "title": "Check who is on your Wi-Fi",
+      "summary": "There are devices on your network that MatchReady does not recognise. They may be yours, or someone may be using your Wi-Fi and your speed.",
+      "steps": [
+        { "text": "Open Network > Devices. Smart TVs, old phones and Android boxes often show as unknown. Name the ones you know." },
+        { "text": "If some are not yours, change the Wi-Fi password in the router. The router guide shows where." },
+        { "text": "Reconnect your own devices with the new password." },
+        { "text": "If the router has WPS or a WPS PIN option, turn it off." },
+        { "text": "Run the device scan again." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["wifi"],
+      "related": ["wifi-security", "router-guide"]
+    },
+    {
+      "id": "isp-report-routing",
+      "title": "Ask your ISP to check the route",
+      "summary": "Your connection takes a long way round to the game region, through a city far off the direct path. Only your ISP can change that route.",
+      "steps": [
+        { "text": "Open the hop view and note the hop where the detour starts. MatchReady marks it." },
+        { "text": "Run the check at peak time and off-peak. A route that changes at night is useful evidence." },
+        { "text": "Make an ISP report and choose the routing check request. It includes the server IP, the data center and the hop." },
+        { "text": "Send it and ask for a ticket number.", "note": "Route changes can take days, and the ISP may not be able to change every route." },
+        { "text": "Until it is fixed, a gaming VPN may help in this one case. Use the booster test to see if it really does." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": false,
+      "appliesTo": ["international"],
+      "related": ["isp-report", "booster-test", "choose-region"]
+    },
+    {
+      "id": "cgnat-info",
+      "title": "About CGNAT (shared public IP)",
+      "summary": "Your ISP shares one public IP among many customers. This does not raise your PUBG MOBILE ping, because matches run on the game's own servers.",
+      "steps": [
+        { "text": "For matches, you do not need to do anything." },
+        { "text": "Only if voice chat, party invites or hosting fail, ask your ISP for a public IP.", "note": "PTCL sells a static IP add-on through 1218. Prices change, so ask first." },
+        { "text": "Do not pay for a public IP to lower ping. It will not." }
+      ],
+      "level": "easy",
+      "time": "1 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["double-nat"],
+      "sources": [
+        { "title": "Engadget: what NAT type means for online gaming", "url": "https://engadget.com/2309599/what-nat-type-means-online-gaming/" },
+        { "title": "ProPakistani: PTCL Static IP Bundle 1", "url": "https://propakistani.pk/packages/ptcl-static-ip-bundle-1-addon/" }
+      ]
+    },
+    {
+      "id": "double-nat",
+      "title": "About double NAT (two routers)",
+      "summary": "Two devices at home are both acting as routers, for example the ISP's ONT and your own router. For PUBG MOBILE matches this is usually harmless.",
+      "steps": [
+        { "text": "If everything works, you can leave it." },
+        { "text": "If you want one router only, set your own router to Access Point mode. The router guide shows where." },
+        { "text": "Or ask your ISP to put their unit in bridge mode, so your own router does all the routing.", "note": "Your own router then needs the ISP's PPPoE login. Ask the ISP for it." }
+      ],
+      "level": "advanced",
+      "time": "15 min",
+      "proven": true,
+      "appliesTo": ["router"],
+      "related": ["cgnat-info", "router-guide"]
+    },
+    {
+      "id": "dns-myth",
+      "title": "About slow DNS",
+      "summary": "Your DNS lookups are slow. That only affects how fast websites and the game's login start. It does not change your ping during a match.",
+      "steps": [
+        { "text": "For matches, you do not need to change anything." },
+        { "text": "If websites feel slow to start, you can set DNS to 1.1.1.1 or 8.8.8.8 on the router or PC.", "note": "This speeds up lookups only. It will not lower match ping." },
+        { "text": "Do not install DNS changer apps that promise lower ping." }
+      ],
+      "level": "easy",
+      "time": "1 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": [],
+      "sources": [
+        { "title": "VPNCentral: does changing DNS help gaming", "url": "https://vpncentral.com/changing-dns-gaming/" }
+      ]
+    },
+    {
+      "id": "ipv6",
+      "title": "About broken IPv6",
+      "summary": "Your connection has an IPv6 address, but IPv6 traffic is not getting through. Some apps may be slow to connect while they fall back to IPv4. Match ping is not affected.",
+      "steps": [
+        { "text": "Restart the router once using the safe restart guide." },
+        { "text": "If it is still broken, tell your ISP that IPv6 is enabled on your line but not working." },
+        { "text": "Last resort on Windows: turn off IPv6 on the network adapter. Settings > Network & internet > Advanced network settings > your adapter > More adapter options > Edit > untick Internet Protocol Version 6.", "note": "Tick it again to undo. Names can differ slightly by Windows version." }
+      ],
+      "level": "medium",
+      "time": "5 min",
+      "proven": false,
+      "appliesTo": ["isp"],
+      "related": ["restart-router"]
+    },
+    {
+      "id": "mtu",
+      "title": "About low MTU",
+      "summary": "The largest packet that gets through your connection is smaller than usual. Game packets are small, so this is unlikely to affect matches.",
+      "steps": [
+        { "text": "For matches, you do not need to change anything." },
+        { "text": "If some websites or downloads stall, tell your ISP the path MTU MatchReady measured." },
+        { "text": "Do not change the MTU on your router or PC unless your ISP tells you to." }
+      ],
+      "level": "easy",
+      "time": "1 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": []
+    },
+    {
+      "id": "turn-off-vpn",
+      "title": "Turn off the VPN",
+      "summary": "A VPN is on. It sends all your traffic through its own server first, which usually adds delay unless your ISP's own route is bad.",
+      "steps": [
+        { "text": "Turn off the VPN app on this PC. Check the system tray or menu bar too." },
+        { "text": "Turn off any VPN on your phone before matches, unless you have tested that it helps." },
+        { "text": "Run the check again." },
+        { "text": "To see if a VPN or booster really helps you, use the booster test." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": true,
+      "appliesTo": ["pc"],
+      "related": ["booster-test"]
+    },
+    {
+      "id": "pause-pc-apps",
+      "title": "Pause downloads on this PC",
+      "summary": "Apps on this PC are using the internet heavily right now, which fills your line during the test and during matches.",
+      "steps": [
+        { "text": "Open Network > Apps using internet to see which apps are busy." },
+        { "text": "Pause game launcher downloads such as Steam or Epic Games." },
+        { "text": "Pause cloud sync such as OneDrive, Google Drive, iCloud or Dropbox." },
+        { "text": "Windows: Settings > Windows Update > Pause updates." },
+        { "text": "Close torrent apps and video streams." },
+        { "text": "Run the check again." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": true,
+      "appliesTo": ["pc"],
+      "related": ["pause-downloads"]
+    },
+    {
+      "id": "ups-power",
+      "title": "Keep the router on during load-shedding",
+      "summary": "Your router restarted recently, probably after a power cut. Each restart takes 2 to 3 minutes to reconnect, which can end a match.",
+      "steps": [
+        { "text": "Get a small DC UPS (mini UPS) for the ONT and router. It keeps them running for hours during load-shedding." },
+        { "text": "Check the voltage on each power adapter (usually 12 V, sometimes 9 V or 5 V) and buy a UPS with matching outputs.", "note": "If you have one ONT and one router, you need two outputs." },
+        { "text": "If your home has a UPS or inverter, plug the router into it.", "note": "Some routers still restart during the inverter switch-over. A DC mini UPS avoids that." },
+        { "text": "If there was no power cut, the router may be restarting by itself. That can mean overheating or a failing adapter. Keep it in the open and ask your ISP to check it." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["router"],
+      "related": ["gear", "restart-router"]
+    },
+    {
+      "id": "incident",
+      "title": "There is a wider internet problem",
+      "summary": "An internet problem affecting your ISP or region is active right now, such as a submarine cable fault near Karachi. It is not your Wi-Fi or router.",
+      "steps": [
+        { "text": "Read the incident details on Home to see who is affected." },
+        { "text": "Do not restart or reset your router. It will not help." },
+        { "text": "Try playing off-peak, late at night or in the morning, when the remaining capacity is less busy." },
+        { "text": "Compare regions on the Servers page. A fault can hit one direction more than another." },
+        { "text": "If you have mobile data, check it too. It may use a different route.", "note": "Watch your data use. A match uses little, but updates use a lot." },
+        { "text": "Cable repairs can take days or weeks. MatchReady closes the incident when things return to normal." }
+      ],
+      "level": "easy",
+      "time": "1 min",
+      "proven": false,
+      "appliesTo": ["international"],
+      "related": ["choose-region", "isp-report"]
+    },
+    {
+      "id": "game-side",
+      "title": "The problem is on the game's side",
+      "summary": "Players on every ISP got worse to this region at the same time. That points to the game's servers or their network, not your connection.",
+      "steps": [
+        { "text": "Check PUBG MOBILE's official social accounts for maintenance or server notices." },
+        { "text": "Do not restart your router or call your ISP for this." },
+        { "text": "Wait and check again later. MatchReady updates this when the numbers recover." },
+        { "text": "Only switch region if you are happy to stay there.", "note": "Changing region can lock it for 7 to 60 days, according to different sources." }
+      ],
+      "level": "easy",
+      "time": "1 min",
+      "proven": false,
+      "appliesTo": ["server"],
+      "related": ["choose-region"]
+    },
+    {
+      "id": "device-performance",
+      "title": "The stutter is your phone, not the internet",
+      "summary": "Your network numbers look fine. If the game still stutters, the phone is probably overheating or cannot hold the frame rate you chose.",
+      "steps": [
+        { "text": "Lower graphics or frame rate in the game's own settings." },
+        { "text": "Cool the phone: take the case off, play in a cool room, and do not charge while playing if it gets hot." },
+        { "text": "Turn off battery saver and give the game unrestricted battery use. Your phone brand guide shows where." },
+        { "text": "Keep at least 10% of storage free." },
+        { "text": "Restart the phone before a long session instead of using cleaner apps." },
+        { "text": "Never use GFX tools, modified game files or apps that change the game.", "note": "PUBG MOBILE bans these. MatchReady will never ask you to use them." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["phone"],
+      "related": ["phone-brand-setup", "gear"],
+      "sources": [
+        { "title": "PUBG MOBILE on X: GFX tools are not allowed", "url": "https://x.com/PUBGMOBILE/status/1362400866175770628" }
+      ]
+    },
+    {
+      "id": "isp-report-speed",
+      "title": "You are getting less speed than you pay for",
+      "summary": "Your measured download speed is well below your package. Speed does not lower ping, but you should get what you pay for.",
+      "steps": [
+        { "text": "Test on a cable, with other devices quiet. Wi-Fi speed tests do not count with ISPs." },
+        { "text": "Run the speed test three times: morning, evening and late night." },
+        { "text": "Check your package speed on your bill or the ISP's app, and enter it in Settings." },
+        { "text": "Make an ISP report and choose the speed request." },
+        { "text": "Send it and ask for a ticket number." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["isp-report", "more-mbps"]
+    },
+    {
+      "id": "fibre-signal",
+      "title": "Check your fibre signal",
+      "summary": "The light level reaching your ONT is low. A weak fibre signal causes drops and packet loss, and only your ISP can fix it.",
+      "steps": [
+        { "text": "Open the ONT's admin page and find the optical or PON information page. The router guide has the path for your model." },
+        { "text": "Read the received power (Rx or Input Power, in dBm) and enter it in MatchReady.", "note": "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault." },
+        { "text": "Look along the thin fibre cable for sharp bends, knots or places where a door or window pinches it." },
+        { "text": "Do not unplug the fibre connector or look into it.", "note": "The laser light can hurt your eyes, and dust in the connector makes the signal worse." },
+        { "text": "Make an ISP report with the fibre signal request and ask for a line check." }
+      ],
+      "level": "medium",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["router-guide", "isp-report"],
+      "sources": [
+        { "title": "Huawei: EchoLife EG8145V5 specifications (receiver sensitivity)", "url": "https://e.huawei.com/en/products/optical-terminal/echolife-eg8145v5" }
+      ]
+    },
+    {
+      "id": "dsl-line",
+      "title": "Check your DSL phone line",
+      "summary": "Your DSL line stats are poor: low SNR margin or many CRC errors. That causes jitter and drops on copper lines like PTCL DSL.",
+      "steps": [
+        { "text": "Open the modem's admin page and find the DSL status page. Names vary: DSL, Device Info or WAN Status." },
+        { "text": "Read the downstream SNR margin, attenuation and CRC errors, and enter them in MatchReady.", "note": "An SNR margin below 6 dB is unstable." },
+        { "text": "Put a DSL filter or splitter on every phone socket that has a phone plugged in." },
+        { "text": "Use a short cable from the wall socket to the modem. Remove extension cords and joints." },
+        { "text": "Make an ISP report with the DSL line request and ask PTCL for a line check." },
+        { "text": "If fibre is available in your area, it is usually far more stable than DSL." }
+      ],
+      "level": "medium",
+      "time": "10 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["isp-report"],
+      "sources": [
+        { "title": "TechJuice: why your ping is so high in Pakistan", "url": "https://www.techjuice.pk/guides/why-your-ping-is-so-high-in-pakistan-and-what-you-can-actually-do-about-it/" }
+      ]
+    },
+    {
+      "id": "streaming",
+      "title": "Match your stream to your upload",
+      "summary": "Your steady upload speed is too low for the stream quality you chose. Leave headroom so the stream does not choke and lag your game.",
+      "steps": [
+        { "text": "Use the bitrate MatchReady suggests: 70 to 80% of your lowest steady upload." },
+        { "text": "Drop the quality one step, for example 1080p60 to 720p60, or 720p60 to 720p30." },
+        { "text": "Turn on adaptive or dynamic bitrate in your streaming app if it has one." },
+        { "text": "Stream from a PC on a cable if you can.", "note": "Phone streamers: stream at 30 fps. The same phone is running the game and the stream." },
+        { "text": "If you stream often, ask your ISP about a package with more upload." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": true,
+      "appliesTo": ["isp"],
+      "related": ["streaming-qos"],
+      "sources": [
+        { "title": "YouTube Help: live encoder settings and bitrates", "url": "https://support.google.com/youtube/answer/2853702?hl=en" },
+        { "title": "Elgato: how fast should my internet be to stream", "url": "https://www.elgato.com/uk/en/explorer/news/streaming/how-fast-should-my-internet-be-to-stream/" }
+      ]
+    },
+    {
+      "id": "streaming-qos",
+      "title": "Stop your stream raising your ping",
+      "summary": "When you stream, your upload queue fills and your game ping rises by more than 30 ms. Limiting the upload fixes it.",
+      "steps": [
+        { "text": "Lower the stream bitrate by 10 to 20% and test again." },
+        { "text": "In OBS, turn on dynamic bitrate: Settings > Advanced > Network > Dynamically change bitrate to manage congestion.", "note": "Names can differ slightly by OBS version." },
+        { "text": "Turn on QoS in the router and set the upload limit to about 85 to 90% of your measured upload." },
+        { "text": "Give your gaming phone or PC high priority in the router, if it supports device priority." },
+        { "text": "Run the game and stream test again. Aim for under 30 ms added." }
+      ],
+      "level": "medium",
+      "time": "15 min",
+      "proven": true,
+      "appliesTo": ["router"],
+      "related": ["bufferbloat-fix", "streaming", "router-guide"],
+      "sources": [
+        { "title": "OpenWrt: SQM (smart queue management)", "url": "https://openwrt.org/docs/guide-user/network/traffic-shaping/sqm" }
+      ]
+    },
+    {
+      "id": "phone-brand-setup",
+      "title": "Set up your phone for gaming",
+      "summary": "A few phone settings cause lag spikes or slow the game down. Our guides show the exact menus for Samsung, Xiaomi, Infinix, Tecno, vivo, OPPO, realme and iPhone.",
+      "steps": [
+        { "text": "Open Phone & Wi-Fi > Phone setup and pick your phone brand." },
+        { "text": "Turn off auto-switching to mobile data." },
+        { "text": "Turn off Wi-Fi and Bluetooth scanning (Android)." },
+        { "text": "Turn on game mode and set the game's battery use to unrestricted." },
+        { "text": "Run the phone test again to see the difference." }
+      ],
+      "level": "easy",
+      "time": "5 min",
+      "proven": false,
+      "appliesTo": ["phone"],
+      "related": ["phone-scanning", "phone-wifi"]
+    },
+    {
+      "id": "router-guide",
+      "title": "Router guides",
+      "summary": "Step-by-step menus for common ISP units in Pakistan (Huawei, ZTE) and popular routers (TP-Link, Tenda): channel, 5 GHz, QoS, Wi-Fi password, fibre signal and restart.",
+      "steps": [
+        { "text": "MatchReady tries to detect your router model. If it cannot, read the model on the sticker under the device." },
+        { "text": "Open the admin page address shown in the guide. The login details are on the same sticker." },
+        { "text": "Take a photo of each settings page before you change it, so you can put it back." },
+        { "text": "Change one thing at a time and run the check after each change." },
+        { "text": "Never press the reset pinhole.", "note": "It erases the ISP's settings and you may need a technician visit." }
+      ],
+      "level": "medium",
+      "time": "5 min",
+      "proven": false,
+      "appliesTo": ["router", "wifi"],
+      "related": ["change-channel", "use-5ghz", "bufferbloat-fix", "fibre-signal"]
+    },
+    {
+      "id": "gear",
+      "title": "Gear that helps",
+      "summary": "A short list of cheap gear that removes common problems: a phone Ethernet adapter, a good cable, a mini UPS for load-shedding and a router with QoS. No affiliate links.",
+      "steps": [
+        { "text": "Start with the problem MatchReady found, then pick the gear that fixes it." },
+        { "text": "Most players get the biggest gain from a USB-C Ethernet adapter for the phone and a mini UPS for the router." },
+        { "text": "Buy from a shop that lets you return it if it does not work with your phone." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": false,
+      "appliesTo": ["phone", "pc", "router", "wifi"],
+      "related": ["use-ethernet", "ups-power", "bufferbloat-fix"]
+    },
+    {
+      "id": "booster-test",
+      "title": "Test if a booster or gaming VPN helps you",
+      "summary": "Gaming VPNs help only when your ISP's route is bad. This A/B test shows whether yours actually lowers ping and jitter at the time you play.",
+      "steps": [
+        { "text": "Run a Full check with the booster or VPN off." },
+        { "text": "Turn it on, pick the same region, and run the check again." },
+        { "text": "Compare ping, jitter and loss side by side. Repeat at your usual playing time." },
+        { "text": "Keep paying only if it is clearly better, for example 10 ms or more, at the times you play.", "note": "This measures the PC's route. For a phone booster, write down the in-game ping with it on and off at the same time of day and enter both numbers." },
+        { "text": "Never use RAM-cleaner ping boosters. They do not change network ping." }
+      ],
+      "level": "easy",
+      "time": "10 min",
+      "proven": false,
+      "appliesTo": ["international", "pc"],
+      "related": ["isp-report-routing", "turn-off-vpn"],
+      "sources": [
+        { "title": "PC Gamer: paying a subscription to lower ping", "url": "https://www.pcgamer.com/if-you-have-high-ping-you-can-pay-a-subscription-fee-to-lower-it" }
+      ]
+    },
+    {
+      "id": "more-mbps",
+      "title": "Do I need more Mbps?",
+      "summary": "A PUBG MOBILE match uses very little data, well under 1 Mbps. More Mbps does not lower ping. It only helps when the line is full because many people use it at once.",
+      "steps": [
+        { "text": "Run the advisor on the Network page. It compares your speed with what your home uses at peak time." },
+        { "text": "If your line fills up only when someone downloads, QoS on the router is the cheaper fix." },
+        { "text": "Upgrade only if the line is full most evenings with normal use, such as several HD streams at once." },
+        { "text": "If you upgrade, ask the ISP whether it changes the route or only the speed. Usually it is only the speed." }
+      ],
+      "level": "easy",
+      "time": "2 min",
+      "proven": true,
+      "appliesTo": ["isp", "router"],
+      "related": ["bufferbloat-fix", "pause-downloads", "isp-report-speed"]
+    }
+  ]
+}

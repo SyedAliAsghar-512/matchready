@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>Dawn - Home</title>
+    <link>https://www.dawn.com/</link>
+    <description>Dawn</description>
+    <language>en-Us</language>
+    <pubDate>Mon, 21 Dec 2026 16:49:32 +0500</pubDate>
+    <ttl>60</ttl>
+    <item xmlns:default="http://purl.org/rss/1.0/modules/content/">
+      <title>Internet speeds drop nationwide after SMW-4 submarine cable fault</title>
+      <link>https://www.dawn.com/news/9000001/internet-speeds-drop-nationwide-after-smw-4-submarine-cable-fault</link>
+      <description>&lt;p&gt;&lt;strong&gt;Users across the country reported slow browsing on Monday after a fault in the SMW-4 cable.&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;The regulator said repairs could take days.&lt;/p&gt;</description>
+      <pubDate>Mon, 21 Dec 2026 14:05:10 +0500</pubDate>
+      <guid>https://www.dawn.com/news/9000001</guid>
+      <media:content url="https://i.dawn.com/large/2026/12/x.jpg" type="image/jpeg" medium="image" height="480" width="800">
+        <media:title>Representational image</media:title>
+      </media:content>
+    </item>
+    <item xmlns:default="http://purl.org/rss/1.0/modules/content/">
+      <title>PM meets Oman&#8217;s sultan in Muscat</title>
+      <link>https://www.dawn.com/news/9000002/pm-meets-omans-sultan-in-muscat</link>
+      <description>&lt;p&gt;Talks covered trade and energy.&lt;/p&gt;</description>
+      <pubDate>Mon, 21 Dec 2026 13:00:00 +0500</pubDate>
+    </item>
+    <item xmlns:default="http://purl.org/rss/1.0/modules/content/">
+      <title>AAE-1 cable repaired after week-long fault</title>
+      <link>https://www.dawn.com/news/9000003/aae-1-cable-repaired-after-week-long-fault</link>
+      <description>&lt;p&gt;Old story.&lt;/p&gt;</description>
+      <pubDate>Sun, 13 Dec 2026 10:00:00 +0500</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>FAQ · MatchReady</title>
+    <meta name="description" content="Answers about MatchReady: cost, account safety, why ping differs from the game, phone-only players, permissions, data use and privacy.">
+    <script type="module" src="/src/pages/faq.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">FAQ</p>
+        <h1>Questions players ask</h1>
+        <p class="lede">Something missing? <a href="https://github.com/SyedAliAsghar-512/matchready/issues">Ask on GitHub</a>.</p>
+      </div>
+
+      <div class="wrap faq-page">
+        <div class="faq-tools field" hidden data-faq-tools>
+          <label for="faq-filter" class="visually-hidden">Filter questions</label>
+          <input id="faq-filter" class="input" type="search" placeholder="Filter questions" autocomplete="off">
+        </div>
+        <div class="faq-list" data-faq-list>
+          <!--mr:faq-->
+        </div>
+        <p class="faq-empty" data-faq-empty hidden>No questions match. Try another word.</p>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

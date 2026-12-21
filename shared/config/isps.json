@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "note": "ASNs from bgp.tools Pakistan rankings (Dec 2026 research). Contacts: verified=true only when confirmed on the ISP's own site or a reputable secondary source as noted.",
+  "isps": [
+    {
+      "id": "ptcl",
+      "brand": "PTCL",
+      "asns": [
+        17557
+      ],
+      "mobile": false,
+      "tech": [
+        "DSL",
+        "VDSL",
+        "GPON",
+        "Flash Fiber"
+      ],
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "1218",
+          "verified": true,
+          "note": "confirmed via ProPakistani"
+        }
+      ],
+      "notes": [
+        "Static IP Bundle 1: Rs 499/month + Rs 500 installation (order via 1218).",
+        "Runs the AAE-1, SMW-4 and IMEWE cables."
+      ]
+    },
+    {
+      "id": "stormfiber",
+      "brand": "StormFiber",
+      "asns": [
+        9541,
+        24440,
+        58746
+      ],
+      "mobile": false,
+      "tech": [
+        "FTTH"
+      ],
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "111-1-STORM (78676)",
+          "verified": false,
+          "note": "from a third-party guide, not confirmed"
+        },
+        {
+          "kind": "email",
+          "value": "info@stormfiber.com",
+          "verified": false
+        }
+      ],
+      "notes": [
+        "IPv6 for fibre customers since 2021.",
+        "Runs the PEACE cable."
+      ]
+    },
+    {
+      "id": "nayatel",
+      "brand": "Nayatel",
+      "asns": [
+        23674
+      ],
+      "mobile": false,
+      "tech": [
+        "FTTH"
+      ],
+      "contacts": [
+        {
+          "kind": "phone",
+          "value": "1441",
+          "verified": true
+        },
+        {
+          "kind": "whatsapp",
+          "value": "+92 51 111 11 44 44",
+          "verified": true
+        },
+        {
+          "kind": "sms",
+          "value": "8116",
+          "verified": true
+        },
+        {
+          "kind": "email",
+          "value": "support@nayatel.com",
+          "verified": true,
+          "note": "24/7, Friday 1–2 PM break"
+        }
+      ],
+      "notes": [
+        "IPv6 since February 2023.",
+        "Offers ExitLag (Rs 699/month for Nayatel users)."
+      ]
+    },
+    {
+      "id": "transworld",
+      "brand": "Transworld",
+      "asns": [
+        38193,
+        138655,
+        135407
+      ],
+      "mobile": false,
+      "tech": [
+        "FTTH",
+        "Wholesale"
+      ],
+      "contacts": [],
+      "notes": [
+        "Runs the SMW-5 and TW1 cables."
+      ]
+    },
+    {
+      "id": "wateen",
+      "brand": "Wateen",
+      "asns": [
+        38264
+      ],
+      "mobile": false,
+      "tech": [
+        "Fibre",
+        "Wireless"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "worldcall",
+      "brand": "Worldcall",
+      "asns": [
+        38710,
+        38616
+      ],
+      "mobile": false,
+      "tech": [
+        "Cable",
+        "FTTH"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "connect",
+      "brand": "Connect",
+      "asns": [
+        132165,
+        141031,
+        141450,
+        149844
+      ],
+      "mobile": false,
+      "tech": [
+        "FTTH"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "fiberlink",
+      "brand": "Fiberlink",
+      "asns": [
+        55714
+      ],
+      "mobile": false,
+      "tech": [
+        "FTTH"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "multinet",
+      "brand": "Multinet",
+      "asns": [
+        9260,
+        135523
+      ],
+      "mobile": false,
+      "tech": [
+        "Fibre"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "zcom",
+      "brand": "Z COM",
+      "asns": [
+        152605
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "incable",
+      "brand": "IN Cable",
+      "asns": [
+        150750
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "fasttel",
+      "brand": "FASTTEL",
+      "asns": [
+        150683
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "loginme",
+      "brand": "Login.Me",
+      "asns": [
+        131471
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "tufa",
+      "brand": "TUFA",
+      "asns": [
+        139088
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "hgtelecom",
+      "brand": "HG Telecom",
+      "asns": [
+        139820
+      ],
+      "mobile": false,
+      "tech": [],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "pern",
+      "brand": "PERN (HEC)",
+      "asns": [
+        45773
+      ],
+      "mobile": false,
+      "tech": [
+        "University network"
+      ],
+      "contacts": [],
+      "notes": [
+        "Pakistan Education & Research Network: universities and research institutes."
+      ]
+    },
+    {
+      "id": "jazz",
+      "brand": "Jazz",
+      "asns": [
+        58470,
+        132788
+      ],
+      "mobile": true,
+      "tech": [
+        "4G"
+      ],
+      "contacts": [],
+      "notes": [
+        "Mobile networks are almost certainly behind CGNAT."
+      ]
+    },
+    {
+      "id": "zong",
+      "brand": "Zong",
+      "asns": [
+        59257,
+        138423
+      ],
+      "mobile": true,
+      "tech": [
+        "4G"
+      ],
+      "contacts": [],
+      "notes": []
+    },
+    {
+      "id": "telenor",
+      "brand": "Telenor",
+      "asns": [
+        24499
+      ],
+      "mobile": true,
+      "tech": [
+        "4G"
+      ],
+      "contacts": [],
+      "notes": [
+        "AS136012 is Telenor Microfinance Bank, not the ISP."
+      ]
+    }
+  ],
+  "pta": {
+    "limits": {
+      "jitterMs": 15,
+      "lossPct": 1,
+      "localLatencyMs": 40,
+      "internationalLatencyMs": 110
+    },
+    "escalation": "Open a ticket with your ISP and keep the ticket number. If it is not fixed in time, file a complaint with PTA's online Complaint Management System and quote the ticket number.",
+    "complaintUrlVerified": true,
+    "complaintUrl": "https://complaint.pta.gov.pk/CMS",
+    "helpline": "0800-55055",
+    "source": {
+      "title": "PTA shares guide for resolving telecom service complaints (ARY News, 8 Nov 2026)",
+      "url": "https://arynews.tv/pta-shares-guide-for-resolving-telecom-service-complaints"
+    }
+  },
+  "hostingAsns": [
+    132203,
+    45090,
+    132591,
+    16509,
+    14618,
+    45102,
+    15169,
+    396982,
+    63949,
+    31898,
+    136907,
+    28885,
+    8075,
+    13335,
+    20940,
+    16625
+  ]
+}

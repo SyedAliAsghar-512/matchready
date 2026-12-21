@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>Features · MatchReady</title>
+    <meta name="description" content="Every MatchReady feature: pre-match checks, game server ping, phone and Wi-Fi tests, ISP reports, community incidents, Squad Check, streaming and fixes.">
+    <script type="module" src="/src/pages/static.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">Features</p>
+        <h1>Everything MatchReady checks</h1>
+        <p class="lede">Grouped by where the problem can be. Items marked <span class="tag">Advanced</span> ask for admin rights and explain why first; <span class="tag">Estimated</span> means the number is a best guess and is labelled that way in the app.</p>
+      </div>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <a href="#checks">Checks</a>
+          <a href="#servers">Game servers</a>
+          <a href="#phone">Phone and Wi-Fi</a>
+          <a href="#isp">ISP evidence</a>
+          <a href="#community">Community</a>
+          <a href="#squad">Squad Check</a>
+          <a href="#streaming">Streaming</a>
+          <a href="#fixes">Fixes</a>
+        </nav>
+
+        <div class="doc-body">
+          <section class="doc-section" id="checks" aria-labelledby="checks-h">
+            <p class="label">01</p>
+            <h2 id="checks-h">Checks</h2>
+            <p class="lede">The pre-match check walks the path one link at a time: cable, router, stability, servers, load, route, network details, then the phone and Wi-Fi if you add them.</p>
+            <dl class="flist">
+              <div><dt>Quick, Full and Deep</dt><dd>About 20 seconds, 2 minutes or 10 minutes. Every test can be cancelled and has a time limit.</dd></div>
+              <div><dt>Match Readiness score</dt><dd>0 to 100, built from the worst part of the connection rather than an average. Verdict: ready to play, playable, or not recommended right now.</dd></div>
+              <div><dt>Connection map</dt><dd>Phone, Wi-Fi, PC, router, ISP, international link, game server, with the failing link marked and the top one to three issues under it.</dd></div>
+              <div><dt>Cable and link</dt><dd>Negotiated speed, duplex and error counters on your Ethernet port, so a bad cable or a 100 Mbps port shows up.</dd></div>
+              <div><dt>Stability</dt><dd>300 probes at 30 ms intervals: packet loss, the longest run of lost packets, jitter and spikes.</dd></div>
+              <div><dt>Bufferbloat</dt><dd>Ping while downloading and while uploading, graded A+ to F, plus whether the extra delay builds up in your router or at the ISP.</dd></div>
+              <div><dt>Network details</dt><dd>NAT type, CGNAT and double NAT (information only), DNS timing, IPv6, path MTU and VPN detection.</dd></div>
+              <div><dt>Apps using the internet</dt><dd>Which apps on this PC are using the network, with a pointer to pause them in their own settings.</dd></div>
+              <div><dt>Live monitor</dt><dd>During a match the PC pings the match server every second. A small always-on-top widget and a tray or menu-bar dot show it. Afterwards: a timeline of spikes and the hop where each one started.</dd></div>
+              <div><dt>History</dt><dd>Trends over time, a best-time heatmap by hour and weekday, and before-and-after records for every fix you try.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="servers" aria-labelledby="servers-h">
+            <p class="label">02</p>
+            <h2 id="servers-h">Game servers</h2>
+            <p class="lede">PUBG MOBILE doesn't publish where its servers are, so MatchReady combines estimates, the game's own numbers and what players report.</p>
+            <dl class="flist">
+              <div><dt>Region estimates</dt><dd>Connection timing to two cloud providers in each region: Middle East, Asia, Europe, KRJP, North America, South America and Africa. The target list updates without an app update.<br><span class="tag">Estimated</span></dd></div>
+              <div><dt>Game ping reading</dt><dd>Drop in a screenshot of the in-game server list, upload one from your phone with a QR code, or read it from the screen when you play on an emulator. The text is read on your computer. Typing the numbers in works too.</dd></div>
+              <div><dt>Calibration</dt><dd>Stores the gap between the game's number and the estimate for each region, so later estimates line up with what the game shows.</dd></div>
+              <div><dt>Read server list</dt><dd>Open the in-game server list twice while MatchReady watches packet timing. The short request-and-reply bursts give one test server per region, with high, medium or low confidence.<br><span class="tag">Advanced</span></dd></div>
+              <div><dt>Find my server</dt><dd>Route the phone through the PC, ideally with a USB-C Ethernet adapter into the PC's second port, then play a TDM match. The steady two-way game stream identifies the match server. Only IP headers and timing are read, never contents, and full captures are never stored.<br><span class="tag">Advanced</span></dd></div>
+              <div><dt>Emulator mode</dt><dd>Gameloop or BlueStacks on the same PC: the capture works without any sharing setup.</dd></div>
+              <div><dt>Community server list</dt><dd>Servers reported by players, marked verified after three different players report them, with live ping from your PC and the median for players on your ISP. Shown only inside the app, never on a public page.</dd></div>
+              <div><dt>Game problem or ISP problem</dt><dd>If every ISP gets worse to one region at the same time, the problem is on the game's side, and MatchReady says so.</dd></div>
+              <div><dt>Region lock warning</dt><dd>Changing region in the game can lock it for a while; sources disagree between 7 and 60 days. MatchReady reminds you before you switch.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="phone" aria-labelledby="phone-h">
+            <p class="label">03</p>
+            <h2 id="phone-h">Phone and Wi-Fi</h2>
+            <p class="lede">Most "random" lag on a phone is Wi-Fi. These tools separate the phone's Wi-Fi from everything after it.</p>
+            <dl class="flist">
+              <div><dt>QR phone test</dt><dd>Scan a code and the phone pings the PC over your home network for 30 to 60 seconds. A one-time token keeps it to your network.</dd></div>
+              <div><dt>Spike hunter</dt><dd>5 to 10 pings a second for a few minutes, to catch spikes that repeat every few seconds: the sign of a phone scanning for Wi-Fi networks.</dd></div>
+              <div><dt>Phone on Ethernet</dt><dd>With a USB-C Ethernet adapter, Wi-Fi advice is skipped and the test checks the cable path instead. This is the setup MatchReady recommends.</dd></div>
+              <div><dt>Room tester</dt><dd>Name spots around the house, test each one, and see them ranked.</dd></div>
+              <div><dt>Wi-Fi analyzer</dt><dd>Signal, noise, signal-to-noise ratio, band, channel, width, rate and security, a chart of neighbouring networks and the best channel. Works without network names if you decline location access.</dd></div>
+              <div><dt>Phone setup guides</dt><dd>Samsung, Xiaomi, Redmi and POCO, Infinix, Tecno, Vivo, Oppo, realme and iPhone: auto-switch to mobile data, Wi-Fi scanning, game mode and battery settings.</dd></div>
+              <div><dt>Devices on your Wi-Fi</dt><dd>Lists the devices on your network with the maker from the hardware address, so you can spot ones you don't know.</dd></div>
+              <div><dt>Router model and guides</dt><dd>Detects the router model where the router allows it, and links a guide written for that model.</dd></div>
+              <div><dt>Someone is downloading</dt><dd>Notices when another device is using a big share of your connection right now.</dd></div>
+              <div><dt>Power cut detection</dt><dd>Spots a router that restarted recently and suggests a UPS.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="isp" aria-labelledby="isp-h">
+            <p class="label">04</p>
+            <h2 id="isp-h">ISP evidence</h2>
+            <p class="lede">When the fault is past your router, MatchReady turns the measurements into something a support agent can act on.</p>
+            <dl class="flist">
+              <div><dt>ISP report</dt><dd>PDF, WhatsApp-ready text or copy. ISP, account ID, connection type, router or ONT model, your setup, the game server and data centre, game ms against PC ms with timestamps, the route with the problem hop, peak against off-peak, the physics minimum, other ISPs in your city, the PTA limits table, one clear request and the ISP's contacts.</dd></div>
+              <div><dt>Hide IPs</dt><dd>One switch removes your WAN and public IP from the report before you send it.</dd></div>
+              <div><dt>Fibre signal check</dt><dd>A guided reading of the received optical power on your fibre box: good between −8 and −25 dBm, weak below −25, bad below −27.</dd></div>
+              <div><dt>DSL line check</dt><dd>SNR margin, attenuation and CRC errors, read from the modem with a guide.</dd></div>
+              <div><dt>Speed against package</dt><dd>What you measured against what you pay for.</dd></div>
+              <div><dt>Evidence mode</dt><dd>Runs a check three times a day for seven days, so the report shows a pattern instead of a one-off.</dd></div>
+              <div><dt>Complaint tracker</dt><dd>Keeps the ticket number and reminds you to follow up. If the ISP doesn't fix it, the PTA complaint text is ready.</dd></div>
+              <div><dt>Do I need more Mbps?</dt><dd>Shows whether a bigger package would change anything. For ping it usually doesn't.</dd></div>
+              <div><dt>Booster test</dt><dd>A fair on-against-off test for any "ping booster" or setting someone recommends.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="community" aria-labelledby="community-h">
+            <p class="label">05</p>
+            <h2 id="community-h">Community</h2>
+            <p class="lede">Built only from anonymous results that players choose to share.</p>
+            <dl class="flist">
+              <div><dt>Incident line</dt><dd>Spots trouble from shared results, Pakistani news reports and outage monitors: submarine cable faults, ISP slowdowns, game-side problems. It closes itself when things recover. <a href="{{base}}status/">See current status</a>.</dd></div>
+              <div><dt>ISP rankings by city</dt><dd>Median ping and jitter per ISP for each city and region.</dd></div>
+              <div><dt>Best time tonight</dt><dd>The hour with the lowest ping for your ISP and region, from recent results.</dd></div>
+              <div><dt>Your rank</dt><dd>How your ping compares with players on the same ISP in your city.</dd></div>
+              <div><dt>Share card and weekly report</dt><dd>An image of your result to post, and a short weekly summary.</dd></div>
+              <div><dt>Discord and Telegram</dt><dd>A Discord bot with /status and incident posts, and a Telegram channel for incidents.</dd></div>
+              <div><dt>Tournament certificate</dt><dd>A link organisers can open to see a player's check summary, valid for seven days. <a href="{{base}}cert/">Verify a certificate</a>.</dd></div>
+              <div><dt>Organiser dashboard</dt><dd>Events with squads and each squad's readiness.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="squad" aria-labelledby="squad-h">
+            <p class="label">06</p>
+            <h2 id="squad-h">Squad Check</h2>
+            <p class="lede">Check the whole squad before a scrim or tournament, including teammates who only have a phone.</p>
+            <dl class="flist">
+              <div><dt>Rooms</dt><dd>The leader creates a room with a code like K7P-29X and a link. Up to six players, nicknames only, no accounts. Rooms close after three hours and the leader can remove players.</dd></div>
+              <div><dt>PC teammates</dt><dd>Join from the app and run the full check.</dd></div>
+              <div><dt>Phone-only teammates</dt><dd>Open the link in the phone's browser and run a light test there, marked "Phone (light test)". <a href="{{base}}squad/">Open Squad Check</a>.</dd></div>
+              <div><dt>Shared table</dt><dd>Everyone starts together. One table, the best region chosen by the worst player's ping, and fixes per player.</dd></div>
+              <div><dt>Live squad dots</dt><dd>Optional: each player's ping during the match.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="streaming" aria-labelledby="streaming-h">
+            <p class="label">07</p>
+            <h2 id="streaming-h">Streaming</h2>
+            <p class="lede">Pick a stream quality your upload can hold without wrecking your ping.</p>
+            <dl class="flist">
+              <div><dt>Sustained upload test</dt><dd>Choose YouTube, Twitch, Facebook, TikTok or Kick, then a 30 to 60 second upload test.</dd></div>
+              <div><dt>Bitrate and quality</dt><dd>A bitrate at 70 to 80% of your lowest sustained upload, and the resolution and frame rate that fit it.</dd></div>
+              <div><dt>Game and stream together</dt><dd>Checks your ping while uploading at that bitrate, and warns if streaming adds more than 30 ms.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="fixes" aria-labelledby="fixes-h">
+            <p class="label">08</p>
+            <h2 id="fixes-h">Fixes</h2>
+            <p class="lede">Every issue links to a fix: what to do, in order, and how to check it worked.</p>
+            <dl class="flist">
+              <div><dt>Fix Center</dt><dd>Fix cards for every issue the check can find, from changing a Wi-Fi channel to pausing a download.</dd></div>
+              <div><dt>Guided modem restart</dt><dd>Check the LOS light first; fibre box off for 30 to 60 seconds; on again and wait for a steady PON light; router on; check again. Never the reset pinhole.</dd></div>
+              <div><dt>Changes you approve</dt><dd>Where a change can be made for you, you approve it first and it can be undone automatically.</dd></div>
+              <div><dt>Myths</dt><dd>DNS changes, RAM cleaners and boosters, NAT, restarting before every game, buying more Mbps: what helps and what doesn't.</dd></div>
+              <div><dt>Learn</dt><dd>Short explanations of ping, jitter, loss, bufferbloat, NAT, CGNAT and routes.</dd></div>
+              <div><dt>Gear guide</dt><dd>Adapters and cables that actually help. No affiliate links.</dd></div>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

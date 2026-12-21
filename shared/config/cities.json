@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "pakistan": [
+    {
+      "name": "Karachi",
+      "lat": 24.86,
+      "lon": 67.01
+    },
+    {
+      "name": "Lahore",
+      "lat": 31.55,
+      "lon": 74.34
+    },
+    {
+      "name": "Islamabad",
+      "lat": 33.68,
+      "lon": 73.05
+    },
+    {
+      "name": "Rawalpindi",
+      "lat": 33.6,
+      "lon": 73.04
+    },
+    {
+      "name": "Faisalabad",
+      "lat": 31.42,
+      "lon": 73.08
+    },
+    {
+      "name": "Multan",
+      "lat": 30.16,
+      "lon": 71.52
+    },
+    {
+      "name": "Peshawar",
+      "lat": 34.01,
+      "lon": 71.58
+    },
+    {
+      "name": "Quetta",
+      "lat": 30.18,
+      "lon": 66.99
+    },
+    {
+      "name": "Hyderabad",
+      "lat": 25.4,
+      "lon": 68.37
+    },
+    {
+      "name": "Gujranwala",
+      "lat": 32.19,
+      "lon": 74.19
+    },
+    {
+      "name": "Sialkot",
+      "lat": 32.49,
+      "lon": 74.53
+    },
+    {
+      "name": "Sargodha",
+      "lat": 32.08,
+      "lon": 72.67
+    },
+    {
+      "name": "Bahawalpur",
+      "lat": 29.4,
+      "lon": 71.68
+    },
+    {
+      "name": "Sukkur",
+      "lat": 27.7,
+      "lon": 68.86
+    },
+    {
+      "name": "Abbottabad",
+      "lat": 34.15,
+      "lon": 73.21
+    },
+    {
+      "name": "Mardan",
+      "lat": 34.2,
+      "lon": 72.04
+    },
+    {
+      "name": "Gujrat",
+      "lat": 32.57,
+      "lon": 74.08
+    },
+    {
+      "name": "Sahiwal",
+      "lat": 30.66,
+      "lon": 73.11
+    },
+    {
+      "name": "Rahim Yar Khan",
+      "lat": 28.42,
+      "lon": 70.3
+    },
+    {
+      "name": "Hub",
+      "lat": 25.05,
+      "lon": 66.88
+    },
+    {
+      "name": "Mirpur (AJK)",
+      "lat": 33.15,
+      "lon": 73.75
+    },
+    {
+      "name": "Muzaffarabad",
+      "lat": 34.37,
+      "lon": 73.47
+    },
+    {
+      "name": "Gilgit",
+      "lat": 35.92,
+      "lon": 74.31
+    }
+  ],
+  "dataCenters": [
+    {
+      "city": "Riyadh",
+      "lat": 24.71,
+      "lon": 46.68
+    },
+    {
+      "city": "Dubai",
+      "lat": 25.2,
+      "lon": 55.27
+    },
+    {
+      "city": "UAE",
+      "lat": 24.45,
+      "lon": 54.38
+    },
+    {
+      "city": "Muscat",
+      "lat": 23.59,
+      "lon": 58.41
+    },
+    {
+      "city": "Bahrain",
+      "lat": 26.07,
+      "lon": 50.56
+    },
+    {
+      "city": "Mumbai",
+      "lat": 19.08,
+      "lon": 72.88
+    },
+    {
+      "city": "Singapore",
+      "lat": 1.35,
+      "lon": 103.82
+    },
+    {
+      "city": "Hong Kong",
+      "lat": 22.32,
+      "lon": 114.17
+    },
+    {
+      "city": "Frankfurt",
+      "lat": 50.11,
+      "lon": 8.68
+    },
+    {
+      "city": "Marseille",
+      "lat": 43.3,
+      "lon": 5.37
+    },
+    {
+      "city": "London",
+      "lat": 51.51,
+      "lon": -0.13
+    },
+    {
+      "city": "Seoul",
+      "lat": 37.57,
+      "lon": 126.98
+    },
+    {
+      "city": "Tokyo",
+      "lat": 35.68,
+      "lon": 139.69
+    },
+    {
+      "city": "Virginia",
+      "lat": 38.95,
+      "lon": -77.45
+    },
+    {
+      "city": "Silicon Valley",
+      "lat": 37.39,
+      "lon": -122.08
+    },
+    {
+      "city": "São Paulo",
+      "lat": -23.55,
+      "lon": -46.63
+    },
+    {
+      "city": "Cape Town",
+      "lat": -33.92,
+      "lon": 18.42
+    },
+    {
+      "city": "Johannesburg",
+      "lat": -26.2,
+      "lon": 28.05
+    },
+    {
+      "city": "Lagos",
+      "lat": 6.52,
+      "lon": 3.38
+    },
+    {
+      "city": "Karachi",
+      "lat": 24.86,
+      "lon": 67.01
+    },
+    {
+      "city": "Lahore",
+      "lat": 31.55,
+      "lon": 74.34
+    },
+    {
+      "city": "Islamabad",
+      "lat": 33.68,
+      "lon": 73.05
+    },
+    {
+      "city": "Fujairah",
+      "lat": 25.12,
+      "lon": 56.33
+    },
+    {
+      "city": "Salalah",
+      "lat": 17.02,
+      "lon": 54.09
+    },
+    {
+      "city": "Jeddah",
+      "lat": 21.49,
+      "lon": 39.19
+    },
+    {
+      "city": "Doha",
+      "lat": 25.29,
+      "lon": 51.53
+    },
+    {
+      "city": "Kuwait",
+      "lat": 29.38,
+      "lon": 47.99
+    }
+  ],
+  "physics": "Minimum round-trip ping (ms) ≈ great-circle distance (km) / 100. Real routes are longer, so real pings sit above this."
+}

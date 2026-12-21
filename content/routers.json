@@ -1,0 +1,759 @@
+{
+  "version": 1,
+  "checked": "2026-12",
+  "routers": [
+    {
+      "id": "huawei-hg8245h",
+      "match": { "manufacturer": "Huawei", "model": ["HG8245H", "HG8245H5"] },
+      "name": "Huawei EchoLife HG8245H",
+      "isps": ["ptcl", "stormfiber"],
+      "adminUrl": "http://192.168.100.1",
+      "loginHint": "Username and password are on the sticker under or behind the device. Some ISP firmware uses 192.168.1.1 or 192.168.18.1 instead. MatchReady shows your real gateway address.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Older menu: open WLAN > WLAN Advanced Configuration. Newer menu: Advanced Configuration > WLAN > 2.4G Advanced Network Settings.",
+            "Set Channel to 1, 6 or 11, or the channel MatchReady suggests.",
+            "Click Apply. Wi-Fi drops for a few seconds.",
+            "Firmware differs between ISPs. On some units the channel is on the Basic page instead."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Use 5 GHz",
+          "steps": [
+            "This unit has 2.4 GHz Wi-Fi only.",
+            "For 5 GHz, ask your ISP for a dual-band unit, or connect a dual-band router to one of its LAN ports."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open the same page as the channel setting.",
+            "Set Channel Width to 20 MHz if many networks are nearby.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "This unit has no QoS you can set on a normal user account.",
+            "To control bufferbloat, connect your own router with QoS or SQM and ask your ISP about bridge mode."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "Ask your ISP to do this. It needs their VLAN and PPPoE details, and a mistake will cut your internet.",
+            "For reference, the setting is on the WAN page: edit the internet connection and set WAN Mode to Bridge WAN.",
+            "Your own router then needs the PPPoE username and password from your ISP."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Older menu: WLAN > WLAN Basic Configuration. Newer menu: Advanced Configuration > WLAN > 2.4G Basic Network Settings.",
+            "Set security to WPA2-PSK with AES if you can.",
+            "Type the new password in WPA PreSharedKey.",
+            "Click Apply, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "Open Status > Optic Information. Newer firmware calls it Optical Information.",
+            "Read RX Optical Power (dBm).",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open System Tools > Reboot and click Reboot.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "Orange Romania: Huawei HG8247H Wi-Fi password guide (same family)", "url": "https://www.orange.ro/help/servicii-fixe/configurare-routere/huawei-hg8247h/cum-schimb-parola-wi-fi-24-ghz-pentru-router-ul-huawei-hg8247h" },
+        { "title": "Huawei HG8240/HG8245/HG8247 service manual", "url": "https://www.manualslib.com/manual/1144380/Huawei-Hg8240.html?page=313" },
+        { "title": "Huawei support: ONT FAQs", "url": "https://support.huawei.com/enterprise/en/doc/EDOC1100119395/c8d7b265/faqs" }
+      ]
+    },
+    {
+      "id": "huawei-hg8546m",
+      "match": { "manufacturer": "Huawei", "model": ["HG8546M"] },
+      "name": "Huawei EchoLife HG8546M",
+      "isps": ["ptcl", "stormfiber"],
+      "adminUrl": "http://192.168.100.1",
+      "loginHint": "Username and password are on the sticker under or behind the device. Some ISP firmware uses 192.168.1.1 or 192.168.18.1 instead. MatchReady shows your real gateway address.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open WLAN > 2.4G Advanced Network Settings.",
+            "Set Channel to 1, 6 or 11, or the channel MatchReady suggests.",
+            "Click Apply. Wi-Fi drops for a few seconds.",
+            "Firmware differs between ISPs. If you do not see the setting, check 2.4G Basic Network Settings."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Use 5 GHz",
+          "steps": [
+            "This unit has 2.4 GHz Wi-Fi only.",
+            "For 5 GHz, ask your ISP for a dual-band unit, or connect a dual-band router to its LAN1 port."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open WLAN > 2.4G Advanced Network Settings.",
+            "Set Channel Width to 20 MHz if many networks are nearby.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "This unit has no QoS you can set on a normal user account.",
+            "To control bufferbloat, connect your own router with QoS or SQM and ask your ISP about bridge mode."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "Ask your ISP to do this. It needs their VLAN and PPPoE details, and a mistake will cut your internet.",
+            "For reference, the setting is on the WAN page: edit the internet connection and set WAN Mode to Bridge WAN.",
+            "Your own router then needs the PPPoE username and password from your ISP."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open WLAN > 2.4G Basic Network Settings.",
+            "Set security to WPA2-PSK with AES if you can.",
+            "Type the new password in WPA PreSharedKey.",
+            "Click Apply, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "Open Status > Optical Information.",
+            "Read RX Optical Power (dBm).",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open System Tools > Reboot and click Reboot.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "Huawei HG8546M Web Page Reference", "url": "https://www.scribd.com/document/707302905/HG8546M-Web-Page-Reference" }
+      ]
+    },
+    {
+      "id": "huawei-eg8145v5",
+      "match": { "manufacturer": "Huawei", "model": ["EG8145V5", "EG8147X6"] },
+      "name": "Huawei EchoLife EG8145V5 (dual band)",
+      "isps": ["nayatel", "stormfiber"],
+      "adminUrl": "http://192.168.18.1",
+      "loginHint": "Username and password are on the label on the back of the device. Some units use 192.168.100.1 or 192.168.1.1 instead. MatchReady shows your real gateway address.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open Advanced > WLAN > 2.4G Advanced Network Settings, or 5G Advanced Network Settings for 5 GHz.",
+            "Check that Regulatory Domain is set to Pakistan.",
+            "Set Channel to the one MatchReady suggests. On 2.4 GHz use 1, 6 or 11. On 5 GHz prefer 36 to 48 or 149 to 165.",
+            "Click Apply. Wi-Fi drops for a few seconds."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Turn on 5 GHz",
+          "steps": [
+            "Open Advanced > WLAN > 5G Basic Network Settings.",
+            "Tick Enable WLAN and Enable SSID.",
+            "Give it its own name, for example Home-5G, so you can choose it on your phone.",
+            "If you want one name for both bands instead, turn on band steering in 5G Advanced Network Settings. The name, password and security must match on both bands.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open Advanced > WLAN > 2.4G Advanced Network Settings and set Channel Width to 20 MHz.",
+            "Open 5G Advanced Network Settings. Auto 20/40/80 MHz is fine. In a crowded building, try 40 MHz.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "This unit has no QoS you can set on a normal user account.",
+            "To control bufferbloat, connect your own router with QoS or SQM and ask your ISP about bridge mode."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "Ask your ISP to do this. It needs their VLAN and PPPoE details, and a mistake will cut your internet.",
+            "For reference, the setting is in Advanced > WAN: edit the internet connection and set WAN Mode to Bridge WAN.",
+            "Your own router then needs the PPPoE username and password from your ISP."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open Advanced > WLAN > 2.4G Basic Network Settings. Do the same in 5G Basic Network Settings.",
+            "Set Authentication Mode to WPA/WPA2 PreSharedKey with AES encryption.",
+            "Type the new password in WPA PreSharedKey.",
+            "Click Apply, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "On the home page, open System Information > Optical. Some firmware calls it Optical Information.",
+            "Read RX Optical Power (dBm).",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open Advanced > System Management and choose the device reboot option. The exact name differs by firmware.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "Nayatel: dual-band ONT configuration guide (EG8145V5, EG8147X6)", "url": "https://appstorage.nayatel.com/NayatelWebsiteMedia/Doc/dual_band_onts.pdf" },
+        { "title": "IDM: Huawei EG8145V5 guide", "url": "https://idm.net.lb/assets/pdf/Huawei-EG8145V5-2.pdf" },
+        { "title": "Huawei: EchoLife EG8145V5 specifications", "url": "https://e.huawei.com/en/products/optical-terminal/echolife-eg8145v5" }
+      ]
+    },
+    {
+      "id": "zte-f660",
+      "match": { "manufacturer": "ZTE", "model": ["F660", "ZXHN F660"] },
+      "name": "ZTE ZXHN F660",
+      "isps": ["ptcl"],
+      "adminUrl": "http://192.168.1.1",
+      "loginHint": "Username and password are on the sticker under or behind the device. MatchReady shows your real gateway address.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open Network > WLAN > Basic.",
+            "Set Channel to 1, 6 or 11, or the channel MatchReady suggests.",
+            "Click Submit. Wi-Fi drops for a few seconds."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Use 5 GHz",
+          "steps": [
+            "Most F660 units have 2.4 GHz Wi-Fi only.",
+            "For 5 GHz, ask your ISP for a dual-band unit, or connect a dual-band router to one of its LAN ports."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open Network > WLAN > Basic.",
+            "Set Band Width to 20 MHz if many networks are nearby.",
+            "Click Submit."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "This unit has no QoS you can set on a normal user account.",
+            "To control bufferbloat, connect your own router with QoS or SQM and ask your ISP about bridge mode."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "Ask your ISP to do this. It needs the admin account and their connection details.",
+            "For reference, it is in Network > WAN > WAN Connection, with the connection type set to Bridge."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open Network > WLAN > Security.",
+            "Set authentication to WPA2-PSK with AES if you can.",
+            "Type the new password in WPA Passphrase.",
+            "Click Submit, then reconnect your devices.",
+            "The Wi-Fi name is in Network > WLAN > Multi-SSID Settings."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "Open Status > Network Interface > PON Inform.",
+            "Read Input Power (dBm).",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open Administration > System Management > Device Management and click Reboot.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "MTS: ZTE F660 setup guide", "url": "https://s3.cms.mts.ru/cms-mts-files/65e59d7bea754164584fce07.pdf" },
+        { "title": "ZTE ZXHN F670 maintenance management guide", "url": "https://es.scribd.com/document/362831023/ZXHN-F670-V1-0-PON-ONT-Maintenance-Management-pdf" }
+      ]
+    },
+    {
+      "id": "zte-f670l-f680",
+      "match": { "manufacturer": "ZTE", "model": ["F670L", "F670", "F680", "ZXHN F670L", "ZXHN F680"] },
+      "name": "ZTE ZXHN F670L and F680 (dual band)",
+      "isps": ["ptcl"],
+      "adminUrl": "http://192.168.1.1",
+      "loginHint": "Username and password are on the sticker under or behind the device. MatchReady shows your real gateway address.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Newer menu: Local Network > WLAN > WLAN Basic > WLAN Global Configuration. There is a section for 2.4 GHz and one for 5 GHz.",
+            "Older menu: Network > WLAN Radio2.4G (or WLAN Radio5G) > Basic.",
+            "Set Channel to the one MatchReady suggests. On 2.4 GHz use 1, 6 or 11. On 5 GHz prefer 36 to 48 or 149 to 165.",
+            "Click Apply. Wi-Fi drops for a few seconds."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Turn on 5 GHz",
+          "steps": [
+            "Newer menu: Local Network > WLAN > WLAN Basic, and switch WLAN (5GHz) on.",
+            "Older menu: Network > WLAN Radio5G > Basic, and set Wireless RF Mode to Enabled.",
+            "Give the 5 GHz network its own name in WLAN SSID Configuration, for example Home-5G.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open the same page as the channel setting.",
+            "Set Band Width to 20 MHz on 2.4 GHz. On 5 GHz, 40 or 80 MHz is fine.",
+            "Click Apply."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "Some firmware has Internet > QoS > QoS Global Configuration, but ISPs often hide it on the user account.",
+            "If you do not see it, connect your own router with QoS or SQM and ask your ISP about bridge mode."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "Ask your ISP to do this. It needs the admin account and their connection details.",
+            "For reference, it is in Internet > WAN, with the connection type set to Bridge."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Newer menu: Local Network > WLAN > WLAN Basic > WLAN SSID Configuration.",
+            "Older menu: Network > WLAN Radio2.4G (or WLAN Radio5G) > Security.",
+            "Type the new password in WPA Passphrase. Do it for both bands.",
+            "Click Apply, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "Newer menu: Internet > Status > PON Information. Older menu: Status > Network Interface > PON Inform.",
+            "Read Optical Module Input Power (dBm), sometimes called Input Power.",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Newer menu: Management & Diagnosis > System Management > Device Management > Reboot.",
+            "Older menu: Administration > System Management > Device Management > Reboot.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "ZTE H2640 maintenance management guide (same web interface)", "url": "https://www.zteitalia.it/wp-content/uploads/2020/11/ZXHN-H2640V1.0MaintenanceManagement.pdf" },
+        { "title": "ZTE ZXHN F670 maintenance management guide", "url": "https://es.scribd.com/document/362831023/ZXHN-F670-V1-0-PON-ONT-Maintenance-Management-pdf" }
+      ]
+    },
+    {
+      "id": "tplink-archer",
+      "match": { "manufacturer": "TP-Link", "model": ["Archer C6", "Archer C64", "Archer C80", "Archer AX10", "Archer AX23", "Archer AX55"] },
+      "name": "TP-Link Archer (C6, C64, C80, AX10, AX23, AX55)",
+      "isps": [],
+      "adminUrl": "http://tplinkwifi.net",
+      "loginHint": "You set the admin password the first time you logged in. The sticker under the router shows the default Wi-Fi name and password. If tplinkwifi.net does not open, try http://192.168.0.1.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open Advanced > Wireless > Wireless Settings.",
+            "If Smart Connect is on, turn it off to set each band separately.",
+            "Set Channel for 2.4 GHz (1, 6 or 11) and for 5 GHz (36 to 48 or 149 to 165), or the channel MatchReady suggests.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Turn on 5 GHz",
+          "steps": [
+            "Open Wireless (on older firmware, Basic > Wireless).",
+            "Tick Enable for 5GHz.",
+            "To give 5 GHz its own name, turn off Smart Connect first.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open Advanced > Wireless > Wireless Settings.",
+            "Set Channel Width to 20 MHz on 2.4 GHz. On 5 GHz, 40 or 80 MHz is fine.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "Turn on QoS",
+          "steps": [
+            "C6, C64, C80 and AX10: open Advanced > QoS. AX55 and other HomeShield models: Advanced > HomeShield > QoS.",
+            "Turn QoS on and set the upload and download bandwidth to about 85 to 90% of the speeds MatchReady measured.",
+            "In Device Priority, give your phone or PC high priority.",
+            "Click Save. QoS and NAT Boost cannot both be on, so QoS turns NAT Boost off.",
+            "Menu names differ slightly between models."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Access Point mode",
+          "steps": [
+            "Use this if the router sits behind an ISP unit and you want only one router doing NAT.",
+            "Open Advanced > Operation Mode, choose Access Point and click Save.",
+            "QoS does not work in Access Point mode."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open Wireless, or Advanced > Wireless > Wireless Settings.",
+            "Use WPA2-PSK or WPA2/WPA3 security.",
+            "Type the new password for each band.",
+            "Click Save, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open Advanced > System > Reboot and click Reboot.",
+            "Older C6 firmware: Advanced > System Tools > Reboot.",
+            "Do not hold the Reset button. It erases your settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "TP-Link Archer C6 V4 user guide", "url": "https://static.tp-link.com/upload/manual/2024/202412/20241211/1910013879_Archer%20C6(US)_UG_REV4.0.1.pdf" },
+        { "title": "TP-Link FAQ: change Wi-Fi name and password", "url": "https://www.tp-link.com/pk/support/faq/3085/" },
+        { "title": "TP-Link FAQ: change channel and channel width", "url": "https://www.tp-link.com/in/support/faq/2292/" },
+        { "title": "TP-Link Archer C80 user guide: QoS", "url": "https://www.tp-link.com/us/user-guides/archer-c80_v1/chapter-8-qos" },
+        { "title": "TP-Link Archer AX10 user guide: manage the router", "url": "https://www.tp-link.com/us/user-guides/archer-ax10&ax1500_v1/chapter-13-manage-the-router" },
+        { "title": "TP-Link Archer AX55 Pro user guide", "url": "https://static.tp-link.com/upload/manual/2024/202403/20240319/1910013433_Archer%20AX55%20Pro(US)2.0_UG_V1.pdf" }
+      ]
+    },
+    {
+      "id": "tenda-ac10",
+      "match": { "manufacturer": "Tenda", "model": ["AC10"] },
+      "name": "Tenda AC10",
+      "isps": [],
+      "adminUrl": "http://tendawifi.com",
+      "loginHint": "You set the login password during first setup. The sticker under the router shows the default Wi-Fi details. If tendawifi.com does not open, try http://192.168.0.1.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open WiFi Settings > Channel & Bandwidth.",
+            "Set the 2.4 GHz channel to 1, 6 or 11, and the 5 GHz channel to 36 to 48 or 149 to 165, or the channel MatchReady suggests.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Turn on 5 GHz",
+          "steps": [
+            "Open WiFi Settings > WiFi Name & Password.",
+            "Switch on the 5 GHz network.",
+            "To give it its own name, turn off Unify 2.4 GHz & 5 GHz.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open WiFi Settings > Channel & Bandwidth.",
+            "Set 2.4 GHz to 20 MHz. On 5 GHz, 40 or 80 MHz is fine.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "Bandwidth control",
+          "steps": [
+            "Open Advanced Settings > Bandwidth Control.",
+            "Set upload and download limits for devices that download a lot, such as a TV or a PC that runs updates.",
+            "This is a simple per-device limit, not SQM. It helps, but it is not as good as a router with SQM."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Access Point mode",
+          "steps": [
+            "Use this if the router sits behind an ISP unit and you want only one router doing NAT.",
+            "Open WiFi Settings > AP Mode and turn it on.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open WiFi Settings > WiFi Name & Password.",
+            "Use WPA2-PSK security.",
+            "Type the new password and click Save, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open System Settings > Reboot and Reset and click Reboot.",
+            "Older firmware calls these menus Wireless Settings and Administration.",
+            "Do not hold the Reset button. It erases your settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "Tenda AC10 V5.0 user guide", "url": "https://static.tenda.com.cn/tdeweb/download/AC10/AC10V5.0%20User%20Guide.pdf" }
+      ]
+    },
+    {
+      "id": "tenda-f3",
+      "match": { "manufacturer": "Tenda", "model": ["F3"] },
+      "name": "Tenda F3",
+      "isps": [],
+      "adminUrl": "http://tendawifi.com",
+      "loginHint": "The sticker under the router shows the Wi-Fi name and login address. On older firmware the login password is printed there too. If tendawifi.com does not open, try http://192.168.0.1.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Open Wireless Settings and find Wireless Parameters.",
+            "Set Wireless Channel to 1, 6 or 11, or the channel MatchReady suggests.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Use 5 GHz",
+          "steps": [
+            "This router has 2.4 GHz Wi-Fi only.",
+            "For 5 GHz you need a dual-band router."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Open Wireless Settings and find Wireless Parameters.",
+            "Set Wireless Bandwidth to 20 MHz if many networks are nearby.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "Bandwidth control",
+          "steps": [
+            "Open Bandwidth Control.",
+            "Set upload and download limits for devices that download a lot.",
+            "This is a simple per-device limit, not SQM."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Access Point mode",
+          "steps": [
+            "Newer firmware: Internet Settings > Operating Mode > AP.",
+            "Older firmware: Wireless Repeating > AP mode.",
+            "Click Save."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Open Wireless Settings and find WiFi Name and Password.",
+            "Use WPA2-PSK security.",
+            "Type the new password and click Save, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Open Administration > Device Management and click Reboot. Very old firmware: Tools > Reboot.",
+            "Do not hold the Reset button. It erases your settings."
+          ]
+        }
+      ],
+      "sources": [
+        { "title": "Tenda F3 FAQ", "url": "https://www.tendacn.com/faq/2003269" },
+        { "title": "Tenda F6 and N301 V4 user guide (same web interface)", "url": "https://static.tenda.com.cn/other/qrcoder/F6V4.0&N301V4.0%20User%20Guide.pdf" }
+      ]
+    },
+    {
+      "id": "generic",
+      "match": {},
+      "name": "Other routers and ONTs",
+      "isps": [],
+      "adminUrl": "http://192.168.1.1",
+      "loginHint": "Use the gateway address MatchReady shows. Common ones are 192.168.1.1, 192.168.100.1, 192.168.18.1 and 192.168.0.1. The username and password are usually on the sticker under or behind the device.",
+      "tasks": [
+        {
+          "id": "change-channel",
+          "title": "Change the Wi-Fi channel",
+          "steps": [
+            "Look under WLAN, Wireless or Wi-Fi for an Advanced or Basic page with a Channel setting.",
+            "On 2.4 GHz use 1, 6 or 11. On 5 GHz prefer 36 to 48 or 149 to 165.",
+            "Save, and wait for Wi-Fi to come back."
+          ]
+        },
+        {
+          "id": "enable-5ghz",
+          "title": "Turn on 5 GHz",
+          "steps": [
+            "Look under WLAN, Wireless or Wi-Fi for a 5G or 5 GHz page and enable it.",
+            "If there is no 5 GHz page, the device is 2.4 GHz only."
+          ]
+        },
+        {
+          "id": "channel-width",
+          "title": "Set the channel width",
+          "steps": [
+            "Look for Channel Width or Band Width on the same page as the channel.",
+            "Use 20 MHz on 2.4 GHz in a crowded building."
+          ]
+        },
+        {
+          "id": "qos",
+          "title": "QoS",
+          "steps": [
+            "Look for QoS, Bandwidth Control, Traffic Control or Smart Queue.",
+            "If it is there, set the limits to about 85 to 90% of the speeds MatchReady measured.",
+            "If it is not there, the ISP has hidden it or the device does not have it."
+          ]
+        },
+        {
+          "id": "bridge-mode",
+          "title": "Bridge mode",
+          "steps": [
+            "On an ISP unit, ask your ISP to do this. It needs their connection details.",
+            "On your own router, look for Operation Mode or Access Point mode."
+          ]
+        },
+        {
+          "id": "wifi-password",
+          "title": "Change the Wi-Fi password",
+          "steps": [
+            "Look under WLAN, Wireless or Wi-Fi > Basic or Security.",
+            "Use WPA2-PSK with AES, or WPA2/WPA3.",
+            "Save, then reconnect your devices."
+          ]
+        },
+        {
+          "id": "fibre-signal",
+          "title": "Read the fibre signal",
+          "steps": [
+            "On a fibre ONT, look under Status or System Information for Optical, PON or Optical Module.",
+            "Read the RX or Input Power in dBm.",
+            "Good is between −8 and −25 dBm. Below −25 is weak. Below −27 is a fault: call your ISP."
+          ]
+        },
+        {
+          "id": "restart",
+          "title": "Restart",
+          "steps": [
+            "Look under System Tools, Maintenance, Management or Administration for Reboot.",
+            "Or follow MatchReady's safe restart guide and use the power button.",
+            "Never press the reset pinhole. It erases the ISP's settings."
+          ]
+        }
+      ],
+      "sources": []
+    }
+  ]
+}

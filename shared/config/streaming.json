@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "headroom": { "min": 0.7, "max": 0.8, "note": "Set the stream bitrate to 70–80% of your tested, sustained (minimum) upload." },
+  "maxAddedLatencyMs": 30,
+  "platforms": [
+    { "id": "youtube", "name": "YouTube", "source": "official", "tiers": [
+      { "label": "720p30", "minMbps": 3, "recMbps": 8 },
+      { "label": "1080p30", "minMbps": 5, "recMbps": 14 },
+      { "label": "1080p60", "minMbps": 6, "recMbps": 17 } ] },
+    { "id": "twitch", "name": "Twitch", "source": "third party citing official", "tiers": [
+      { "label": "720p30", "minMbps": 3, "recMbps": 3 },
+      { "label": "720p60", "minMbps": 4.5, "recMbps": 4.5 },
+      { "label": "1080p30", "minMbps": 4.5, "recMbps": 4.5 },
+      { "label": "1080p60", "minMbps": 6, "recMbps": 6 } ] },
+    { "id": "facebook", "name": "Facebook", "source": "official", "tiers": [
+      { "label": "720p60", "minMbps": 2.25, "recMbps": 6 },
+      { "label": "1080p30", "minMbps": 3, "recMbps": 6 },
+      { "label": "1080p60", "minMbps": 4.5, "recMbps": 9 } ],
+      "rules": ["Account at least 60 days old and 100+ followers to go live."] },
+    { "id": "tiktok", "name": "TikTok LIVE", "source": "vendor (Streamlabs)", "tiers": [
+      { "label": "720p60", "minMbps": 4, "recMbps": 4 },
+      { "label": "1080p30", "minMbps": 6, "recMbps": 6 },
+      { "label": "1080p60", "minMbps": 8, "recMbps": 8 } ],
+      "rules": ["LIVE Studio on desktop is Windows-only."] },
+    { "id": "kick", "name": "Kick", "source": "third party", "tiers": [
+      { "label": "1080p60", "minMbps": 7, "recMbps": 7 } ],
+      "rules": ["About 12+ Mbps upload recommended."] }
+  ]
+}

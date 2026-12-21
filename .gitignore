@@ -1,0 +1,19 @@
+target/
+node_modules/
+dist/
+.DS_Store
+*.log
+.wrangler/
+.dev.vars
+app/src-tauri/gen/
+/keys/
+*.key
+.env*
+test-results/
+playwright-report/
+
+# local build outputs
+site/previews/
+app/test-results/
+app/playwright-report/
+backend/.wrangler/

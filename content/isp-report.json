@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "intro": "Send your ISP one clear request with the evidence. Support teams act faster on a specific request than on a general complaint. Test fully wired first: phone or PC on a cable to the router. Wi-Fi results are the first thing support will dismiss. The report includes your setup, the times, the numbers, the route and PTA's limits.",
+  "requests": [
+    {
+      "id": "routing",
+      "when": "The route to a game region takes a detour, or ping to one region is high on a wired test.",
+      "text": "Please check the routing from my connection to {dataCenter} ({serverIp}). On a wired connection the delay jumps at hop {hop}, and the path goes through a city far off the direct route. Please check whether traffic to this destination can take a more direct path, and let me know what you find."
+    },
+    {
+      "id": "line-check",
+      "when": "Packet loss or jitter above PTA's limits that starts inside the ISP's network, at any time of day.",
+      "text": "Please check my line and the equipment at your end. On a wired connection I measured packet loss and jitter above PTA's limits (loss 1%, jitter 15 ms), starting at hop {hop} inside your network. My router and home network test clean. The full results with times are attached."
+    },
+    {
+      "id": "congestion",
+      "when": "Loss or jitter only at peak time, while off-peak tests are clean.",
+      "text": "My connection is fine off-peak, but in the evening I get packet loss and jitter above PTA's limits, starting at hop {hop} inside your network. All tests were on a wired connection with nothing else using the line. This looks like congestion. Please check the capacity on this path. Results at both times are attached."
+    },
+    {
+      "id": "public-ip",
+      "when": "Only when CGNAT is detected and voice chat, party invites or hosting fail. Not for ping.",
+      "text": "My connection is behind carrier-grade NAT, and voice and party features in my game fail to connect. Please give me a public IP address, or tell me the cost. I understand this will not change my ping."
+    },
+    {
+      "id": "speed",
+      "when": "Measured download is well below the package speed on a wired test.",
+      "text": "My package is {package}, but on a wired connection with no other devices in use I measured {measured} at the times listed. Please check my line and make sure I get the speed I am paying for."
+    },
+    {
+      "id": "fibre-signal",
+      "when": "The ONT's received optical power is weak or out of range.",
+      "text": "My ONT shows a received optical power of {rxDbm} dBm, outside the normal range of −8 to −25 dBm. I am getting drops and packet loss. Please send a technician to check the fibre and connectors."
+    },
+    {
+      "id": "dsl-line",
+      "when": "DSL line stats are poor: low SNR margin or many CRC errors.",
+      "text": "My DSL line shows an SNR margin of {snr} dB and {crc} CRC errors. The connection drops and has high jitter. Please check the line and the exchange port."
+    }
+  ],
+  "ptaSteps": [
+    "Send the report to your ISP's helpline, WhatsApp or email, and ask for a complaint or ticket number.",
+    "Write down the ticket number, the date and the name of the person you spoke to. Add it to the complaint tracker in MatchReady.",
+    "Give the ISP time to fix it. If they close the ticket without fixing the problem, ask them to reopen it, and keep every ticket number they give you.",
+    "If it is still not fixed, file a complaint with PTA's Complaint Management System at complaint.pta.gov.pk/CMS, in the PTA CMS app, or on the PTA helpline 0800-55055.",
+    "Quote your ISP ticket number. PTA expects you to complain to your ISP first.",
+    "Attach the MatchReady report PDF, and save the PTA complaint number."
+  ],
+  "disclaimer": "MatchReady measures from your own connection at the times shown. PUBG MOBILE does not publish its server locations, so data center and region names are our best match and are marked as estimated where they are. This report is a record of your connection, not an official PTA measurement. MatchReady is not affiliated with KRAFTON, Level Infinite, Tencent, PTA or any ISP."
+}

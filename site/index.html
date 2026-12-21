@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>MatchReady: find where your PUBG MOBILE lag comes from</title>
+    <meta name="description" content="Free Mac and Windows app that tests every link from your phone to the game server, shows which one adds the lag, and builds an ISP report when it's your ISP.">
+    <script type="module" src="/src/pages/home.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <section class="intro">
+        <div class="wrap intro-grid">
+          <div>
+            <p class="label">Free for Mac and Windows · for PUBG MOBILE players</p>
+            <h1>Is it your Wi-Fi, your router, or your ISP?</h1>
+            <p class="lede">
+              MatchReady tests every link between your phone and the game server, names the one that adds the lag,
+              and tells you what to do about it. When the fault is on your ISP's side, it builds a report with the
+              times, the route and the PTA limits, ready to send on WhatsApp.
+            </p>
+            <div class="intro-actions">
+              <div class="dl" data-download="intro">
+                <a class="btn btn-primary btn-lg dl-primary" data-dl-primary href="https://github.com/SyedAliAsghar-512/matchready/releases">
+                  <!--mr:icon name="download" size="18"-->
+                  <span><span data-dl-label>Download MatchReady</span><span class="btn-sub" data-dl-sub>From GitHub Releases</span></span>
+                </a>
+                <ul class="dl-others" data-dl-others></ul>
+                <p class="dl-meta" data-dl-meta>Free. No account.</p>
+                <p class="dl-note" data-dl-note hidden></p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="chain" aria-labelledby="chain-title">
+            <div class="chain-head">
+              <p class="label" id="chain-title">One check, seven links</p>
+            </div>
+            <div class="chain-track">
+            <ol class="chain-list">
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="phone" size="16"--></span>
+                <span><span class="chain-name">Phone</span><span class="chain-desc">Ping and spike hunt over its Wi-Fi</span></span>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="wifi" size="16"--></span>
+                <span><span class="chain-name">Wi-Fi</span><span class="chain-desc">Signal, channel, crowded neighbours</span></span>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="pc" size="16"--></span>
+                <span><span class="chain-name">PC</span><span class="chain-desc">Cable speed, VPN, apps using data</span></span>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="router" size="16"--></span>
+                <span><span class="chain-name">Router</span><span class="chain-desc">Ping, load, bufferbloat grade</span></span>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="isp" size="16"--></span>
+                <span><span class="chain-name">ISP network</span><span class="chain-desc">Loss, jitter, first hop, CGNAT</span></span>
+              </li>
+              <li class="chain-alert">
+                <p><span class="status status-bad"><span class="status-glyph" aria-hidden="true">✕</span>Example</span>Delay starts here, so a new router won't help.</p>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="globe" size="16"--></span>
+                <span><span class="chain-name">International link</span><span class="chain-desc">Route, detours, cable faults</span></span>
+              </li>
+              <li class="chain-item">
+                <span class="chain-icon"><!--mr:icon name="server" size="16"--></span>
+                <span><span class="chain-name">Game region</span><span class="chain-desc">Estimated ping, real servers</span></span>
+              </li>
+            </ol>
+            <span class="chain-dot" aria-hidden="true"></span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="label">How it works</p>
+            <h2 id="how-title">Four steps, about two minutes</h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-n">01</span>
+              <h3>Plug the PC into the router</h3>
+              <p>A cable gives a clean baseline. On Wi-Fi the check still runs and marks which results are less certain.</p>
+            </li>
+            <li>
+              <span class="step-n">02</span>
+              <h3>Run a check</h3>
+              <p>Quick takes about 20 seconds, Full about 2 minutes, Deep about 10. Every test can be cancelled, and on 4G it asks before using data.</p>
+            </li>
+            <li>
+              <span class="step-n">03</span>
+              <h3>Read the map</h3>
+              <p>Phone, Wi-Fi, PC, router, ISP, international link, game server. The link that fails is marked, with the top one to three issues under it.</p>
+            </li>
+            <li>
+              <span class="step-n">04</span>
+              <h3>Fix it, or send the report</h3>
+              <p>Home problems get a step-by-step fix. ISP problems get a report as a PDF or WhatsApp text, with one clear request.</p>
+            </li>
+          </ol>
+          <div class="how-shot">
+            <!--mr:shot name="home" label="Home"-->
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-label="What MatchReady finds">
+        <div class="wrap">
+          <div class="feature-row">
+            <div>
+              <p class="label">Results</p>
+              <h2>One score, set by the weakest link</h2>
+              <p class="lede">
+                The Match Readiness score (0 to 100) comes from the worst part of your connection, not an average, so one
+                bad hop can't hide behind a fast speed test. You get a verdict: ready to play, playable, or not
+                recommended right now, and the top issues with a fix next to each.
+              </p>
+              <ul class="ticks">
+                <li><!--mr:icon name="check" size="16"-->Ping, jitter and packet loss to your game region</li>
+                <li><!--mr:icon name="check" size="16"-->Bufferbloat graded A+ to F, and whether it's your router or the ISP</li>
+                <li><!--mr:icon name="check" size="16"-->Spikes that repeat every few seconds, the sign of a phone scanning for Wi-Fi</li>
+              </ul>
+            </div>
+            <!--mr:shot name="results" label="Results"-->
+          </div>
+
+          <div class="feature-row">
+            <div>
+              <p class="label">Game servers</p>
+              <h2>Ping to every region, and to the server you played on</h2>
+              <p class="lede">
+                Region numbers come from timing connections to cloud data centres in each region, and they are labelled
+                as estimates. Drop in a screenshot of the in-game server list to calibrate them. Advanced mode can find
+                the exact match server during a TDM game from packet timing, never packet contents.
+              </p>
+              <ul class="ticks">
+                <li><!--mr:icon name="check" size="16"-->Community server list, verified once three players report a server</li>
+                <li><!--mr:icon name="check" size="16"-->Live ping from your PC next to what players on your ISP get</li>
+                <li><!--mr:icon name="check" size="16"-->A warning before you switch region, since the game can lock it for days</li>
+              </ul>
+            </div>
+            <!--mr:shot name="servers" label="Servers"-->
+          </div>
+
+          <div class="feature-row">
+            <div>
+              <p class="label">Route</p>
+              <h2>Every hop, in plain words</h2>
+              <p class="lede">
+                Your router, your ISP's local network, the ISP backbone, the international link, the game data centre.
+                MatchReady shows where the delay starts and whether it carries to the end. Loss at one hop that doesn't
+                carry forward is harmless, and it says so instead of scaring you.
+              </p>
+              <ul class="ticks">
+                <li><!--mr:icon name="check" size="16"-->Detours, such as a route to Riyadh that goes through Marseille</li>
+                <li><!--mr:icon name="check" size="16"-->Who owns each network on the way</li>
+                <li><!--mr:icon name="check" size="16"-->NAT, CGNAT, DNS, IPv6 and MTU, with the common myths labelled</li>
+              </ul>
+            </div>
+            <!--mr:shot name="network" label="Network"-->
+          </div>
+
+          <div class="feature-row">
+            <div>
+              <p class="label">ISP evidence</p>
+              <h2>A complaint your ISP can act on</h2>
+              <p class="lede">
+                When the problem is past your router, MatchReady writes it up: the game server and data centre, your
+                ping with timestamps, the route with the problem hop, peak against off-peak, and how players on other
+                ISPs in your city compare. It ends with one clear request and the PTA escalation steps.
+              </p>
+              <ul class="ticks">
+                <li><!--mr:icon name="check" size="16"-->PDF, WhatsApp-ready text, or copy to clipboard</li>
+                <li><!--mr:icon name="check" size="16"-->Hide your IP addresses with one switch</li>
+                <li><!--mr:icon name="check" size="16"-->Evidence mode: checks three times a day for a week</li>
+              </ul>
+            </div>
+            <!--mr:shot name="report" label="ISP report"-->
+          </div>
+
+          <a class="more-link" href="{{base}}features/">All features<!--mr:icon name="arrow" size="16"--></a>
+        </div>
+      </section>
+
+      <section class="section" id="numbers" aria-labelledby="numbers-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="label">Reference</p>
+            <h2 id="numbers-title">What the numbers mean</h2>
+            <p class="lede">These are the limits MatchReady judges against. Jitter and loss limits match what the PTA sets for ISPs in Pakistan.</p>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Measure</th>
+                  <th scope="col"><span class="status status-good"><span class="status-glyph" aria-hidden="true">●</span>Good</span></th>
+                  <th scope="col"><span class="status status-okay"><span class="status-glyph" aria-hidden="true">▲</span>Playable</span></th>
+                  <th scope="col"><span class="status status-bad"><span class="status-glyph" aria-hidden="true">✕</span>Bad</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Ping to your game region</th>
+                  <td class="num">under 60 ms</td>
+                  <td class="num">60–100 ms</td>
+                  <td class="num">over 100 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">Jitter <span class="muted small">(PTA limit 15 ms)</span></th>
+                  <td class="num">under 5 ms</td>
+                  <td class="num">5–15 ms</td>
+                  <td class="num">over 15 ms</td>
+                </tr>
+                <tr>
+                  <th scope="row">Packet loss <span class="muted small">(PTA limit 1%)</span></th>
+                  <td class="num">0%</td>
+                  <td class="num">under 1%</td>
+                  <td class="num">1% or more</td>
+                </tr>
+                <tr>
+                  <th scope="row">Added delay under load</th>
+                  <td class="num">A+ under 5 ms, A under 30 ms</td>
+                  <td class="num">B under 60 ms, C under 200 ms</td>
+                  <td class="num">D under 400 ms, F beyond</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-note">Ping is also judged against distance: light in fibre needs about 1 ms for every 100 km, there and back. A route that's far above that minimum is taking a detour.</p>
+        </div>
+      </section>
+
+      <section class="section" id="squad" aria-labelledby="squad-title">
+        <div class="wrap feature-row">
+          <div>
+            <p class="label">Squad Check</p>
+            <h2 id="squad-title">Teammates without a PC can still join</h2>
+            <p class="lede">
+              The leader creates a room in the app and shares a link. Teammates with a PC join from the app and run the
+              full check. Teammates who only have a phone open the link in their browser and run a light test there,
+              with nothing to install. Everyone starts together and sees one table, with the best region for the whole
+              squad picked by the worst player's ping.
+            </p>
+            <div class="callout">
+              <!--mr:icon name="cable" size="18"-->
+              <p><strong>Cleanest numbers: put the phone on a cable</strong>
+              A USB-C Ethernet adapter into the router, or into the PC with sharing turned on, takes Wi-Fi out of the
+              path, and its spikes with it. MatchReady guides both setups.</p>
+            </div>
+            <a class="more-link" href="{{base}}squad/">Open Squad Check<!--mr:icon name="arrow" size="16"--></a>
+          </div>
+          <!--mr:shot name="squad" label="Squad"-->
+        </div>
+      </section>
+
+      <section class="section" id="rules" aria-labelledby="rules-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="label">Ground rules</p>
+            <h2 id="rules-title">What MatchReady never does</h2>
+          </div>
+          <ul class="rules">
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Change settings on its own</strong>Router, Windows and macOS settings stay as they are. Every change is a step you follow, or a one-click action you approve, with automatic undo.</p></li>
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Touch the game</strong>No reading game memory or files, no injecting, no redirecting game traffic, no packets sent to game ports.</p></li>
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Ask for admin to run a check</strong>Only the Advanced tools need it, and they explain why before the system asks.</p></li>
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Burn through your data</strong>Every test has a time limit and a cancel button. On 4G or a metered connection it asks before the heavy tests.</p></li>
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Upload who you are</strong>Sharing anonymous results is opt-in. Your IP, name, Wi-Fi name and MAC address are never uploaded.</p></li>
+            <li><span class="x" aria-hidden="true">✕</span><p><strong>Guess without saying so</strong>Estimates are labelled as estimates, and data nobody has confirmed says so.</p></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="download" aria-labelledby="download-title">
+        <div class="wrap">
+          <div class="download">
+            <div>
+              <p class="label">Download</p>
+              <h2 id="download-title">Get MatchReady</h2>
+              <p class="lede">Free. No account. Builds come from GitHub Releases only.</p>
+              <ul class="req">
+                <li><span class="k">macOS</span><span>11 Big Sur or later, Intel and Apple Silicon (one universal app)</span></li>
+                <li><span class="k">Windows</span><span>10 or 11, 64-bit. WebView2 is included.</span></li>
+                <li><span class="k">Phone</span><span>Any phone with a browser, for the QR test and Squad Check</span></li>
+              </ul>
+            </div>
+            <div class="dl" data-download="full">
+              <a class="btn btn-primary btn-lg dl-primary" data-dl-primary href="https://github.com/SyedAliAsghar-512/matchready/releases">
+                <!--mr:icon name="download" size="18"-->
+                <span><span data-dl-label>Download MatchReady</span><span class="btn-sub" data-dl-sub>From GitHub Releases</span></span>
+              </a>
+              <ul class="dl-others" data-dl-others></ul>
+              <p class="dl-meta" data-dl-meta><a href="https://github.com/SyedAliAsghar-512/matchready/releases">All versions on GitHub</a></p>
+              <p class="dl-note" data-dl-note hidden></p>
+              <p class="dl-note">The builds aren't signed with a paid certificate yet, so macOS and Windows show a warning the first time. The <a href="{{base}}install/">install guide</a> shows the exact clicks.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

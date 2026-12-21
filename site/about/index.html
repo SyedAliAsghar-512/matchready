@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>About · MatchReady</title>
+    <meta name="description" content="MatchReady is a free, open-source network check for PUBG MOBILE players, made by Syed Ali Asghar (Fast Ali). MIT licence.">
+    <script type="module" src="/src/pages/static.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">About</p>
+        <h1>Made by Syed Ali Asghar (Fast Ali)</h1>
+        <p class="lede">
+          MatchReady answers one question before a match: is the lag coming from my home, my ISP, or the game? It's
+          built for players in Pakistan first, on PTCL, StormFiber, Nayatel, Transworld, Wateen and 4G home internet
+          from Jazz and Zong, and it works anywhere.
+        </p>
+      </div>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <a href="#links">Links</a>
+          <a href="#licence">Open source</a>
+          <a href="#affiliation">Not affiliated</a>
+          <a href="#data">Data sources</a>
+        </nav>
+
+        <div class="doc-body">
+          <section class="doc-section" id="links" aria-labelledby="links-h">
+            <h2 id="links-h">Links</h2>
+            <dl class="flist">
+              <div><dt>Source code</dt><dd><a href="https://github.com/SyedAliAsghar-512/matchready">github.com/SyedAliAsghar-512/matchready</a></dd></div>
+              <div><dt>Downloads</dt><dd><a href="https://github.com/SyedAliAsghar-512/matchready/releases">GitHub Releases</a>, the only official place to get the app.</dd></div>
+              <div><dt>Report a problem</dt><dd><a href="https://github.com/SyedAliAsghar-512/matchready/issues">Open an issue on GitHub</a>, or use <b class="ui">Settings › About › Report a problem</b> in the app.</dd></div>
+              <div><dt>What changed</dt><dd><a href="{{base}}changelog/">Changelog</a></dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="licence" aria-labelledby="licence-h">
+            <h2 id="licence-h">Open source, MIT licence</h2>
+            <div class="prose">
+              <p>MatchReady is free and open source under the <a href="https://github.com/SyedAliAsghar-512/matchready/blob/main/LICENSE">MIT licence</a>. You can read every line, build it yourself and change it. The app is written in Rust with Tauri; this website is plain TypeScript with no trackers.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="affiliation" aria-labelledby="affiliation-h">
+            <h2 id="affiliation-h">Not affiliated</h2>
+            <div class="prose">
+              <p>MatchReady is an independent tool. It is not affiliated with, endorsed by or sponsored by KRAFTON, Level Infinite or Tencent. PUBG MOBILE is a trademark of its owner; the name is used only to say who this tool is for.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="data" aria-labelledby="data-h">
+            <h2 id="data-h">Data sources</h2>
+            <div class="prose">
+              <ul>
+                <li>IP owner and location lookups: RIPEstat and RIPE IPmap.</li>
+                <li>Outage signals: IODA and Cloudflare Radar.</li>
+                <li>Incident news: public RSS feeds from Pakistani news sites. Only the headline and link are stored.</li>
+                <li>Community numbers: anonymous results from players who chose to share. See <a href="{{base}}privacy/">Privacy</a>.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

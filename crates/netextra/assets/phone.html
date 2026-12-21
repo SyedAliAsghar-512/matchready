@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08090c">
+<meta name="referrer" content="no-referrer">
+<title>MatchReady phone test</title>
+<style>
+:root {
+  --bg-0: #08090c; --bg-1: #0d0f14; --bg-2: #12151c; --bg-3: #181c25; --bg-4: #1f2430;
+  --line: #222734; --line-strong: #2d3343;
+  --text-1: #eceef3; --text-2: #a3abbb; --text-3: #6b7385; --text-inverse: #04110f;
+  --accent: #2ee6d6; --accent-hover: #5cefe2; --accent-dim: rgba(46, 230, 214, 0.14); --accent-line: rgba(46, 230, 214, 0.35);
+  --good: #3ccb7f; --good-dim: rgba(60, 203, 127, 0.14);
+  --okay: #f0b43c; --okay-dim: rgba(240, 180, 60, 0.14);
+  --bad: #f05252; --bad-dim: rgba(240, 82, 82, 0.14);
+  --info: #7c9cff; --info-dim: rgba(124, 156, 255, 0.14);
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-pill: 999px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 120ms; --t: 180ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t: 0ms; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg-0); color: var(--text-1); }
+body {
+  font: 15px/1.45 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+}
+.wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+.unit { color: var(--text-3); font-size: 0.55em; font-weight: 500; margin-left: 2px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 8px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { flex: none; }
+.brand b { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+.brand span { display: block; font-size: 12px; color: var(--text-3); }
+.pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-pill);
+  font-size: 12px; font-weight: 500; border: 1px solid var(--line); color: var(--text-2); background: var(--bg-2); }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); font-style: normal; }
+.pill.ok i { background: var(--good); }
+.pill.wait i { background: var(--okay); }
+.pill.lost i { background: var(--bad); }
+.card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; }
+.label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-3); font-weight: 600; margin: 0 0 8px; }
+h1 { font-size: 20px; line-height: 1.2; font-weight: 600; margin: 0 0 6px; }
+p { margin: 0; color: var(--text-2); }
+p + p { margin-top: 8px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg-4); border: 1px solid var(--line); border-radius: var(--r); padding: 3px; gap: 3px; }
+.seg button { height: 40px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--text-2); font: 500 14px var(--font-ui); }
+.seg button[aria-pressed="true"] { background: var(--bg-2); color: var(--text-1); box-shadow: 0 0 0 1px var(--line-strong); }
+.hint { font-size: 13px; color: var(--text-3); margin-top: 8px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 48px; margin-top: 14px;
+  border-radius: var(--r); border: 1px solid transparent; font: 600 15px var(--font-ui); cursor: pointer;
+  transition: background var(--t-fast) var(--ease-out), opacity var(--t-fast); }
+.btn.primary { background: var(--accent); color: var(--text-inverse); }
+.btn.primary:active { background: var(--accent-hover); }
+.btn.ghost { background: var(--bg-3); color: var(--text-1); border-color: var(--line); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn:focus-visible, .seg button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row2 .btn { margin-top: 10px; height: 44px; font-size: 14px; }
+input[type="text"] { width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--bg-4); color: var(--text-1); font: 15px var(--font-ui); }
+input[type="text"]::placeholder { color: var(--text-3); }
+.big { display: flex; align-items: baseline; gap: 6px; }
+.big .v { font-size: 56px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+.big .v .unit { font-size: 18px; }
+.phase { font-size: 13px; color: var(--text-2); }
+.bar { height: 4px; background: var(--bg-4); border-radius: 2px; overflow: hidden; margin: 14px 0 12px; }
+.bar > div { height: 100%; width: 0; background: var(--accent); transition: width var(--t) linear; }
+canvas { display: block; width: 100%; height: 120px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.stat { background: var(--bg-3); border: 1px solid var(--line); border-radius: var(--r); padding: 8px 10px; }
+.stat .k { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat .val { font-size: 18px; font-weight: 600; margin-top: 2px; }
+.stats.four { grid-template-columns: 1fr 1fr; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; }
+.verdict.good { color: var(--good); background: var(--good-dim); }
+.verdict.okay { color: var(--okay); background: var(--okay-dim); }
+.verdict.bad { color: var(--bad); background: var(--bad-dim); }
+.banner { border-radius: var(--r); padding: 10px 12px; font-size: 13px; background: var(--info-dim); color: var(--text-1); border: 1px solid rgba(124, 156, 255, 0.28); }
+.banner.warn { background: var(--okay-dim); border-color: rgba(240, 180, 60, 0.3); }
+.rooms { list-style: none; margin: 8px 0 0; padding: 0; }
+.rooms li { display: grid; grid-template-columns: 22px 1fr auto auto; align-items: center; gap: 8px; height: 40px; border-top: 1px solid var(--line); font-size: 14px; }
+.rooms li:first-child { border-top: 0; }
+.rooms .rank { color: var(--text-3); font-size: 12px; }
+.rooms .ms { color: var(--text-2); }
+.drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 140px; margin-top: 12px;
+  border: 1px dashed var(--line-strong); border-radius: var(--r); background: var(--bg-3); color: var(--text-2); font-size: 14px; text-align: center; padding: 12px; }
+.drop img { max-width: 100%; max-height: 260px; border-radius: var(--r-sm); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+[hidden] { display: none !important; }
+footer { text-align: center; font-size: 12px; color: var(--text-3); padding: 8px 12px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="26.5" height="26.5" rx="7" fill="#12151c" stroke="#2d3343" stroke-width="1.5"/>
+        <path d="M6 17.5h3.5l2.5-7 4 10 2.5-6H22" fill="none" stroke="#2ee6d6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div><b>MatchReady</b><span id="sub">Phone test</span></div>
+    </div>
+    <div class="pill wait" id="status" role="status" aria-live="polite"><i></i><span>Connecting</span></div>
+  </header>
+
+  <section class="card" id="connCard">
+    <p class="label">My phone uses</p>
+    <div class="seg" role="group" aria-label="My phone uses">
+      <button type="button" id="cWifi" aria-pressed="true">Wi-Fi</button>
+      <button type="button" id="cEth" aria-pressed="false">Ethernet adapter</button>
+    </div>
+    <p class="hint" id="connHint">Testing the Wi-Fi link between this phone and your PC.</p>
+  </section>
+
+  <section class="card" id="intro">
+    <h1 id="introTitle">Phone to PC test</h1>
+    <p id="introText">Keep this page open and the screen on. The test takes 45 seconds.</p>
+    <div id="roomBox" hidden>
+      <p class="label" style="margin-top:14px"><label for="roomName">Spot name</label></p>
+      <input type="text" id="roomName" maxlength="40" placeholder="Bedroom" autocomplete="off" enterkeyhint="go">
+    </div>
+    <button class="btn primary" type="button" id="startBtn" disabled>Start test</button>
+  </section>
+
+  <section class="card" id="upload" hidden>
+    <h1>Send a screenshot</h1>
+    <p>Open the server list in the game so the ping numbers show, take a screenshot, then pick it here.</p>
+    <label class="drop" id="drop" for="file">
+      <span id="dropText">Tap to choose a screenshot</span>
+      <img id="preview" alt="Selected screenshot" hidden>
+    </label>
+    <input class="sr" type="file" id="file" accept="image/*">
+    <div class="bar" id="upBar" hidden><div></div></div>
+    <button class="btn primary" type="button" id="sendBtn" disabled>Send to PC</button>
+    <p class="hint" id="upMsg" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="live" hidden>
+    <div class="phase" id="phaseLabel">Testing</div>
+    <div class="banner" id="loadBanner" hidden style="margin-top:10px">Testing again while your PC loads the internet connection. Keep this page open.</div>
+    <div class="big" style="margin-top:12px"><span class="v num" id="now">--<span class="unit">ms</span></span></div>
+    <div class="bar" aria-hidden="true"><div id="prog"></div></div>
+    <canvas id="chart" aria-label="Ping chart" role="img"></canvas>
+    <div class="stats">
+      <div class="stat"><div class="k">Median</div><div class="val num" id="sMed">--</div></div>
+      <div class="stat"><div class="k">Highest</div><div class="val num" id="sMax">--</div></div>
+      <div class="stat"><div class="k">Spikes</div><div class="val num" id="sSpk">0</div></div>
+    </div>
+    <button class="btn ghost" type="button" id="stopBtn">Stop</button>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <p class="label" id="resLabel">Result</p>
+    <span class="verdict" id="verdict"></span>
+    <p id="resText" style="margin-top:10px; color: var(--text-1)"></p>
+    <div class="stats four">
+      <div class="stat"><div class="k">Median</div><div class="val num" id="rMed">--</div></div>
+      <div class="stat"><div class="k">95% under</div><div class="val num" id="rP95">--</div></div>
+      <div class="stat"><div class="k">Lost</div><div class="val num" id="rLoss">--</div></div>
+      <div class="stat"><div class="k" id="rAddK">Added by Wi-Fi</div><div class="val num" id="rAdd">--</div></div>
+    </div>
+    <div class="row2" id="again">
+      <button class="btn ghost" type="button" id="againBtn">Run again</button>
+      <button class="btn ghost" type="button" id="spikeBtn">Spike hunter</button>
+    </div>
+  </section>
+
+  <section class="card" id="roomsCard" hidden>
+    <p class="label">Spots ranked</p>
+    <ul class="rooms" id="rooms"></ul>
+  </section>
+
+  <footer>This page only talks to your PC. Nothing leaves your home network.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var MODE = "__MR_MODE__";
+  var base = location.pathname.replace(/\/+$/, "");
+  var $ = function (id) { return document.getElementById(id); };
+  var ws = null, connection = "wifi", running = false, model = "", serverClosed = false;
+  var phase = null, total = 0, pings = 0, rtts = [], lastPhase = MODE, wakeLock = null, rooms = [];
+  var testSecs = 45, spikeSecs = 180, roomSecs = 20;
+
+  function fmt(v, d) { return (v === null || v === undefined || isNaN(v)) ? "--" : Number(v).toFixed(d === undefined ? 0 : d); }
+  function ms(v) { return v === null || v === undefined ? "--" : fmt(v, v < 10 ? 1 : 0) + '<span class="unit">ms</span>'; }
+
+  function setStatus(kind, text) {
+    var el = $("status");
+    el.className = "pill " + kind;
+    el.lastElementChild.textContent = text;
+  }
+
+  function send(obj) { if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); } }
+
+  function setConnection(c) {
+    connection = c;
+    $("cWifi").setAttribute("aria-pressed", c === "wifi" ? "true" : "false");
+    $("cEth").setAttribute("aria-pressed", c === "ethernet" ? "true" : "false");
+    $("connHint").textContent = c === "wifi"
+      ? "Testing the Wi-Fi link between this phone and your PC."
+      : "Testing the cable link. Wi-Fi tips are skipped for this phone.";
+    $("rAddK").textContent = c === "wifi" ? "Added by Wi-Fi" : "Jitter";
+  }
+  $("cWifi").onclick = function () { setConnection("wifi"); };
+  $("cEth").onclick = function () { setConnection("ethernet"); };
+
+  function setupMode() {
+    var t = $("introTitle"), x = $("introText"), b = $("startBtn");
+    $("upload").hidden = MODE !== "upload-screenshot";
+    $("connCard").hidden = MODE === "upload-screenshot";
+    $("intro").hidden = MODE === "upload-screenshot";
+    $("roomBox").hidden = MODE !== "room";
+    $("spikeBtn").hidden = MODE !== "test";
+    if (MODE === "spike-hunter") {
+      $("sub").textContent = "Spike hunter";
+      t.textContent = "Spike hunter";
+      x.textContent = "Finds lag spikes that repeat every few seconds, usually the phone scanning for Wi-Fi. Takes " + Math.round(spikeSecs / 60) + " minutes. Keep the screen on and do not switch apps.";
+      b.textContent = "Start spike hunter";
+    } else if (MODE === "room") {
+      $("sub").textContent = "Room tester";
+      t.textContent = "Room tester";
+      x.textContent = "Stand where you usually play. Name the spot, then test it. Repeat in other spots to see where your Wi-Fi is best. Each test takes " + roomSecs + " seconds.";
+      b.textContent = "Test this spot";
+    } else if (MODE === "upload-screenshot") {
+      $("sub").textContent = "Send a screenshot";
+    } else {
+      t.textContent = "Phone to PC test";
+      x.textContent = "Keep this page open and the screen on. The test takes " + testSecs + " seconds.";
+      b.textContent = "Start test";
+    }
+  }
+
+  function keepAwake(on) {
+    try {
+      if (on && navigator.wakeLock && !wakeLock) {
+        navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; }).catch(function () {});
+      } else if (!on && wakeLock) { wakeLock.release(); wakeLock = null; }
+    } catch (e) {}
+  }
+
+  // ---- chart (drawn by hand, thin line, faint grid)
+  var cv = $("chart"), ctx = cv.getContext("2d");
+  function draw() {
+    var dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var shown = rtts.slice(-300), maxV = 20;
+    for (var i = 0; i < shown.length; i++) { if (shown[i] > maxV) { maxV = shown[i]; } }
+    maxV = Math.ceil(maxV / 10) * 10;
+    ctx.strokeStyle = "#222734"; ctx.lineWidth = 1; ctx.fillStyle = "#6b7385"; ctx.font = "10px " + getComputedStyle(document.body).fontFamily;
+    // grid with labels on the right, kept clear of the line's start
+    ctx.textAlign = "right";
+    for (var g = 0; g <= 2; g++) {
+      var gy = Math.round(4 + (h - 8) * g / 2) + 0.5;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      if (g < 2) { ctx.fillText(Math.round(maxV * (1 - g / 2)) + " ms", w - 2, gy + 12); }
+    }
+    ctx.textAlign = "left";
+    if (shown.length < 2) { return; }
+    var n = Math.max(shown.length, phase === "spike-hunter" ? 300 : Math.min(total || 225, 300));
+    ctx.strokeStyle = "#2ee6d6"; ctx.lineWidth = 1.5; ctx.lineJoin = "round"; ctx.beginPath();
+    for (var j = 0; j < shown.length; j++) {
+      var px = w * j / (n - 1), py = 4 + (h - 8) * (1 - Math.min(shown[j], maxV) / maxV);
+      if (j === 0) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
+    }
+    ctx.stroke();
+  }
+  var drawPending = false;
+  function scheduleDraw() { if (!drawPending) { drawPending = true; requestAnimationFrame(function () { drawPending = false; draw(); }); } }
+
+  function median(a) {
+    if (!a.length) { return null; }
+    var s = a.slice().sort(function (x, y) { return x - y; }), m = s.length >> 1;
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function startPhase(m) {
+    phase = m.phase; total = m.total || 0; pings = 0; rtts = []; running = true;
+    $("live").hidden = false; $("result").hidden = true; $("intro").hidden = true;
+    $("loadBanner").hidden = m.phase !== "load";
+    var names = { "test": "Testing phone to PC", "spike-hunter": "Hunting for lag spikes", "room": "Testing " + (m.room || "this spot"), "load": "Testing under load" };
+    $("phaseLabel").textContent = (names[m.phase] || "Testing") + " · " + Math.round(m.seconds) + " s";
+    $("now").innerHTML = ms(null); $("sMed").innerHTML = "--"; $("sMax").innerHTML = "--"; $("sSpk").textContent = "0";
+    $("prog").style.width = "0%";
+    keepAwake(true);
+    scheduleDraw();
+  }
+
+  function onRtt(m) {
+    rtts.push(m.ms);
+    $("now").innerHTML = ms(m.ms);
+    var med = median(rtts), mx = Math.max.apply(null, rtts), thr = Math.max(med * 3, med + 20), spikes = 0, prev = -9;
+    for (var i = 0; i < rtts.length; i++) { if (rtts[i] > thr) { if (i > prev + 2) { spikes++; } prev = i; } }
+    $("sMed").innerHTML = ms(med); $("sMax").innerHTML = ms(mx); $("sSpk").textContent = spikes;
+    scheduleDraw();
+  }
+
+  function verdictHtml(v) {
+    if (v === "good") { return "&#9679; Good"; }
+    if (v === "okay") { return "&#9650; Could be better"; }
+    return "&#9632; Causing lag";
+  }
+
+  function showResult(m) {
+    running = false; phase = null; keepAwake(false);
+    $("live").hidden = true; $("result").hidden = false; $("intro").hidden = MODE !== "room";
+    var labels = { "test": "Phone to PC", "spike-hunter": "Spike hunter", "room": m.room || "Spot", "load": "Under load" };
+    $("resLabel").textContent = labels[m.phase] || "Result";
+    var v = $("verdict"); v.className = "verdict " + m.verdict; v.innerHTML = verdictHtml(m.verdict);
+    $("resText").textContent = m.periodicSec ? m.text + " It repeats about every " + fmt(m.periodicSec, 1) + " seconds." : m.text;
+    $("rMed").innerHTML = ms(m.medianMs); $("rP95").innerHTML = ms(m.p95Ms);
+    $("rLoss").innerHTML = fmt(m.lossPct, m.lossPct && m.lossPct < 10 ? 1 : 0) + '<span class="unit">%</span>';
+    $("rAdd").innerHTML = connection === "wifi" ? ms(m.addedMs) : ms(m.jitterMs);
+    $("again").hidden = MODE === "room";
+    if (m.phase === "room") {
+      rooms = rooms.filter(function (r) { return r.name !== m.room; });
+      rooms.push({ name: m.room || "Spot", med: m.medianMs, verdict: m.verdict, loss: m.lossPct });
+      var order = { good: 0, okay: 1, bad: 2 };
+      rooms.sort(function (a, b) { return (order[a.verdict] - order[b.verdict]) || (a.loss - b.loss) || ((a.med || 999) - (b.med || 999)); });
+      var ul = $("rooms"); ul.innerHTML = "";
+      rooms.forEach(function (r, i) {
+        var li = document.createElement("li");
+        var rank = document.createElement("span"); rank.className = "rank num"; rank.textContent = i + 1;
+        var nm = document.createElement("span"); nm.textContent = r.name;
+        var md = document.createElement("span"); md.className = "ms num"; md.innerHTML = ms(r.med);
+        var vd = document.createElement("span"); vd.className = "verdict " + r.verdict; vd.innerHTML = verdictHtml(r.verdict).split(" ")[0] + " " + (r.verdict === "good" ? "Good" : r.verdict === "okay" ? "Okay" : "Bad");
+        li.appendChild(rank); li.appendChild(nm); li.appendChild(md); li.appendChild(vd); ul.appendChild(li);
+      });
+      $("roomsCard").hidden = false;
+      $("roomName").value = ""; $("roomName").placeholder = "Next spot, for example Lounge";
+      $("startBtn").disabled = !(ws && ws.readyState === 1);
+    }
+  }
+
+  function handle(m) {
+    switch (m.type) {
+      case "hello":
+        testSecs = m.testSecs || testSecs; spikeSecs = m.spikeSecs || spikeSecs; roomSecs = m.roomSecs || roomSecs;
+        setupMode(); $("startBtn").disabled = running; break;
+      case "phase": startPhase(m); break;
+      case "rtt": onRtt(m); break;
+      case "result": showResult(m); break;
+      case "cancelled":
+        running = false; phase = null; keepAwake(false); $("live").hidden = true; $("intro").hidden = MODE === "upload-screenshot"; break;
+      case "busy": break;
+      case "bye": serverClosed = true; setStatus("lost", "Test closed on PC"); disableAll(); break;
+      case "error": break;
+    }
+  }
+
+  function disableAll() { $("startBtn").disabled = true; $("againBtn").disabled = true; $("spikeBtn").disabled = true; }
+
+  function start(which) {
+    var msg = { type: "start", connection: connection };
+    if (which) { msg.phase = which; }
+    if (MODE === "room") { msg.room = $("roomName").value.trim(); }
+    lastPhase = which || MODE;
+    send(msg);
+  }
+  $("startBtn").onclick = function () { start(null); };
+  $("roomName").addEventListener("keydown", function (e) { if (e.key === "Enter") { start(null); } });
+  $("againBtn").onclick = function () { start(lastPhase === MODE ? null : lastPhase); };
+  $("spikeBtn").onclick = function () { start("spike-hunter"); };
+  $("stopBtn").onclick = function () { send({ type: "stop" }); };
+
+  function connect() {
+    if (serverClosed) { return; }
+    setStatus("wait", "Connecting");
+    var proto = location.protocol === "https:" ? "wss:" : "ws:";
+    try { ws = new WebSocket(proto + "//" + location.host + base + "/ws"); } catch (e) { setTimeout(connect, 2000); return; }
+    ws.onopen = function () {
+      setStatus("ok", "Connected to PC");
+      send({ type: "hello", model: model, touch: navigator.maxTouchPoints || 0 });
+      $("startBtn").disabled = running;
+    };
+    ws.onmessage = function (e) {
+      var m;
+      try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.type === "ping") {
+        ws.send(JSON.stringify({ type: "pong", seq: m.seq, t: m.t }));
+        pings++;
+        if (total) { $("prog").style.width = Math.min(100, 100 * pings / total).toFixed(1) + "%"; }
+        return;
+      }
+      handle(m);
+    };
+    ws.onclose = function () {
+      $("startBtn").disabled = true;
+      if (serverClosed) { return; }
+      setStatus("lost", running ? "Connection lost" : "Reconnecting");
+      if (running) { running = false; keepAwake(false); }
+      setTimeout(connect, 2000);
+    };
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && wakeLock === null && running) { keepAwake(true); }
+  });
+
+  // ---- screenshot upload
+  var chosen = null;
+  $("file").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    $("upMsg").textContent = "";
+    if (!f) { return; }
+    if (f.size > 15 * 1024 * 1024) { $("upMsg").textContent = "This picture is bigger than 15 MB. Take a normal screenshot instead."; return; }
+    chosen = f;
+    var img = $("preview");
+    img.src = URL.createObjectURL(f); img.hidden = false;
+    $("dropText").textContent = "Tap to choose a different screenshot";
+    $("sendBtn").disabled = false;
+  });
+  $("sendBtn").onclick = function () {
+    if (!chosen) { return; }
+    var fd = new FormData(); fd.append("file", chosen, chosen.name || "screenshot");
+    var xhr = new XMLHttpRequest(), bar = $("upBar");
+    bar.hidden = false; bar.firstElementChild.style.width = "0%";
+    $("sendBtn").disabled = true; $("upMsg").textContent = "Sending";
+    xhr.upload.onprogress = function (e) { if (e.lengthComputable) { bar.firstElementChild.style.width = (100 * e.loaded / e.total).toFixed(0) + "%"; } };
+    xhr.onload = function () {
+      var res = {}; try { res = JSON.parse(xhr.responseText); } catch (e) {}
+      if (xhr.status === 200 && res.ok) { $("upMsg").textContent = "Sent. Check your PC for the ping numbers."; }
+      else if (res.error === "too-large") { $("upMsg").textContent = "This picture is bigger than 15 MB."; }
+      else if (res.error === "not-an-image") { $("upMsg").textContent = "That file is not a picture. Pick a screenshot."; }
+      else if (xhr.status === 404) { $("upMsg").textContent = "This link has expired. Scan the new QR code on your PC."; }
+      else { $("upMsg").textContent = "Could not send. Try again."; }
+      $("sendBtn").disabled = false;
+    };
+    xhr.onerror = function () { $("upMsg").textContent = "Could not reach your PC. Check that the phone is on the same Wi-Fi."; $("sendBtn").disabled = false; };
+    xhr.open("POST", base + "/upload"); xhr.send(fd);
+  };
+
+  setupMode();
+  setConnection("wifi");
+  window.addEventListener("resize", scheduleDraw);
+  var started = false;
+  function go() { if (!started) { started = true; connect(); } }
+  try {
+    if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+      navigator.userAgentData.getHighEntropyValues(["model"]).then(function (v) { model = v.model || ""; go(); }, go);
+      setTimeout(go, 800);
+    } else { go(); }
+  } catch (e) { go(); }
+})();
+</script>
+</body>
+</html>

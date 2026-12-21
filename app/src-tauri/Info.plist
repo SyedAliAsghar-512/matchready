@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>MatchReady uses Location only to read nearby Wi-Fi network names and channels for the Wi-Fi scan. Your location is never stored or shared.</string>
+  <key>NSLocationUsageDescription</key>
+  <string>MatchReady uses Location only to read nearby Wi-Fi network names and channels for the Wi-Fi scan. Your location is never stored or shared.</string>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>MatchReady tests your router and finds devices on your home network. Nothing leaves your computer.</string>
+  <key>NSScreenCaptureUsageDescription</key>
+  <string>MatchReady reads the ping numbers from the game's server list on your screen when you press "Read from screen".</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_http._tcp</string>
+  </array>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.utilities</string>
+</dict>
+</plist>

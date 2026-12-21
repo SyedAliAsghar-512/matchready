@@ -1,0 +1,27 @@
+{
+  "name": "matchready-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MatchReady backend: Cloudflare Worker + D1 + Durable Object",
+  "scripts": {
+    "dev": "wrangler dev --local",
+    "db:migrate:local": "wrangler d1 migrations apply matchready --local",
+    "db:migrate:remote": "wrangler d1 migrations apply matchready --remote",
+    "deploy": "wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.15.1",
+    "@vitest/runner": "4.1.12",
+    "@vitest/snapshot": "4.1.12",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "wrangler": "4.86.0"
+  },
+  "engines": {
+    "node": ">=20.3.0"
+  }
+}

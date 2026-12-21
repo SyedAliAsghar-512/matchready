@@ -1,0 +1,511 @@
+//! Advanced packet capture ("Find my server" / "Read server list"). Needs admin rights, asked
+//! for each time with an explanation.
+//!
+//! * macOS: `/usr/sbin/tcpdump -i <iface> -n -s 96 -U -w <tmp> 'udp or tcp'` run through
+//!   `osascript … with administrator privileges`. The admin script starts tcpdump in the
+//!   background and runs a watchdog loop that stops it when our sentinel file disappears or
+//!   after `max_secs`, so the capture always ends even if the app crashes.
+//! * Windows: an elevated PowerShell (`Start-Process -Verb RunAs`, one UAC prompt) runs
+//!   `pktmon start --capture --comp nics --pkt-size 128 --file-name x.etl`, the same sentinel /
+//!   time-limit watchdog, then `pktmon stop` and `pktmon etl2pcap x.etl --out x.pcapng`.
+//!
+//! Only IP/UDP/TCP headers and timestamps are read (snap length 96 / 128 bytes; payload is
+//! never parsed), and every temporary file is deleted right after analysis. Nothing is ever
+//! sent to the game server.
+
+pub mod analysis;
+pub mod packets;
+pub mod regions;
+mod winscript;
+
+#[cfg(target_os = "macos")]
+mod macos;
+#[cfg(windows)]
+mod windows;
+
+pub use analysis::{build_flows, score_flows, server_list_scan, EXCLUDED_PORTS};
+pub use packets::{parse_capture, parse_capture_file, PacketMeta};
+pub use regions::{
+    builtin_cities, builtin_region_anchors, infer_distance, reading_inferences, region_anchor, CitiesConfig, CityPoint, DistanceInference,
+    IpInfoLookup, IpOwnerInfo, LookupFuture, RegionAnchor,
+};
+
+#[cfg(target_os = "macos")]
+pub use macos::{rvictl_instructions, rvictl_start, rvictl_stop};
+
+use crate::util::{now_iso, random_hex, round_to};
+use mrtypes::{AppError, CaptureResult, CapturedFlow, Confidence, ConnectionSetup, GamePingReading, GameServer, RegionId, RegionServerFinding};
+use std::net::IpAddr;
+use std::time::{Duration, Instant};
+
+/// A network interface the capture can listen on.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CaptureInterface {
+    /// System name ("bridge100", "rvi0", "Ethernet 2").
+    pub name: String,
+    /// Friendly label.
+    pub display_name: String,
+    /// "sharing" | "usb-mirror" | "ics" | "hotspot" | "ethernet" | "wifi" | "other".
+    pub kind: String,
+    /// Best guess for the phone's traffic.
+    pub suggested: bool,
+}
+
+/// What the capture is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CaptureMode {
+    /// During a match: find the match server and its packet timing.
+    Match,
+    /// While the user opens the in-game server list twice.
+    ServerList,
+}
+
+impl CaptureMode {
+    /// Wire name used in [`CaptureResult::mode`].
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            CaptureMode::Match => "match",
+            CaptureMode::ServerList => "server-list",
+        }
+    }
+    fn default_max_secs(&self) -> u64 {
+        match self {
+            CaptureMode::Match => 30 * 60,
+            CaptureMode::ServerList => 5 * 60,
+        }
+    }
+}
+
+/// Options for [`start_capture`].
+#[derive(Debug, Clone)]
+pub struct CaptureOptions {
+    /// Match or server-list.
+    pub mode: CaptureMode,
+    /// Interface to listen on (from [`list_interfaces`]).
+    pub interface_name: String,
+    /// How the phone is connected through this PC.
+    pub setup: ConnectionSetup,
+    /// Hard time limit (default 30 min for match, 5 min for server list; max 60 min).
+    pub max_secs: Option<u64>,
+}
+
+/// Live progress for `capture://status`.
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CaptureStatus {
+    /// Session id.
+    pub capture_id: String,
+    /// Seconds since start.
+    pub seconds: u64,
+    /// Packets so far (0 where the platform cannot read a running capture, e.g. pktmon).
+    pub packets: u64,
+    /// Remote endpoints so far.
+    pub flows: u64,
+}
+
+/// Header-only packets from a finished capture.
+#[derive(Debug, Clone)]
+pub struct CapturedPackets {
+    /// Packet headers.
+    pub packets: Vec<PacketMeta>,
+    /// Wall-clock capture length (s).
+    pub duration_sec: f64,
+    /// pktmon logs a packet once per NIC: de-duplicate before analysis.
+    pub may_duplicate: bool,
+}
+
+/// A running capture. Dropping it stops the capture (the sentinel file disappears) and
+/// deletes its temporary files.
+pub struct CaptureSession {
+    id: String,
+    opts: CaptureOptions,
+    started: Instant,
+    #[cfg(any(target_os = "macos", windows))]
+    platform: PlatformCapture,
+}
+
+#[cfg(target_os = "macos")]
+type PlatformCapture = macos::Platform;
+#[cfg(windows)]
+type PlatformCapture = windows::Platform;
+
+/// Interfaces worth capturing on, with a suggestion (Internet Sharing bridge, iPhone USB
+/// mirror, Windows ICS / Mobile Hotspot adapter, else the main adapter).
+pub async fn list_interfaces() -> Result<Vec<CaptureInterface>, AppError> {
+    #[cfg(target_os = "macos")]
+    {
+        macos::list_interfaces().await
+    }
+    #[cfg(windows)]
+    {
+        tokio::task::spawn_blocking(windows::list_interfaces)
+            .await
+            .map_err(|e| AppError::new("capture-failed", e.to_string()))
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        Ok(vec![])
+    }
+}
+
+fn valid_iface(name: &str) -> bool {
+    !name.is_empty() && name.len() <= 64 && name.chars().all(|c| c.is_ascii_alphanumeric() || " -_.*()#".contains(c))
+}
+
+/// Start a capture. Shows the system admin prompt (macOS password / Windows UAC) and returns
+/// once the capture is really running. Errors: `admin-declined`, `capture-failed`,
+/// `capture-timeout`, `bad-interface`.
+pub async fn start_capture(opts: CaptureOptions) -> Result<CaptureSession, AppError> {
+    if !valid_iface(&opts.interface_name) {
+        return Err(AppError::new("bad-interface", "That network adapter name is not valid."));
+    }
+    let max = opts.max_secs.unwrap_or(opts.mode.default_max_secs()).clamp(10, 3600);
+    let id = format!("cap-{}", random_hex(6)?);
+    #[cfg(any(target_os = "macos", windows))]
+    {
+        #[cfg(target_os = "macos")]
+        let platform = macos::Platform::start(&opts.interface_name, max).await?;
+        #[cfg(windows)]
+        let platform = windows::Platform::start(&opts.interface_name, max).await?;
+        Ok(CaptureSession { id, opts, started: Instant::now(), platform })
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        let _ = (max, id);
+        Err(AppError::new("unsupported", "Packet capture is not available on this system."))
+    }
+}
+
+impl CaptureSession {
+    /// Session id (`captureId`).
+    pub fn id(&self) -> &str {
+        &self.id
+    }
+
+    /// Options the capture was started with.
+    pub fn options(&self) -> &CaptureOptions {
+        &self.opts
+    }
+
+    /// Progress for the UI. On macOS the growing pcap file is read; on Windows only the time.
+    pub async fn status(&self) -> CaptureStatus {
+        let seconds = self.started.elapsed().as_secs();
+        #[cfg(any(target_os = "macos", windows))]
+        let (packets, flows) = self.platform.progress().await;
+        #[cfg(not(any(target_os = "macos", windows)))]
+        let (packets, flows) = (0u64, 0u64);
+        CaptureStatus { capture_id: self.id.clone(), seconds, packets, flows }
+    }
+
+    /// Stop capturing and return the packet headers. Temporary files are deleted.
+    pub async fn stop(self) -> Result<CapturedPackets, AppError> {
+        let duration_sec = self.started.elapsed().as_secs_f64();
+        #[cfg(any(target_os = "macos", windows))]
+        {
+            let (packets, may_duplicate) = self.platform.stop().await?;
+            Ok(CapturedPackets { packets, duration_sec, may_duplicate })
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
+        {
+            Ok(CapturedPackets { packets: vec![], duration_sec, may_duplicate: false })
+        }
+    }
+
+    /// Stop and analyse in one step.
+    pub async fn stop_and_analyze(self, a: AnalyzeOptions<'_>) -> Result<CaptureResult, AppError> {
+        let opts = self.opts.clone();
+        let packets = self.stop().await?;
+        Ok(analyze(packets, opts.mode, opts.setup, &opts.interface_name, a).await)
+    }
+}
+
+/// Extra inputs for the analysis.
+#[derive(Clone, Copy, Default)]
+pub struct AnalyzeOptions<'a> {
+    /// The game's own ping numbers (OCR or typed) for server-list matching.
+    pub reading: Option<&'a GamePingReading>,
+    /// Owner / city lookup for IPs.
+    pub lookup: Option<&'a dyn IpInfoLookup>,
+    /// User's coordinates for the physics check. If `None`, `user_city` is looked up in
+    /// cities.json (Pakistani cities and data centers).
+    pub user_location: Option<(f64, f64)>,
+    /// User's city name ("Lahore"), used when `user_location` is not given.
+    pub user_city: Option<&'a str>,
+    /// Region to report for the match server when no location is known (user's game region).
+    pub default_region: Option<RegionId>,
+    /// Game mode label for the match server ("tdm", "classic", "arena", "unknown").
+    pub game_mode: Option<&'a str>,
+    /// cities.json to use (default: the bundled copy).
+    pub cities: Option<&'a CitiesConfig>,
+}
+
+async fn lookup_info(lookup: Option<&dyn IpInfoLookup>, ip: IpAddr) -> Option<IpOwnerInfo> {
+    let l = lookup?;
+    tokio::time::timeout(Duration::from_secs(5), l.lookup(ip)).await.ok().flatten()
+}
+
+fn to_captured(s: &analysis::FlowScore) -> CapturedFlow {
+    CapturedFlow {
+        remote_ip: s.key.ip.to_string(),
+        remote_port: s.key.port,
+        protocol: if s.key.proto == 6 { "tcp".into() } else { "udp".into() },
+        packets_out: s.packets_out,
+        packets_in: s.packets_in,
+        pps_in: s.pps_in,
+        duration_sec: round_to(s.duration, 1),
+        rtt_ms: s.rtt_ms,
+        jitter_ms: s.jitter_ms,
+        loss_bursts: s.loss_bursts,
+        first_seen_sec: round_to(s.first_seen, 1),
+        score: s.score,
+    }
+}
+
+fn server_from(ip: IpAddr, region: RegionId, kind: &str, info: Option<&IpOwnerInfo>, confidence: Confidence, mode: &str) -> GameServer {
+    GameServer {
+        ip: ip.to_string(),
+        region_id: region,
+        kind: kind.into(),
+        owner: info.and_then(|i| i.owner.clone()),
+        asn: info.and_then(|i| i.asn),
+        city: info.and_then(|i| i.city.clone()),
+        country: info.and_then(|i| i.country.clone()),
+        verified: false,
+        reports: 0,
+        last_seen: Some(now_iso()),
+        confidence,
+        mode: mode.into(),
+        status: "new".into(),
+    }
+}
+
+/// Analyse captured headers into a [`CaptureResult`].
+pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: ConnectionSetup, interface_name: &str, a: AnalyzeOptions<'_>) -> CaptureResult {
+    if cap.may_duplicate {
+        analysis::dedupe(&mut cap.packets);
+    }
+    cap.packets.sort_by(|x, y| x.ts.total_cmp(&y.ts));
+    let start = cap.packets.first().map(|p| p.ts).unwrap_or(0.0);
+    let end = cap.packets.last().map(|p| p.ts).unwrap_or(0.0);
+    let duration = cap.duration_sec.max(end - start);
+    let flows = build_flows(&cap.packets);
+    let cities: &CitiesConfig = match a.cities {
+        Some(c) => c,
+        None => builtin_cities(),
+    };
+    let mut notes: Vec<String> = Vec::new();
+    let mut result = CaptureResult {
+        mode: mode.as_str().into(),
+        setup,
+        interface_name: interface_name.into(),
+        duration_sec: round_to(duration, 1),
+        flows: vec![],
+        match_server: None,
+        region_servers: vec![],
+        notes: vec![],
+    };
+    if cap.packets.is_empty() {
+        notes.push("No traffic was seen on this adapter. Check that the phone's internet really goes through this PC, then try again.".into());
+        result.notes = notes;
+        return result;
+    }
+    match mode {
+        CaptureMode::Match => {
+            let scores = score_flows(&flows, start, duration);
+            result.flows = scores.iter().filter(|s| s.score > 0.0).take(20).map(to_captured).collect();
+            match scores.first().filter(|s| s.score >= 0.5 && s.key.proto == 17) {
+                Some(top) => {
+                    let info = lookup_info(a.lookup, top.key.ip).await;
+                    let region = info
+                        .as_ref()
+                        .and_then(|i| i.city.as_deref().and_then(regions::region_for_city).or_else(|| i.country.as_deref().and_then(regions::region_for_country)))
+                        .or(a.default_region)
+                        .unwrap_or(RegionId::Me);
+                    let conf = if top.score >= 0.8 { Confidence::High } else if top.score >= 0.65 { Confidence::Medium } else { Confidence::Low };
+                    result.match_server = Some(server_from(top.key.ip, region, "match", info.as_ref(), conf, a.game_mode.unwrap_or("unknown")));
+                    notes.push(format!(
+                        "Match server: {} (steady game traffic, about {} packets a second for {} min).",
+                        top.key.ip,
+                        top.pps_in.round() as i64,
+                        (top.duration / 60.0).round().max(1.0) as i64
+                    ));
+                    if let Some(j) = top.jitter_ms {
+                        notes.push(format!(
+                            "Game packets arrived with {} ms jitter and {} short gap{} (possible packet loss).",
+                            round_to(j, 1),
+                            top.loss_bursts,
+                            if top.loss_bursts == 1 { "" } else { "s" }
+                        ));
+                    }
+                    if duration < 60.0 {
+                        notes.push("The capture was short. For a reliable result keep it running for the whole match.".into());
+                    }
+                }
+                None => notes.push(
+                    "No steady game traffic was found. Start the capture before the match begins and stop it after the match ends.".into(),
+                ),
+            }
+        }
+        CaptureMode::ServerList => {
+            let scan = server_list_scan(&flows, start);
+            let mut measured = Vec::new();
+            for c in &scan.candidates {
+                measured.push(regions::Measured {
+                    ip: c.key.ip,
+                    rtt_ms: c.rtt_ms,
+                    both_rounds: c.rounds.len() >= 2,
+                    info: lookup_info(a.lookup, c.key.ip).await,
+                });
+            }
+            let user = a.user_location.or_else(|| a.user_city.and_then(|c| cities.coords(c)));
+            let placements = regions::place_servers(&measured, a.reading, user, cities);
+            for p in &placements {
+                let m = measured.iter().find(|m| m.ip == p.ip);
+                let mut server = server_from(p.ip, p.region, "region-test", m.and_then(|m| m.info.as_ref()), p.confidence, "unknown");
+                // estimated location from the ping radius when the lookup had none / an impossible one
+                match p.likely_city.as_deref() {
+                    Some("Pakistan") => {
+                        server.city = None;
+                        server.country = Some("PK".into());
+                    }
+                    Some(c) => {
+                        server.city = Some(c.to_string());
+                        let pk = cities.pakistan.iter().any(|x| x.name.eq_ignore_ascii_case(c));
+                        server.country = if pk { Some("PK".into()) } else { regions::country_for_city(c).map(str::to_string) };
+                    }
+                    None => {}
+                }
+                result.region_servers.push(RegionServerFinding {
+                    region_id: p.region,
+                    server,
+                    rtt_ms: m.and_then(|m| m.rtt_ms),
+                    confidence: p.confidence,
+                    clues: p.clues.clone(),
+                });
+            }
+            result.flows = scan
+                .candidates
+                .iter()
+                .map(|c| CapturedFlow {
+                    remote_ip: c.key.ip.to_string(),
+                    remote_port: c.key.port,
+                    protocol: "udp".into(),
+                    packets_out: c.packets_out,
+                    packets_in: c.packets_in,
+                    pps_in: 0.0,
+                    duration_sec: 0.0,
+                    rtt_ms: c.rtt_ms,
+                    jitter_ms: None,
+                    loss_bursts: 0,
+                    first_seen_sec: round_to(c.first_seen, 1),
+                    score: round_to((0.5 + 0.25 * c.rounds.len().min(2) as f64).min(1.0), 2),
+                })
+                .collect();
+            match scan.rounds {
+                0 => notes.push("No server-list pings were found. Open the server list in the game while the capture is running.".into()),
+                1 => notes.push("The server list was opened once. Open it a second time so each server can be confirmed.".into()),
+                n => notes.push(format!("The server list was opened {n} times; {} servers answered every time.", scan.candidates.len())),
+            }
+            let unplaced = scan.candidates.len().saturating_sub(placements.len());
+            if unplaced > 0 {
+                notes.push(format!(
+                    "{unplaced} server{} could not be matched to a region. Add the game's ping numbers (a screenshot of the server list) to match them.",
+                    if unplaced == 1 { "" } else { "s" }
+                ));
+            }
+        }
+    }
+    result.notes = notes;
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::capture::analysis::tests::{match_capture, server_list_capture};
+    use mrtypes::GameRegionReading;
+
+    struct FakeLookup;
+    impl IpInfoLookup for FakeLookup {
+        fn lookup<'a>(&'a self, ip: IpAddr) -> LookupFuture<'a> {
+            Box::pin(async move {
+                let city = match ip.to_string().as_str() {
+                    "43.1.1.1" => "Dubai",
+                    "43.3.3.3" => "Frankfurt",
+                    "43.155.10.20" => "Riyadh",
+                    _ => return None,
+                };
+                Some(IpOwnerInfo { owner: Some("Tencent Cloud".into()), asn: Some(132203), city: Some(city.into()), country: None, lat: None, lon: None })
+            })
+        }
+    }
+
+    #[tokio::test]
+    async fn analyze_match_mode() {
+        let cap = CapturedPackets { packets: match_capture(180.0), duration_sec: 180.0, may_duplicate: false };
+        let opts = AnalyzeOptions { lookup: Some(&FakeLookup), default_region: Some(RegionId::Eu), game_mode: Some("tdm"), ..Default::default() };
+        let r = analyze(cap, CaptureMode::Match, ConnectionSetup::WiredThroughPc, "bridge100", opts).await;
+        assert_eq!(r.mode, "match");
+        let s = r.match_server.clone().expect("match server");
+        assert_eq!(s.ip, "43.155.10.20");
+        assert_eq!(s.region_id, RegionId::Me, "Riyadh from the lookup beats the default region");
+        assert_eq!(s.kind, "match");
+        assert_eq!(s.mode, "tdm");
+        assert_eq!(s.confidence, Confidence::High);
+        assert_eq!(r.flows[0].remote_ip, "43.155.10.20");
+        assert!(r.notes[0].starts_with("Match server: 43.155.10.20"));
+        let json = serde_json::to_value(&r).unwrap();
+        assert!(json.get("matchServer").is_some() && json.get("regionServers").is_some());
+    }
+
+    #[tokio::test]
+    async fn analyze_server_list_mode() {
+        let cap = CapturedPackets { packets: server_list_capture(), duration_sec: 70.0, may_duplicate: false };
+        let reading = GamePingReading {
+            source: "ocr-phone".into(),
+            at: now_iso(),
+            regions: vec![
+                GameRegionReading { region_id: RegionId::Me, ms: Some(52.0), raw_label: "Middle East".into() },
+                GameRegionReading { region_id: RegionId::Asia, ms: Some(98.0), raw_label: "Asia".into() },
+                GameRegionReading { region_id: RegionId::Eu, ms: Some(150.0), raw_label: "Europe".into() },
+                GameRegionReading { region_id: RegionId::Krjp, ms: Some(183.0), raw_label: "KRJP".into() },
+            ],
+            raw_text: None,
+        };
+        let karachi = builtin_cities().coords("Karachi");
+        let opts = AnalyzeOptions { reading: Some(&reading), lookup: Some(&FakeLookup), user_location: karachi, ..Default::default() };
+        let r = analyze(cap, CaptureMode::ServerList, ConnectionSetup::Hotspot, "Local Area Connection* 10", opts).await;
+        assert_eq!(r.mode, "server-list");
+        let regions: Vec<RegionId> = r.region_servers.iter().map(|f| f.region_id).collect();
+        assert_eq!(regions, vec![RegionId::Me, RegionId::Asia, RegionId::Eu, RegionId::Krjp]);
+        let me = &r.region_servers[0];
+        assert_eq!(me.server.ip, "43.1.1.1");
+        assert_eq!(me.confidence, Confidence::High);
+        assert_eq!(me.server.kind, "region-test");
+        assert_eq!(me.server.city.as_deref(), Some("Dubai"));
+        assert!((me.rtt_ms.unwrap() - 52.0).abs() < 0.5);
+        assert_eq!(r.flows.len(), 5);
+        assert!(r.notes.iter().any(|n| n.contains("opened 2 times")));
+        assert!(r.notes.iter().any(|n| n.contains("1 server could not be matched")), "{:?}", r.notes);
+    }
+
+    #[tokio::test]
+    async fn analyze_empty_capture() {
+        let cap = CapturedPackets { packets: vec![], duration_sec: 12.0, may_duplicate: true };
+        let r = analyze(cap, CaptureMode::Match, ConnectionSetup::UsbMirror, "rvi0", AnalyzeOptions::default()).await;
+        assert!(r.match_server.is_none());
+        assert!(r.notes[0].starts_with("No traffic"));
+    }
+
+    #[test]
+    fn iface_names() {
+        assert!(valid_iface("bridge100"));
+        assert!(valid_iface("Local Area Connection* 10"));
+        assert!(valid_iface("Ethernet 2"));
+        assert!(!valid_iface("en0; rm -rf /"));
+        assert!(!valid_iface("a'b"));
+        assert!(!valid_iface(""));
+    }
+}

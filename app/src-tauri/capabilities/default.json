@@ -1,0 +1,28 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the main window and the floating ping widget",
+  "windows": ["main", "widget"],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-focus",
+    "core:window:allow-set-always-on-top",
+    "core:event:default",
+    "updater:default",
+    "process:allow-restart",
+    "notification:default",
+    "opener:default",
+    "opener:allow-open-url",
+    "opener:allow-open-path",
+    "dialog:default",
+    "autostart:default",
+    "clipboard-manager:allow-write-text",
+    "clipboard-manager:allow-write-image"
+  ]
+}

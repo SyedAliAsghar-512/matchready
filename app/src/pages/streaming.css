@@ -1,0 +1,11 @@
+.platforms { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.platform { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--bg-1); color: var(--text-1); cursor: pointer; font-weight: var(--fw-medium); text-align: left; }
+.platform svg { color: var(--text-3); }
+.platform:hover { background: var(--bg-3); }
+.platform.sel { border-color: var(--accent); background: var(--bg-3); }
+.platform.sel svg { color: var(--accent); }
+.stream-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.is-disabled { opacity: 0.6; }
+.rec { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.rec > div { display: flex; flex-direction: column; gap: 6px; }
+.rec-v { font-size: var(--fs-20); }

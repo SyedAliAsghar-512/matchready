@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+  <channel>
+    <title>Business Recorder - Latest News</title>
+    <link>https://www.brecorder.com/</link>
+    <description>Business Recorder</description>
+    <item xmlns:default="http://purl.org/rss/1.0/modules/content/">
+      <title>PEACE cable lands in Karachi, adding new capacity</title>
+      <link>https://www.brecorder.com/news/50000001/peace-cable-lands-in-karachi-adding-new-capacity</link>
+      <description>&lt;p&gt;The new system adds international bandwidth.&lt;/p&gt;</description>
+      <pubDate>Mon, 21 Dec 2026 12:00:00 +0500</pubDate>
+    </item>
+    <item xmlns:default="http://purl.org/rss/1.0/modules/content/">
+      <title>2Africa cable damaged in Red Sea, operators reroute traffic</title>
+      <link>https://www.brecorder.com/news/50000002/2africa-cable-damaged-in-red-sea-operators-reroute-traffic</link>
+      <description>&lt;p&gt;Operators said some international routes were affected.&lt;/p&gt;</description>
+      <pubDate>Mon, 21 Dec 2026 15:30:00 +0500</pubDate>
+    </item>
+  </channel>
+</rss>

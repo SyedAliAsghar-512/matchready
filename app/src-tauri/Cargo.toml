@@ -1,0 +1,48 @@
+[package]
+name = "matchready"
+version = "1.0.0"
+description = "MatchReady — find where your PUBG MOBILE lag comes from"
+authors = ["Syed Ali Asghar (Fast Ali)"]
+edition = "2021"
+license = "MIT"
+default-run = "matchready"
+
+[lib]
+name = "matchready_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+mrtypes = { workspace = true }
+netcore = { path = "../../crates/netcore" }
+netextra = { path = "../../crates/netextra" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true }
+log = { workspace = true }
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-updater = "2.14"
+tauri-plugin-process = "2.4"
+tauri-plugin-notification = "2.8"
+tauri-plugin-opener = "2.7"
+tauri-plugin-dialog = "2.9"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-clipboard-manager = "2.5"
+tauri-plugin-single-instance = "2.5"
+tokio-util = "0.7"
+futures = "0.3"
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+rusqlite = { version = "0.44", features = ["bundled"] }
+genpdf = { version = "0.2", features = ["images"] }
+lopdf = { version = "=0.26.0", default-features = false }
+resvg = "0.51"
+png = "0.18"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+base64 = "0.22"
+parking_lot = "0.12"
+
+[dev-dependencies]
+tauri = { version = "2.13", features = ["tray-icon", "image-png", "test"] }

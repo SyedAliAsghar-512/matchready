@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!--mr:head-->
+    <title>Squad Check · MatchReady</title>
+    <meta name="description" content="Join your squad's connection check from your phone's browser. No install: a light test runs here and your result joins the squad table.">
+    <script type="module" src="/src/pages/squad.ts"></script>
+  </head>
+  <body class="squad-page">
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap squad-wrap">
+        <section class="squad-head">
+          <p class="label" data-sq-kicker>Squad Check</p>
+          <h1 data-sq-title>Join your squad's check</h1>
+          <p class="lede" data-sq-lede>No PC needed. Your phone's browser runs a light connection test, and your result goes into the squad's shared table.</p>
+        </section>
+
+        <noscript>
+          <p class="sq-card">Squad Check needs JavaScript to run the test. Turn it on for this page, or ask your leader to add you from the app.</p>
+        </noscript>
+
+        <section class="sq-card" data-view="code" hidden aria-labelledby="code-h">
+          <h2 id="code-h" class="sq-card-title">Enter the room code</h2>
+          <form data-code-form novalidate>
+            <div class="field">
+              <label for="sq-code">Room code</label>
+              <input id="sq-code" class="input input-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="K7P-29X" aria-describedby="sq-code-hint">
+              <p class="hint" id="sq-code-hint">Your squad leader sees it in MatchReady, on the Squad page.</p>
+              <p class="form-error" data-code-error hidden></p>
+            </div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Continue</button>
+          </form>
+        </section>
+
+        <section class="sq-card" data-view="join" hidden aria-labelledby="join-h">
+          <h2 id="join-h" class="sq-card-title" data-room-title>Room</h2>
+          <p class="sq-room-line" data-room-preview aria-live="polite"><span class="loading">Looking up the room…</span></p>
+          <form data-join-form novalidate>
+            <div class="field">
+              <label for="sq-nick">Your nickname</label>
+              <input id="sq-nick" class="input" type="text" maxlength="20" autocomplete="nickname" autocapitalize="off" spellcheck="false" placeholder="Same as in the game" aria-describedby="sq-nick-hint">
+              <p class="hint" id="sq-nick-hint">1 to 20 characters. Only this squad sees it.</p>
+              <p class="form-error" data-nick-error hidden></p>
+            </div>
+            <label class="check">
+              <input type="checkbox" data-dl-toggle checked>
+              <span><strong>Include a 5-second download test</strong><br><span data-dl-hint>Uses up to 25 MB. Turn it off on mobile data.</span></span>
+            </label>
+            <button class="btn btn-primary btn-lg btn-block" type="submit" data-join-btn>Join squad</button>
+          </form>
+        </section>
+
+        <section data-view="room" hidden aria-label="Squad room">
+          <div class="sq-bar">
+            <p class="sq-bar-info muted small" data-room-info></p>
+            <div class="sq-conn" data-conn aria-live="polite"></div>
+          </div>
+          <div class="sq-phase" data-phase aria-live="polite"></div>
+          <div class="sq-card sq-test" data-test hidden>
+            <div class="sq-test-head">
+              <h3>Your light test</h3>
+              <span class="muted small" data-test-note></span>
+            </div>
+            <ol class="stage-list" data-stages></ol>
+            <div class="sq-mine" data-mine hidden></div>
+            <p class="muted small">Browser timing includes some overhead, so it reads higher than the game's own ping. Treat these numbers as estimates.</p>
+          </div>
+          <div data-table></div>
+          <div data-best></div>
+          <div data-fixes></div>
+          <div class="sq-actions">
+            <button class="btn btn-quiet" type="button" data-leave>Leave room</button>
+          </div>
+        </section>
+
+        <section class="sq-card" data-view="ended" hidden aria-live="polite">
+          <h2 class="sq-card-title" data-ended-title></h2>
+          <p data-ended-text></p>
+          <div class="sq-actions">
+            <button class="btn btn-secondary" type="button" data-ended-action hidden></button>
+          </div>
+        </section>
+
+        <section class="sq-limits" aria-labelledby="limits-h">
+          <h2 id="limits-h">What a phone browser can and can't test</h2>
+          <div class="two-col">
+            <div class="card">
+              <h3>This page measures</h3>
+              <ul>
+                <li>Round-trip time from your phone to the MatchReady server, how much it swings (jitter), and requests that time out.</li>
+                <li>Rough timing to cloud data centres in each game region.</li>
+                <li>Download speed for 5 seconds, if you allow it.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Only the app on a PC can</h3>
+              <ul>
+                <li>Measure the game's own ping or find the exact match server.</li>
+                <li>Read your Wi-Fi signal, channel and neighbouring networks.</li>
+                <li>Show whether the delay starts at your router or inside your ISP.</li>
+                <li>Hunt for Wi-Fi scanning spikes over minutes, grade bufferbloat, or build an ISP report.</li>
+              </ul>
+            </div>
+          </div>
+          <p class="muted small sq-tip">For steadier numbers: stand near the router, close other apps, and keep this page open until your row says done. Your row is marked "Phone (light test)" so the squad knows how it was measured.</p>
+        </section>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

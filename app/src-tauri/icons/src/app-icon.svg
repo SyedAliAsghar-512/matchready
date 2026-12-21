@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- macOS icon grid: 824px body, 100px margin, ~185px corner radius -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#0d0f14"/>
+  <rect x="104" y="104" width="816" height="816" rx="181" fill="none" stroke="#2d3343" stroke-width="8"/>
+  <g transform="translate(100 100) scale(25.75)">
+    <path d="M4.5 20H8.5L12 9.5L16 17L20 9.5L23.5 20H25" fill="none" stroke="#2ee6d6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="27.6" cy="20" r="1.9" fill="#2ee6d6"/>
+  </g>
+</svg>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>Privacy · MatchReady</title>
+    <meta name="description" content="What MatchReady processes on your computer, exactly what it shares if you opt in, what it never uploads, and how to delete your data.">
+    <script type="module" src="/src/pages/static.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">Privacy</p>
+        <h1>What stays on your computer, and what doesn't</h1>
+        <p class="lede">Short version: checks run on your computer. Sharing anonymous results is off until you say yes. Your IP address, name, Wi-Fi name and MAC address are never uploaded, and the server doesn't store raw IP addresses.</p>
+      </div>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <a href="#local">On your computer</a>
+          <a href="#shared">If you share results</a>
+          <a href="#server">What the server keeps</a>
+          <a href="#delete">Delete my data</a>
+          <a href="#squad">Squad Check</a>
+          <a href="#reports">ISP reports</a>
+          <a href="#website">This website</a>
+        </nav>
+
+        <div class="doc-body">
+          <section class="doc-section" id="local" aria-labelledby="local-h">
+            <h2 id="local-h">Processed on your computer</h2>
+            <div class="prose">
+              <p>Every check runs on your PC: pings, the route, the Wi-Fi scan, the load test, reading screenshots of the server list, and the Advanced packet-timing capture. The capture reads only IP headers and timing, never packet contents, and full captures are never saved.</p>
+              <p>Your history, reports and settings are saved on this computer only.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="shared" aria-labelledby="shared-h">
+            <h2 id="shared-h">If you turn on sharing</h2>
+            <p class="lede">The app asks once during setup: "Share anonymous results to improve the server list and ISP rankings." You can change it any time in <b class="ui">Settings › Privacy</b>. With sharing off, nothing from your checks is uploaded.</p>
+            <div class="two-col">
+              <div class="card">
+                <h3>Shared when sharing is on</h3>
+                <ul>
+                  <li>Your ISP's network number (ASN). Every customer of that ISP has the same one.</li>
+                  <li>The city you picked from the list.</li>
+                  <li>Ping, jitter and loss per game region, the bufferbloat grade, the score, and whether you were on a cable.</li>
+                  <li>The hour and weekday of the check.</li>
+                  <li>Game server IP addresses the app found, with region and match mode. These are the game's servers, not your address.</li>
+                  <li>A random install ID made by the app, so one install isn't counted twice.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>Never shared</h3>
+                <ul>
+                  <li>Your IP address.</li>
+                  <li>Your name, or anything that identifies you.</li>
+                  <li>Your Wi-Fi name (SSID) or router ID (BSSID).</li>
+                  <li>MAC addresses, yours or any device on your network.</li>
+                  <li>The devices on your network.</li>
+                  <li>Your ISP account ID and anything you type into a report.</li>
+                  <li>Screenshots.</li>
+                  <li>Your location. There's no GPS; the city is your choice.</li>
+                </ul>
+              </div>
+            </div>
+            <p class="table-note">Error reports and feedback are separate, also opt-in, and an email address is optional.</p>
+          </section>
+
+          <section class="doc-section" id="server" aria-labelledby="server-h">
+            <h2 id="server-h">What the server keeps</h2>
+            <div class="prose">
+              <ul>
+                <li><strong>No raw IP addresses.</strong> To stop abuse, the server keeps a one-way hash of the address mixed with a secret that changes every day.</li>
+                <li>The app can ask the server which ISP you're on. Your IP is used to answer that one request and isn't stored.</li>
+                <li>Raw shared results are deleted after 30 days. Only hourly averages are kept, for rankings and the incident line.</li>
+                <li>Squad rooms close after three hours at most and are then purged. Tournament certificates expire after seven days.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="doc-section" id="delete" aria-labelledby="delete-h">
+            <h2 id="delete-h">Delete my data</h2>
+            <div class="prose">
+              <p><b class="ui">Settings › Privacy › Delete my data</b> removes your history, reports and settings from this computer, and asks the server to forget your anonymous install ID along with the results uploaded under it.</p>
+              <p>For anything else, open an issue on <a href="https://github.com/SyedAliAsghar-512/matchready/issues">GitHub</a>.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="squad" aria-labelledby="squad-h">
+            <h2 id="squad-h">Squad Check</h2>
+            <div class="prose">
+              <p>No accounts. Your nickname, score and pings are shared with the people in that room and nobody else. The phone page remembers your nickname in this browser only, so you don't have to type it again.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="reports" aria-labelledby="reports-h">
+            <h2 id="reports-h">ISP reports</h2>
+            <div class="prose">
+              <p>Reports are made on your computer and go only where you send them. They can include your router's WAN address and your public IP, because that helps the ISP find your line. One switch hides both before you share.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="website" aria-labelledby="website-h">
+            <h2 id="website-h">This website</h2>
+            <div class="prose">
+              <ul>
+                <li>No cookies, no analytics, no trackers, no external fonts or scripts.</li>
+                <li>It's hosted on GitHub Pages; GitHub's own <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> covers their servers.</li>
+                <li>The download buttons and changelog ask GitHub's public API for the latest release, straight from your browser.</li>
+                <li>The status, Squad Check and certificate pages talk to the MatchReady server, under the same rules as above.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

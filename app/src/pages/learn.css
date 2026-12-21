@@ -1,0 +1,27 @@
+.learn { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+.learn-nav { display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; }
+.learn-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text-2); cursor: pointer; text-align: left; font-weight: var(--fw-medium); }
+.learn-item .small { font-weight: 400; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.learn-item:hover { background: var(--bg-3); color: var(--text-1); }
+.learn-item.sel { background: var(--bg-3); color: var(--text-1); }
+.learn-visual { padding: var(--s-4) var(--s-6); max-width: 680px; }
+.faq-q { border: 0; background: none; color: var(--text-1); font-weight: var(--fw-medium); text-align: left; padding: 0; cursor: pointer; }
+
+/* learn animations */
+@keyframes lv-pingpong { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(268px); } }
+.lv-pingpong { animation: lv-pingpong 2.4s var(--ease-in-out) infinite; }
+@keyframes lv-jit { 0% { transform: translateX(0); opacity: 0; } 5% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(360px); opacity: 0; } }
+.lv-jit { animation: lv-jit 3s linear infinite; }
+@keyframes lv-go { 0% { transform: translateX(0); opacity: 1; } 100% { transform: translateX(288px); opacity: 1; } }
+.lv-go { animation: lv-go 2.4s linear infinite; }
+@keyframes lv-lost { 0% { transform: translateX(0); opacity: 1; } 45% { transform: translateX(130px); opacity: 1; } 55%, 100% { transform: translateX(150px); opacity: 0; } }
+.lv-lost { animation: lv-lost 2.4s linear infinite; }
+@keyframes lv-fill { 0%, 10% { opacity: 0; } 30%, 80% { opacity: 0.4; } 100% { opacity: 0; } }
+.lv-fill { animation: lv-fill 3s linear infinite; }
+@keyframes lv-stuck { 0% { transform: translateX(0); } 30% { transform: translateX(20px); } 75% { transform: translateX(40px); } 100% { transform: translateX(260px); } }
+.lv-stuck { animation: lv-stuck 3s var(--ease-in-out) infinite; }
+@keyframes lv-flow { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+.lv-flow { stroke-dasharray: 4 4; animation: lv-flow 0.8s linear infinite; }
+@keyframes lv-dash { from { stroke-dashoffset: 16; } to { stroke-dashoffset: 0; } }
+.lv-dash { animation: lv-dash 0.8s linear infinite; }
+.learn-visual svg { max-width: 460px; margin: 0 auto; }

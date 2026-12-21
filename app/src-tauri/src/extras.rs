@@ -1,0 +1,304 @@
+//! Tauri commands backed by the platform extras (Wi-Fi, phone test, capture, OCR, LAN,
+//! PC apps, Internet Sharing). Contract: shared/contracts/commands.md.
+
+use crate::state::AppState;
+use mrtypes::*;
+use netextra::capture::{self, AnalyzeOptions, CaptureInterface, CaptureMode, CaptureOptions, CaptureSession, IpInfoLookup, IpOwnerInfo, LookupFuture};
+use netextra::phone::{PhoneConfig, PhoneEvent, PhoneMode, PhoneServer};
+use serde::Serialize;
+use std::collections::HashMap;
+use std::net::IpAddr;
+use std::sync::Arc;
+use std::time::Duration;
+use tauri::{AppHandle, Emitter, Manager, Runtime, State};
+
+type Res<T> = Result<T, AppError>;
+
+#[derive(Default)]
+pub struct ExtrasState {
+    pub phone: tokio::sync::Mutex<Option<PhoneServer>>,
+    pub captures: tokio::sync::Mutex<HashMap<String, CaptureSession>>,
+    /// Last screen / phone screenshot, kept in memory only (for the report proof image).
+    pub last_screenshot: parking_lot::Mutex<Option<Vec<u8>>>,
+}
+
+/// Wi-Fi scanning for the engine's check.
+pub struct Wifi;
+
+impl netcore::WifiProvider for Wifi {
+    fn scan(&self) -> futures::future::BoxFuture<'static, Option<WifiScan>> {
+        Box::pin(async { Some(netextra::wifi::get_wifi().await) })
+    }
+}
+
+// ------------------------------------------------------------------ Wi-Fi / LAN / apps
+
+#[tauri::command]
+pub async fn get_wifi() -> Res<WifiScan> {
+    Ok(netextra::wifi::get_wifi().await)
+}
+
+#[derive(Serialize)]
+pub struct Granted {
+    granted: bool,
+}
+
+#[tauri::command]
+pub async fn request_location() -> Res<Granted> {
+    let granted = netextra::wifi::request_location(Duration::from_secs(60)).await?;
+    Ok(Granted { granted })
+}
+
+#[tauri::command]
+pub async fn get_lan_devices() -> Res<Vec<LanDevice>> {
+    netextra::lan::get_lan_devices(netextra::lan::LanOptions::default()).await
+}
+
+#[tauri::command]
+pub async fn get_pc_apps() -> Res<Vec<AppNetUse>> {
+    netextra::pcapps::get_pc_apps().await
+}
+
+// ------------------------------------------------------------------ phone test
+
+fn stats_builder() -> netextra::phone::StatsBuilder {
+    Arc::new(|samples: Vec<Option<f64>>, target: &str, label: &str| {
+        let meta = netcore::stats::StatsMeta::new(target, label, ProbeMethod::Ws, 200.0);
+        netcore::stats::compute(&samples, &meta)
+    })
+}
+
+#[tauri::command]
+pub async fn phone_session_start<R: Runtime>(app: AppHandle<R>, state: State<'_, AppState>, mode: String) -> Res<PhoneSession> {
+    let mode = PhoneMode::parse(&mode).ok_or_else(|| AppError::new("phone-mode", "Unknown phone test mode."))?;
+    // Only one phone session at a time.
+    if let Some(old) = state.extras.phone.lock().await.take() {
+        old.stop().await;
+    }
+    let mut cfg = PhoneConfig::new(mode);
+    cfg.stats = Some(stats_builder());
+    // The wired baseline (PC → router) lets the result say how much the phone's Wi-Fi adds.
+    let baseline = state
+        .reports
+        .lock()
+        .values()
+        .max_by(|a, b| a.started_at.cmp(&b.started_at))
+        .and_then(|r| r.router.as_ref().and_then(|s| s.median_ms));
+    if baseline.is_some() {
+        cfg.wired_baseline_ms = baseline;
+    }
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<PhoneEvent>(256);
+    let server = PhoneServer::start(cfg, tx).await?;
+    let session = server.session().clone();
+    *state.extras.phone.lock().await = Some(server);
+
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        while let Some(ev) = rx.recv().await {
+            match ev {
+                PhoneEvent::Joined { device } => {
+                    let _ = handle.emit("phone://joined", serde_json::json!({ "device": device }));
+                }
+                PhoneEvent::Sample(s) => {
+                    let _ = handle.emit("phone://sample", s);
+                }
+                PhoneEvent::Done(r) => {
+                    if let Some(st) = handle.try_state::<AppState>() {
+                        crate::commands::remember_phone(&st, r.clone());
+                    }
+                    let _ = handle.emit("phone://done", r);
+                }
+                PhoneEvent::Screenshot(bytes) => {
+                    if let Some(st) = handle.try_state::<AppState>() {
+                        *st.extras.last_screenshot.lock() = Some(bytes.clone());
+                    }
+                    match netextra::ocr::read_image(bytes, "ocr-phone").await {
+                        Ok(reading) => {
+                            let _ = handle.emit("phone://screenshot", reading);
+                        }
+                        Err(e) => {
+                            let _ = handle.emit("phone://error", e);
+                        }
+                    }
+                }
+                PhoneEvent::Closed { reason } => {
+                    let _ = handle.emit("phone://closed", serde_json::json!({ "reason": reason }));
+                }
+            }
+        }
+    });
+    Ok(session)
+}
+
+#[tauri::command]
+pub async fn phone_session_stop(state: State<'_, AppState>) -> Res<()> {
+    if let Some(server) = state.extras.phone.lock().await.take() {
+        server.stop().await;
+    }
+    Ok(())
+}
+
+// ------------------------------------------------------------------ capture (Advanced)
+
+/// IP owner / city lookups through the backend (with RIPE fallback inside the engine).
+struct BackendLookup {
+    engine: netcore::Engine,
+}
+
+impl IpInfoLookup for BackendLookup {
+    fn lookup<'a>(&'a self, ip: IpAddr) -> LookupFuture<'a> {
+        Box::pin(async move {
+            let map = self.engine.api().ipinfo(&[ip.to_string()]).await.ok()?;
+            let e = map.get(&ip.to_string())?;
+            Some(IpOwnerInfo {
+                owner: e.owner.clone().or_else(|| e.as_name.clone()),
+                asn: e.asn,
+                city: e.city.clone(),
+                country: e.country.clone(),
+                ..Default::default()
+            })
+        })
+    }
+}
+
+#[tauri::command]
+pub async fn capture_interfaces() -> Res<Vec<CaptureInterface>> {
+    capture::list_interfaces().await
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CaptureStarted {
+    capture_id: String,
+}
+
+#[tauri::command]
+pub async fn capture_start<R: Runtime>(app: AppHandle<R>, state: State<'_, AppState>, mode: String, interface_name: String, setup: ConnectionSetup) -> Res<CaptureStarted> {
+    let mode = match mode.as_str() {
+        "match" => CaptureMode::Match,
+        "server-list" => CaptureMode::ServerList,
+        _ => return Err(AppError::new("capture-mode", "Unknown capture mode.")),
+    };
+    let session = capture::start_capture(CaptureOptions { mode, interface_name, setup, max_secs: None }).await?;
+    let id = session.id().to_string();
+    state.extras.captures.lock().await.insert(id.clone(), session);
+
+    // live status once a second while the capture exists
+    let handle = app.clone();
+    let cid = id.clone();
+    tauri::async_runtime::spawn(async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            let Some(st) = handle.try_state::<AppState>() else { break };
+            let caps = st.extras.captures.lock().await;
+            let Some(sess) = caps.get(&cid) else { break };
+            let status = sess.status().await;
+            drop(caps);
+            let _ = handle.emit("capture://status", status);
+        }
+    });
+    Ok(CaptureStarted { capture_id: id })
+}
+
+#[tauri::command]
+pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res<CaptureResult> {
+    let session = state
+        .extras
+        .captures
+        .lock()
+        .await
+        .remove(&capture_id)
+        .ok_or_else(|| AppError::new("capture-unknown", "That capture already stopped."))?;
+    let settings = state.settings.lock().get();
+    let reading = state.history.lock().recent_readings(1).ok().and_then(|mut v| v.pop());
+    let lookup = BackendLookup { engine: state.engine.clone() };
+    let city = settings.city.clone();
+    let opts = AnalyzeOptions {
+        reading: reading.as_ref(),
+        lookup: Some(&lookup),
+        user_location: None,
+        user_city: city.as_deref(),
+        default_region: Some(settings.game_region),
+        game_mode: Some("tdm"),
+        cities: None,
+    };
+    let setup = session.options().setup;
+    let result = session.stop_and_analyze(opts).await?;
+
+    // Share what we found (anonymous, opt-in) so the community server list grows.
+    if settings.share_anonymous {
+        let isp = state.engine.isp(settings.city.clone(), settings.isp_override.as_deref()).await;
+        let mut reports = Vec::new();
+        if let Some(s) = &result.match_server {
+            let flow = result.flows.iter().find(|f| f.remote_ip == s.ip);
+            reports.push((s.clone(), flow.and_then(|f| f.rtt_ms), "match"));
+        }
+        for r in &result.region_servers {
+            reports.push((r.server.clone(), r.rtt_ms, "region-test"));
+        }
+        let api = state.engine.api().clone();
+        let version = state.app_version.clone();
+        let install = settings.install_id.clone();
+        let game = reading.clone();
+        tauri::async_runtime::spawn(async move {
+            for (server, rtt, kind) in reports {
+                let game_ms = game.as_ref().and_then(|g| g.regions.iter().find(|r| r.region_id == server.region_id).and_then(|r| r.ms));
+                let rep = netcore::api::ServerReport {
+                    install_id: install.clone(),
+                    app_version: version.clone(),
+                    ip: server.ip.clone(),
+                    region_id: server.region_id,
+                    kind: kind.into(),
+                    mode: server.mode.clone(),
+                    isp_asn: isp.asn,
+                    city: isp.city.clone(),
+                    setup,
+                    game_ms,
+                    measured_ms: None,
+                    rtt_from_capture_ms: rtt,
+                    at: chrono::Utc::now().to_rfc3339(),
+                };
+                let _ = api.report_server(&rep).await;
+            }
+        });
+    }
+    Ok(result)
+}
+
+// ------------------------------------------------------------------ OCR
+
+#[tauri::command]
+pub async fn ocr_image(state: State<'_, AppState>, path: Option<String>, base64: Option<String>) -> Res<GamePingReading> {
+    if let Some(p) = path.filter(|p| !p.is_empty()) {
+        if let Ok(bytes) = std::fs::read(&p) {
+            *state.extras.last_screenshot.lock() = Some(bytes);
+        }
+        return netextra::ocr::read_image_file(std::path::Path::new(&p)).await;
+    }
+    if let Some(b) = base64.filter(|b| !b.is_empty()) {
+        if let Ok(bytes) = netextra::ocr::decode_base64(&b) {
+            *state.extras.last_screenshot.lock() = Some(bytes);
+        }
+        return netextra::ocr::read_image_base64(&b).await;
+    }
+    Err(AppError::new("ocr-input", "Choose a screenshot first."))
+}
+
+#[tauri::command]
+pub async fn read_screen(state: State<'_, AppState>) -> Res<GamePingReading> {
+    let shot = netextra::ocr::read_screen().await?;
+    *state.extras.last_screenshot.lock() = Some(shot.png);
+    Ok(shot.reading)
+}
+
+// ------------------------------------------------------------------ Internet Sharing
+
+#[tauri::command]
+pub async fn sharing_start(from_interface: String, to_interface: String) -> Res<netextra::sharing::SharingStart> {
+    netextra::sharing::sharing_start(&from_interface, &to_interface).await
+}
+
+#[tauri::command]
+pub async fn sharing_stop(undo_token: String) -> Res<()> {
+    netextra::sharing::sharing_stop(&undo_token).await
+}

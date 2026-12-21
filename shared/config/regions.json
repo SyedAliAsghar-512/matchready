@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "note": "Estimate targets: TCP connect to port 443 of in-region cloud endpoints. PUBG MOBILE does not publish server locations; cities are best guesses. AWS Bahrain (me-south-1) is unavailable since April 2026 and must not be used. Targets marked verify:true must be checked for anycast (if two regions return the same RTT the endpoint is anycast and must be dropped). This file is the bundled fallback; the live copy comes from GET /v1/config.",
+  "regions": [
+    {
+      "id": "me",
+      "name": "Middle East",
+      "likelyCity": "Unconfirmed (UAE, Oman, Riyadh or Pakistan)",
+      "lat": 24.71,
+      "lon": 46.68,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.me-saudi-arabia.myqcloud.com",
+          "port": 443,
+          "city": "Riyadh",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.me-central-1.amazonaws.com",
+          "port": 443,
+          "city": "UAE",
+          "note": "partly impaired since March 2026"
+        },
+        {
+          "provider": "AWS",
+          "host": "dynamodb.me-central-1.amazonaws.com",
+          "port": 443,
+          "city": "UAE"
+        }
+      ],
+      "lowPingNote": "Players in Pakistan sometimes see under 20 ms here. Under 20 ms means the server is within about 2,000 km: UAE/Oman or inside Pakistan, not Riyadh."
+    },
+    {
+      "id": "asia",
+      "name": "Asia",
+      "likelyCity": "Singapore",
+      "lat": 1.35,
+      "lon": 103.82,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.ap-singapore.myqcloud.com",
+          "port": 443,
+          "city": "Singapore",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.ap-southeast-1.amazonaws.com",
+          "port": 443,
+          "city": "Singapore"
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.ap-south-1.amazonaws.com",
+          "port": 443,
+          "city": "Mumbai",
+          "note": "extra reference, not a game region city"
+        }
+      ]
+    },
+    {
+      "id": "eu",
+      "name": "Europe",
+      "likelyCity": "Frankfurt",
+      "lat": 50.11,
+      "lon": 8.68,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.eu-frankfurt.myqcloud.com",
+          "port": 443,
+          "city": "Frankfurt",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.eu-central-1.amazonaws.com",
+          "port": 443,
+          "city": "Frankfurt"
+        }
+      ]
+    },
+    {
+      "id": "krjp",
+      "name": "KRJP",
+      "likelyCity": "Seoul / Tokyo",
+      "lat": 37.57,
+      "lon": 126.98,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.ap-seoul.myqcloud.com",
+          "port": 443,
+          "city": "Seoul",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.ap-northeast-2.amazonaws.com",
+          "port": 443,
+          "city": "Seoul"
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.ap-northeast-1.amazonaws.com",
+          "port": 443,
+          "city": "Tokyo"
+        }
+      ]
+    },
+    {
+      "id": "na",
+      "name": "North America",
+      "likelyCity": "Virginia",
+      "lat": 38.95,
+      "lon": -77.45,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.na-ashburn.myqcloud.com",
+          "port": 443,
+          "city": "Virginia",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.us-east-1.amazonaws.com",
+          "port": 443,
+          "city": "Virginia"
+        }
+      ]
+    },
+    {
+      "id": "sa",
+      "name": "South America",
+      "likelyCity": "São Paulo",
+      "lat": -23.55,
+      "lon": -46.63,
+      "targets": [
+        {
+          "provider": "Tencent Cloud",
+          "host": "cos.sa-saopaulo.myqcloud.com",
+          "port": 443,
+          "city": "São Paulo",
+          "verify": true
+        },
+        {
+          "provider": "AWS",
+          "host": "ec2.sa-east-1.amazonaws.com",
+          "port": 443,
+          "city": "São Paulo"
+        }
+      ]
+    },
+    {
+      "id": "af",
+      "name": "Africa",
+      "likelyCity": "Johannesburg / Lagos",
+      "lat": -26.2,
+      "lon": 28.05,
+      "targets": [
+        {
+          "provider": "AWS",
+          "host": "ec2.af-south-1.amazonaws.com",
+          "port": 443,
+          "city": "Cape Town"
+        }
+      ]
+    }
+  ],
+  "regionLockNote": "Changing your game region can lock it for a while (sources say 7 to 60 days). Only look at the server list — don't switch unless you mean it.",
+  "stabilityTargets": [
+    {
+      "label": "Cloudflare",
+      "host": "1.1.1.1",
+      "method": "icmp"
+    },
+    {
+      "label": "Google",
+      "host": "8.8.8.8",
+      "method": "icmp"
+    }
+  ],
+  "stun": [
+    "stun.l.google.com:19302",
+    "stun1.l.google.com:19302",
+    "stun.cloudflare.com:3478"
+  ]
+}

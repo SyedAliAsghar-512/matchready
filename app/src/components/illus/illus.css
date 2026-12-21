@@ -1,0 +1,16 @@
+@keyframes led-blink { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0.15; } }
+.led-blink { animation: led-blink 0.9s steps(1, end) infinite; }
+
+@keyframes plug-loop {
+  0% { transform: translateX(-46px); }
+  45% { transform: translateX(0); }
+  70% { transform: translateX(0); }
+  100% { transform: translateX(-46px); }
+}
+.plug-loop { animation: plug-loop 2.6s var(--ease-in-out) infinite; }
+.plug-in { transform: translateX(0); transition: transform var(--t-slow) var(--ease-out); }
+
+@keyframes pop-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
+.pop-in { transform-origin: 279px 83px; animation: pop-in 260ms var(--ease-out) both; }
+@keyframes draw { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+.draw-check { stroke-dasharray: 30; animation: draw 420ms 120ms var(--ease-out) both; }

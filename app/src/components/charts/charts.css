@@ -1,0 +1,17 @@
+.chart-tip {
+  position: absolute; top: 8px; min-width: 150px; padding: 8px 10px; border-radius: var(--r);
+  background: var(--bg-1); box-shadow: var(--shadow-pop); pointer-events: none; display: flex; flex-direction: column; gap: 4px; z-index: 5;
+}
+.heatmap-grid { display: grid; gap: 3px; align-items: center; }
+.heatmap-cell { display: block; height: 18px; border-radius: 3px; }
+.heatmap-row { padding-right: 8px; }
+.heatmap-hour { font-size: 10px; text-align: left; height: 14px; white-space: nowrap; }
+.hbars { display: flex; flex-direction: column; gap: 8px; }
+.hbar { display: grid; grid-template-columns: 150px 1fr 64px; gap: 12px; align-items: center; height: 24px; }
+.hbar-label { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar.hl .hbar-label { color: var(--text-1); font-weight: 600; }
+.hbar-track { height: 6px; border-radius: 3px; background: var(--bg-4); overflow: hidden; }
+.hbar-track > i { display: block; height: 100%; background: var(--text-3); border-radius: 3px; }
+.hbar.hl .hbar-track > i { background: var(--accent); }
+.hbar-v { text-align: right; }
+.channel-chart { width: 100%; }

@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install UI dependencies
+        working-directory: app
+        run: npm ci
+      - name: Build UI
+        working-directory: app
+        run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.MR_API_BASE }}
+      - name: Rust tests (types, engine, extras, app shell)
+        run: cargo test --workspace
+        shell: bash
+      - name: Build desktop app (no bundle)
+        run: cargo build -p matchready --release
+        shell: bash
+        env:
+          MR_API_BASE: ${{ vars.MR_API_BASE }}
+      - name: Smoke-run the engine example (real network, no admin)
+        run: cargo run -p netcore --example quick --release
+        shell: bash
+        continue-on-error: true
+        env:
+          MR_API_BASE: ${{ vars.MR_API_BASE }}
+
+  ui-tests:
+    name: UI tests (mock mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - working-directory: app
+        run: npm ci && npm run build
+      - working-directory: app
+        run: npx playwright install --with-deps chromium && npm run test:only
+
+  backend:
+    name: Backend tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - working-directory: backend
+        run: npm ci && npm test
+
+  site:
+    name: Website build and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - working-directory: site
+        run: npm ci && npm run build
+        env:
+          VITE_API_BASE: ${{ vars.MR_API_BASE }}
+      - working-directory: site
+        run: npx playwright install --with-deps chromium && npm run test:only

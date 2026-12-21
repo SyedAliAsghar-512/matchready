@@ -1,0 +1,548 @@
+{
+  "version": 1,
+  "checked": "2026-12",
+  "brands": [
+    {
+      "id": "samsung",
+      "name": "Samsung Galaxy (One UI 6, 7 and 8)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > Connections > Wi-Fi > More options (three dots) > Intelligent Wi-Fi",
+          "steps": [
+            "Turn off Switch to mobile data.",
+            "Turn off Switch to better Wi-Fi networks.",
+            "Turn off Wi-Fi power saving mode.",
+            "Turn on Prioritize real-time data if you see it. Samsung says it gives games and video calls priority on Wi-Fi.",
+            "On One UI 8.5, also turn off Switch to mobile data with AI if it is there."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning.",
+            "On some versions this screen is called Improve accuracy.",
+            "If you use Modes and Routines that depend on location or Wi-Fi, they may stop working while scanning is off."
+          ]
+        },
+        {
+          "title": "Set up Game Booster",
+          "why": "Game Booster keeps notifications and background apps quiet during a match. It does not lower ping.",
+          "path": "Gaming Hub app > More options (three dots) > Game Booster",
+          "steps": [
+            "Make sure PUBG MOBILE is in your Gaming Hub library.",
+            "Under Game optimization, choose Performance if your phone stays cool. Choose Standard if it gets hot.",
+            "To block notifications on One UI 7 and later: Settings > Modes and Routines > Game > Do not disturb.",
+            "On older One UI 6.0 phones the app is called Game Launcher."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > PUBG MOBILE > Battery",
+          "steps": [
+            "Choose Unrestricted.",
+            "Turn off Power saving while you play. It is in Settings > Battery, or Settings > Battery and device care > Battery, or Settings > Device care > Battery, depending on your version.",
+            "In the same battery menu, open Background usage limits and add PUBG MOBILE to Never sleeping apps."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Connections > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network. It often has 5G or 5GHz in the name.",
+            "Tap the gear next to the 2.4 GHz network and turn off Auto reconnect.",
+            "Or press and hold the 2.4 GHz network and choose Forget network.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Menu names can differ slightly by version and model. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "xiaomi",
+      "name": "Xiaomi, Redmi and POCO (HyperOS and MIUI 14)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop using mobile data with Wi-Fi",
+          "why": "Xiaomi phones can boost Wi-Fi with mobile data or switch networks on their own. Both can make the game's connection jump between networks mid-match.",
+          "path": "Settings > Wi-Fi > Network acceleration",
+          "steps": [
+            "HyperOS 1, HyperOS 2 and MIUI 14: turn off Use mobile data to boost speed.",
+            "HyperOS 3: turn off Switch between networks.",
+            "If you still get spikes, also turn off Dual band Wi-Fi speed boost. It connects to a second Wi-Fi network at the same time.",
+            "On older MIUI 11 and 12 this menu is called Wi-Fi assistant."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning.",
+            "Some versions show one entry called Wi-Fi and Bluetooth scanning. Turn it off."
+          ]
+        },
+        {
+          "title": "Set up Game Turbo",
+          "why": "Game Turbo keeps notifications quiet and has a Wi-Fi option that Xiaomi says reduces Wi-Fi delay. Check it with the phone test.",
+          "path": "Security app > Game Turbo > Settings (gear, top right)",
+          "steps": [
+            "Add PUBG MOBILE to Game Turbo if it is not there.",
+            "Open Performance mode and turn on Wi-Fi optimization.",
+            "Turn on the Do not disturb option for games.",
+            "On some Redmi phones Game Turbo is in Settings > Additional settings > Game Turbo.",
+            "On the newest HyperOS builds Game Turbo may be called Game Space."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery saver can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > Manage apps > PUBG MOBILE",
+          "steps": [
+            "HyperOS 1 and MIUI 14: Battery saver > No restrictions.",
+            "HyperOS 2: Battery > No restrictions.",
+            "HyperOS 3: Power > No restrictions.",
+            "In Settings > Battery, use Balanced or Performance mode while you play, not Battery saver."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap the 2.4 GHz network and choose Forget network.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Menu names can differ slightly by version and model. Xiaomi renamed several menus in HyperOS 3. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "infinix",
+      "name": "Infinix (XOS 14 and 15)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > Wi-Fi > Wi-Fi preferences (or the three-dot menu > Advanced)",
+          "steps": [
+            "Look for an option that switches to mobile data, or a smart network switch, and turn it off.",
+            "If your phone has the XArena app, turn off LinkPlus or any option that switches to mobile data on weak Wi-Fi.",
+            "If you cannot find it, search Settings for mobile data or switch."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning."
+          ]
+        },
+        {
+          "title": "Set up XArena game mode",
+          "why": "Game mode keeps notifications and background apps quiet during a match. It does not lower ping.",
+          "path": "XArena app",
+          "steps": [
+            "Add PUBG MOBILE to XArena.",
+            "Turn on Do not disturb or call blocking for games.",
+            "On GT models, Esports Mode gives the game more performance. Use it only if the phone stays cool.",
+            "Some models, such as the Hot 60i, do not have XArena."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > PUBG MOBILE > Battery (or App battery usage)",
+          "steps": [
+            "Choose Unrestricted.",
+            "Turn off Power Marathon and any power saving mode while you play."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Press and hold the 2.4 GHz network and choose Forget.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Infinix publishes very little official documentation, so these paths are our best guide and names can differ slightly by version and model. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "tecno",
+      "name": "Tecno (HiOS 14 and 15)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop using mobile data with Wi-Fi",
+          "why": "Tecno's Linkbooming uses Wi-Fi and mobile data together. That can make the game's connection jump between networks mid-match.",
+          "path": "Settings > search for Linkbooming",
+          "steps": [
+            "Turn off Linkbooming.",
+            "Also look in Settings > Wi-Fi for any option that switches to mobile data, and turn it off."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning."
+          ]
+        },
+        {
+          "title": "Set up Game Space",
+          "why": "Game mode keeps notifications and background apps quiet during a match. It does not lower ping.",
+          "path": "Game Space app",
+          "steps": [
+            "Add PUBG MOBILE to Game Space.",
+            "In a match, swipe in from the side to open Game Assistant and turn on Do not disturb.",
+            "On older models game mode is in Settings > Special Function > Game Mode."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > PUBG MOBILE > App battery usage",
+          "steps": [
+            "Choose Unrestricted.",
+            "In Settings > Battery Lab, turn off power saving for the game, and turn off Power Marathon while you play."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Press and hold the 2.4 GHz network and choose Forget.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Tecno publishes very little official documentation, so these paths are our best guide and names can differ slightly by version and model. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "vivo",
+      "name": "vivo and iQOO (Funtouch OS 14 and 15)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > Wi-Fi > More settings (or the gear icon)",
+          "steps": [
+            "Look for Wi-Fi assistant, smart switch or an option that switches to mobile data, and turn it off.",
+            "If you see Dual-channel acceleration, turn it off too.",
+            "If you cannot find it, search Settings for mobile data or switch."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning."
+          ]
+        },
+        {
+          "title": "Set up Ultra Game Mode",
+          "why": "Ultra Game Mode keeps notifications and calls quiet during a match. It does not lower ping.",
+          "path": "Settings > Ultra Game Mode",
+          "steps": [
+            "Open Supported games and add PUBG MOBILE.",
+            "Turn on Block notifications.",
+            "Set Mute call notifications to Background calls or Reject calls.",
+            "Turn on Game sidebar. In a match, swipe in from the upper-left edge to reach Esports Mode."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Battery > Battery power consumption management > PUBG MOBILE",
+          "steps": [
+            "Choose Unrestricted.",
+            "Or go to Settings > Apps > PUBG MOBILE > App battery usage > Unrestricted.",
+            "Turn off Settings > Battery > Battery saver while you play.",
+            "On Funtouch OS 13 the option is called Don't restrict background power usage."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap the 2.4 GHz network and choose Forget.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Names can differ slightly by version and model. Newer vivo phones are moving to OriginOS, where these menus may be in different places. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "oppo",
+      "name": "OPPO (ColorOS 14 and 15)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > Wi-Fi > Wi-Fi Assistant",
+          "steps": [
+            "Turn off Auto-switch to mobile network.",
+            "If you see Dual-channel acceleration or Dual Wi-Fi acceleration, turn it off so the game stays on one network.",
+            "On ColorOS 11 to 13 the path is Settings > Wi-Fi > Advanced settings > Wi-Fi Assistant."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning.",
+            "Older versions show one entry called Wi-Fi and Bluetooth scanning. Turn it off."
+          ]
+        },
+        {
+          "title": "Set up the Games app",
+          "why": "Game mode keeps notifications quiet during a match. It does not lower ping.",
+          "path": "Games app (called Game Space on older versions)",
+          "steps": [
+            "Add PUBG MOBILE to the Games app.",
+            "In a match, swipe right from the upper-left corner to open Game Assistant.",
+            "Turn on its notification blocking or Do not disturb option."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > App management > PUBG MOBILE > Battery usage",
+          "steps": [
+            "Turn on Allow background activity.",
+            "Turn off Settings > Battery > Power saving mode while you play.",
+            "On ColorOS 14 you can also set Settings > Battery > More settings > Optimise battery use > PUBG MOBILE > Don't optimise."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap the 2.4 GHz network and choose Forget, or turn off its auto-connect.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Names can differ slightly by version and model. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "realme",
+      "name": "realme (realme UI 5 and 6)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > search for Wi-Fi Assistant",
+          "steps": [
+            "Open Wi-Fi Assistant and turn off Auto switch to mobile network.",
+            "Turn off Dual channel acceleration. It uses Wi-Fi and mobile data at the same time.",
+            "Some budget editions do not have Wi-Fi Assistant."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning."
+          ]
+        },
+        {
+          "title": "Set up the Games app",
+          "why": "Game mode keeps notifications quiet during a match. It does not lower ping.",
+          "path": "Games app > More (three dots) > Settings",
+          "steps": [
+            "Add PUBG MOBILE to the Games app.",
+            "Turn on Do not disturb.",
+            "Some budget editions do not have the Games app."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Battery > More settings > App battery management > PUBG MOBILE",
+          "steps": [
+            "Turn on Allow background activity.",
+            "On realme UI 6 the path is Settings > Battery > Power saving settings > App battery management.",
+            "Turn off power saving mode while you play."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap the 2.4 GHz network and choose Forget, or turn off its auto-connect.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Names can differ slightly by version and model. If you cannot find a setting, use the search bar at the top of Settings."
+    },
+    {
+      "id": "iphone",
+      "name": "iPhone (iOS 18 and iOS 26)",
+      "os": "ios",
+      "sections": [
+        {
+          "title": "Turn off Wi-Fi Assist",
+          "why": "Wi-Fi Assist moves your connection to mobile data when Wi-Fi is weak. That switch can freeze or drop a match. It is on by default.",
+          "path": "Settings > Mobile Service (or Cellular, or Mobile Data) > scroll to the bottom > Wi-Fi Assist",
+          "steps": [
+            "Turn off Wi-Fi Assist.",
+            "The menu name depends on your language and region setting.",
+            "On iOS 27 it is called Connectivity Assist and is in Settings > Wi-Fi."
+          ]
+        },
+        {
+          "title": "Reduce background location scans",
+          "why": "iPhone has no switch for Wi-Fi scanning. Apps that ask for your location in the background can still make the Wi-Fi scan, which causes regular spikes.",
+          "path": "Settings > Privacy & Security > Location Services",
+          "steps": [
+            "Set maps, ride-hailing and delivery apps to While Using or Never.",
+            "Leave System Services > Networking & Wireless on. Apple warns that turning it off can affect Wi-Fi and Bluetooth.",
+            "Optional: Settings > General > Background App Refresh, turn it off for apps you do not need."
+          ]
+        },
+        {
+          "title": "Game Mode",
+          "why": "Game Mode turns on by itself when a game is full screen. It cuts background activity. It does not lower ping.",
+          "path": "Automatic. No setting to change.",
+          "steps": [
+            "Nothing to turn on. You will see a Game Mode notice when the game starts.",
+            "To silence calls and notifications, turn on a Focus such as Do Not Disturb in Settings > Focus."
+          ]
+        },
+        {
+          "title": "Turn off Low Power Mode",
+          "why": "Low Power Mode cuts background work and performance to save battery, which can make the game stutter.",
+          "path": "Settings > Battery",
+          "steps": [
+            "Turn off Low Power Mode.",
+            "On iPhone 15 and later with iOS 26, it is in Settings > Battery > Power Mode.",
+            "Adaptive Power can switch Low Power Mode on by itself below 20%. Charge before long sessions."
+          ]
+        },
+        {
+          "title": "Turn off Low Data Mode",
+          "why": "Low Data Mode pauses background updates and can lower quality for some apps. Keep it off on your home Wi-Fi.",
+          "path": "Settings > Wi-Fi > (i) next to your network",
+          "steps": [
+            "Turn off Low Data Mode.",
+            "For mobile data: Settings > Mobile Service > Mobile Data Options > Low Data Mode (on 5G, Data Mode: choose anything except Low Data Mode)."
+          ]
+        },
+        {
+          "title": "Private Wi-Fi Address and router rules",
+          "why": "Your iPhone can use a private address instead of its real one. If you set router QoS, priority or a reserved address for your phone, the router may not recognise it.",
+          "path": "Settings > Wi-Fi > (i) next to your network > Private Wi-Fi Address",
+          "steps": [
+            "Fixed is the normal setting at home and is fine for most people.",
+            "If your router gives your phone priority or a reserved address by its MAC address, choose Off for your home network only.",
+            "Do not use Rotating on your home network if you use router rules. The address changes every two weeks."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "iPhone has no band setting. If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap (i) next to the 2.4 GHz network and choose Forget This Network, or turn off Auto-Join.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "Names can differ slightly by iOS version and language. iPhone 15 and later can use a USB-C Ethernet adapter. Older iPhones need Apple's Lightning to USB 3 Camera Adapter plus a USB Ethernet adapter."
+    },
+    {
+      "id": "other-android",
+      "name": "Other Android phones (Huawei, Honor, Google Pixel, Motorola, Nokia)",
+      "os": "android",
+      "sections": [
+        {
+          "title": "Stop switching to mobile data",
+          "why": "When Wi-Fi dips for a moment, the phone can jump to mobile data and back. That switch can freeze or drop a match.",
+          "path": "Settings > Wi-Fi (look in the three-dot menu or Wi-Fi preferences)",
+          "steps": [
+            "Huawei and Honor: turn off Wi-Fi+.",
+            "Other brands: look for switch to mobile data, Wi-Fi assistant or smart network switch, and turn it off.",
+            "If you cannot find it, search Settings for mobile data or switch."
+          ]
+        },
+        {
+          "title": "Turn off Wi-Fi and Bluetooth scanning",
+          "why": "These let apps scan for nearby networks to find your location. Each scan takes the Wi-Fi off your channel for a moment, which can cause regular spikes.",
+          "path": "Settings > Location > Location services",
+          "steps": [
+            "Turn off Wi-Fi scanning.",
+            "Turn off Bluetooth scanning."
+          ]
+        },
+        {
+          "title": "Game mode",
+          "why": "Game mode keeps notifications quiet during a match. It does not lower ping.",
+          "path": "Your phone's game app or Settings > search for game",
+          "steps": [
+            "Add PUBG MOBILE to your phone's game app if it has one.",
+            "Otherwise turn on Do not disturb before you play."
+          ]
+        },
+        {
+          "title": "Let the game use the battery freely",
+          "why": "Battery limits can slow the game or the Wi-Fi when the phone tries to save power.",
+          "path": "Settings > Apps > PUBG MOBILE > App battery usage",
+          "steps": [
+            "Choose Unrestricted.",
+            "Turn off battery saver while you play."
+          ]
+        },
+        {
+          "title": "Use 5 GHz Wi-Fi",
+          "why": "If your router has both 2.4 GHz and 5 GHz networks, the phone can hop between them. Pick one and stay on it.",
+          "path": "Settings > Wi-Fi",
+          "steps": [
+            "Connect to your 5 GHz network.",
+            "Tap the 2.4 GHz network and choose Forget.",
+            "If 5 GHz is weak where you play, stay on 2.4 GHz and test both with the room tester."
+          ]
+        }
+      ],
+      "note": "These are general Android paths. Names can differ slightly by brand and version. If you cannot find a setting, use the search bar at the top of Settings."
+    }
+  ]
+}

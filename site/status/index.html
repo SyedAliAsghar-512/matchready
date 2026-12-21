@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>Network status · MatchReady</title>
+    <meta name="description" content="Live incidents and game region health for PUBG MOBILE players in Pakistan: cable faults, ISP slowdowns and game-side problems.">
+    <script type="module" src="/src/pages/status.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">Network status</p>
+        <h1>Is something wrong right now?</h1>
+        <p class="lede">Problems affecting players in Pakistan, spotted from anonymous results that players share, news reports and outage monitors. Updates every minute.</p>
+      </div>
+
+      <div class="wrap status-grid">
+        <div class="state-line" data-conn aria-live="polite"><span class="loading">Checking status…</span></div>
+
+        <section class="panel" aria-labelledby="incidents-h">
+          <div class="panel-head">
+            <h2 id="incidents-h">Incidents</h2>
+            <button class="btn btn-quiet btn-sm" type="button" data-refresh><!--mr:icon name="refresh" size="16"-->Refresh</button>
+          </div>
+          <div class="panel-body" data-incidents>
+            <p class="loading">Loading incidents…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="regions-h">
+          <div class="panel-head">
+            <h2 id="regions-h">Game regions</h2>
+            <p class="small muted">Median ping from players who share results</p>
+          </div>
+          <div data-regions>
+            <p class="panel-body loading">Loading regions…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="recent-h" data-recent-panel hidden>
+          <div class="panel-head"><h2 id="recent-h">Recently resolved</h2></div>
+          <div class="panel-body" data-recent></div>
+        </section>
+
+        <p class="small muted">
+          Region numbers are medians from many players and many ISPs, so your own ping can be higher or lower. For your
+          connection, run a check in the app. This page never shows game server addresses.
+        </p>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

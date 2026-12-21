@@ -1,0 +1,73 @@
+/* MatchReady design tokens — shared by the app (app/src) and the website (site/).
+   Dark by default. One solid accent. No gradients except the score ring track. */
+:root {
+  /* surfaces */
+  --bg-0: #08090c;          /* window background */
+  --bg-1: #0d0f14;          /* sidebar, title bar */
+  --bg-2: #12151c;          /* cards */
+  --bg-3: #181c25;          /* raised / hover */
+  --bg-4: #1f2430;          /* pressed, inputs */
+  --line: #222734;          /* 1px borders */
+  --line-strong: #2d3343;
+  --overlay: rgba(4, 5, 8, 0.72);
+
+  /* text */
+  --text-1: #eceef3;        /* primary */
+  --text-2: #a3abbb;        /* secondary */
+  --text-3: #6b7385;        /* muted, captions */
+  --text-inverse: #04110f;
+
+  /* brand accent (use sparingly: primary button, focus ring, active nav, live line) */
+  --accent: #2ee6d6;
+  --accent-hover: #5cefe2;
+  --accent-dim: rgba(46, 230, 214, 0.14);
+  --accent-line: rgba(46, 230, 214, 0.35);
+
+  /* status (always pair with an icon + word, never colour alone) */
+  --good: #3ccb7f;   --good-dim: rgba(60, 203, 127, 0.14);
+  --okay: #f0b43c;   --okay-dim: rgba(240, 180, 60, 0.14);
+  --bad:  #f05252;   --bad-dim:  rgba(240, 82, 82, 0.14);
+  --info: #7c9cff;   --info-dim: rgba(124, 156, 255, 0.14);
+
+  /* type: native system fonts look right on each OS (SF Pro / Segoe UI Variable) */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", monospace;
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px; --fs-16: 16px;
+  --fs-20: 20px; --fs-28: 28px; --fs-40: 40px; --fs-64: 64px;
+  --lh-tight: 1.15; --lh: 1.45;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --tracking-caps: 0.06em;  /* for 11px uppercase labels */
+
+  /* spacing: 4px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+
+  /* shape */
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-pill: 999px;
+
+  /* elevation: borders first, shadows only for floating layers */
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--line-strong);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 120ms; --t: 180ms; --t-slow: 260ms; --t-reveal: 1200ms;
+
+  /* layout */
+  --sidebar-w: 224px;
+  --titlebar-h: 40px;
+  --content-max: 1180px;
+}
+
+:root[data-theme="black"] {
+  --bg-0: #000000; --bg-1: #050506; --bg-2: #0b0c0f; --bg-3: #121419; --bg-4: #191c23;
+  --line: #1a1d25; --line-strong: #252935;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; --t-reveal: 0ms; }
+}
+:root[data-reduce-motion="true"] { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; --t-reveal: 0ms; }
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }

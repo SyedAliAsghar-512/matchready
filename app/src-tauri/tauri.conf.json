@@ -1,0 +1,85 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "MatchReady",
+  "version": "1.0.0",
+  "identifier": "io.github.syedaliasghar512.matchready",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "MatchReady",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "center": true,
+        "resizable": true,
+        "decorations": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "backgroundColor": "#08090c",
+        "theme": "Dark",
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data: blob: asset: http://asset.localhost; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://*.workers.dev wss://*.workers.dev http://127.0.0.1:8787 ws://127.0.0.1:8787 https://api.github.com; font-src 'self' data:"
+    },
+    "trayIcon": {
+      "id": "main-tray",
+      "iconPath": "icons/tray.png",
+      "iconAsTemplate": true,
+      "tooltip": "MatchReady",
+      "showMenuOnLeftClick": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["app", "dmg", "nsis", "msi"],
+    "category": "Utility",
+    "shortDescription": "Find where your PUBG MOBILE lag comes from",
+    "longDescription": "MatchReady checks your home internet before a match, shows where any problem is (phone Wi-Fi, router, ISP, international link or game region) and builds a report you can send to your ISP. Not affiliated with KRAFTON, Level Infinite or Tencent.",
+    "publisher": "Syed Ali Asghar (Fast Ali)",
+    "copyright": "© 2026 Syed Ali Asghar (Fast Ali). MIT licence.",
+    "homepage": "https://syedaliasghar-512.github.io/matchready/",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true,
+    "macOS": {
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-",
+      "dmg": { "windowSize": { "width": 600, "height": 380 } }
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "displayLanguageSelector": false,
+        "installerIcon": "icons/icon.ico"
+      },
+      "allowDowngrades": false
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/SyedAliAsghar-512/matchready/releases/latest/download/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQ1MzE5MTdGMTdFMkUyOEUKUldTTzR1SVhmNUV4MVdPTW5URFhNdVFzZzBZc3ZVZHprQjBDTW85WXI4YXhBaVdPKy9FNytQZjQK",
+      "windows": { "installMode": "passive" }
+    }
+  }
+}

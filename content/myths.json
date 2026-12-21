@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "myths": [
+    {
+      "id": "dns-lowers-ping",
+      "claim": "Changing DNS lowers your ping.",
+      "verdict": "myth",
+      "explanation": "DNS only turns a name into an address before a connection starts. It can make login and websites start a little faster. Once the match is running, DNS is not used, so it cannot change your match ping.",
+      "source": { "title": "VPNCentral: does changing DNS help gaming", "url": "https://vpncentral.com/changing-dns-gaming/" }
+    },
+    {
+      "id": "ram-cleaner-boosters",
+      "claim": "Ping booster apps that clear RAM or close background apps lower your ping.",
+      "verdict": "myth",
+      "explanation": "Closing apps frees memory, not network distance. Your ping is set by the path to the server. Even a booster company says independent tests do not back these claims. Some of these apps also break other apps or drain the battery.",
+      "source": { "title": "ExitLag: does a game booster really work", "url": "https://www.exitlag.com/blog/tech-does-game-booster-really-work/" }
+    },
+    {
+      "id": "open-nat-lowers-ping",
+      "claim": "Open NAT or a public IP lowers your PUBG MOBILE ping.",
+      "verdict": "myth",
+      "explanation": "PUBG MOBILE matches run on the game's own servers. Your phone connects out to them, so NAT type and CGNAT do not change the path or the ping. A public IP helps with incoming connections, not match ping.",
+      "source": { "title": "Engadget: what NAT type means for online gaming", "url": "https://engadget.com/2309599/what-nat-type-means-online-gaming/" }
+    },
+    {
+      "id": "restart-before-every-game",
+      "claim": "You should restart your router before every game.",
+      "verdict": "myth",
+      "explanation": "A healthy router does not get faster after a restart, and each restart takes the internet away for a few minutes. Restart only when MatchReady shows the router itself is slow or dropping packets."
+    },
+    {
+      "id": "more-mbps-lowers-ping",
+      "claim": "A faster package with more Mbps lowers your ping.",
+      "verdict": "myth",
+      "explanation": "A match uses well under 1 Mbps. More Mbps is a wider road, not a shorter one. It only helps when your line is full because others at home are downloading, and QoS on the router is usually a cheaper fix for that."
+    },
+    {
+      "id": "high-fps-raises-ping",
+      "claim": "Playing at 90 or 120 FPS raises your network ping.",
+      "verdict": "myth",
+      "explanation": "Frame rate is how fast your phone draws the game. It does not change the network path. But high FPS heats the phone, and a hot phone can stutter even with good ping. If that happens, lower FPS for smoothness, not for ping."
+    },
+    {
+      "id": "gaming-vpn-always-helps",
+      "claim": "A gaming VPN or booster always lowers ping.",
+      "verdict": "partly",
+      "explanation": "A gaming VPN sends your traffic through its own servers. If your ISP's route takes a detour, that can help. If your ISP's route is already direct, it adds a stop and can make ping worse. Use the booster test to check at the times you play.",
+      "source": { "title": "PC Gamer: paying a subscription to lower ping", "url": "https://www.pcgamer.com/if-you-have-high-ping-you-can-pay-a-subscription-fee-to-lower-it" }
+    },
+    {
+      "id": "5ghz-always-better",
+      "claim": "5 GHz Wi-Fi is always better than 2.4 GHz.",
+      "verdict": "partly",
+      "explanation": "5 GHz is faster and usually less crowded, so it is better near the router. It goes through walls less well. If you play two or three rooms away, 2.4 GHz can be steadier. Test both with the room tester.",
+      "source": { "title": "Apple Support: Wi-Fi and Bluetooth interference", "url": "https://support.apple.com/en-ie/HT201542" }
+    },
+    {
+      "id": "extenders-fix-lag",
+      "claim": "A Wi-Fi extender fixes lag.",
+      "verdict": "partly",
+      "explanation": "An extender helps when the signal in your room is very weak. But a wireless extender repeats every packet over the air, which adds delay and can add jitter. A second access point connected by cable, or a mesh system with a cable between units, works better."
+    },
+    {
+      "id": "phone-cable-lowers-ping",
+      "claim": "Putting your phone on an Ethernet cable lowers your ping.",
+      "verdict": "partly",
+      "explanation": "A cable removes the Wi-Fi part: usually a few milliseconds and all Wi-Fi spikes. That makes ping steadier. It cannot fix your ISP's route or the distance to the server."
+    },
+    {
+      "id": "evening-lag-is-wifi",
+      "claim": "If the game only lags at night, your Wi-Fi is the problem.",
+      "verdict": "myth",
+      "explanation": "Lag that comes only in the evening is usually your ISP's network getting busy at peak time. Wi-Fi problems happen at any hour. Run a check on a cable at night and in the morning to see which it is."
+    },
+    {
+      "id": "nearest-region-best",
+      "claim": "The nearest region always gives the lowest ping.",
+      "verdict": "partly",
+      "explanation": "Distance matters most, but the route matters too. Your ISP may send traffic to one region by a long detour. That is why MatchReady measures each region live instead of guessing from a map."
+    }
+  ]
+}

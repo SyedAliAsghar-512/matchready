@@ -1,0 +1,487 @@
+/* Squad Check: mobile first. */
+
+.squad-wrap {
+  max-width: 880px;
+  padding-top: var(--s-8);
+  padding-bottom: 72px;
+  display: grid;
+  gap: var(--s-6);
+}
+
+.squad-head h1 {
+  font-size: var(--fs-28);
+}
+
+.squad-head .lede {
+  margin-top: var(--s-3);
+}
+
+.sq-card {
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+}
+
+.sq-card form {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.sq-card-title {
+  margin-bottom: var(--s-4);
+  font-size: var(--fs-20);
+}
+
+.sq-room-line {
+  margin: calc(-1 * var(--s-2)) 0 var(--s-5);
+  font-size: var(--fs-14);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* room bar */
+.sq-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.sq-bar-info {
+  margin: 0;
+}
+
+.sq-phase {
+  margin-top: var(--s-4);
+  color: var(--text-1);
+  font-size: var(--fs-16);
+}
+
+[data-view='room'] {
+  display: grid;
+  gap: var(--s-5);
+}
+
+[data-view='room'][hidden] {
+  display: none;
+}
+
+/* Once your result is in, the squad table moves above your own test details. */
+[data-view='room'] > .sq-bar { order: 1; }
+[data-view='room'] > .sq-phase { order: 2; }
+[data-view='room'] > .sq-test { order: 3; }
+[data-view='room'] > [data-table] { order: 4; }
+[data-view='room'] > [data-best] { order: 5; }
+[data-view='room'] > [data-fixes] { order: 6; }
+[data-view='room'] > .sq-actions { order: 7; }
+.sq-has-result [data-view='room'] > [data-table] { order: 3; }
+.sq-has-result [data-view='room'] > [data-best] { order: 4; }
+.sq-has-result [data-view='room'] > .sq-test { order: 5; }
+
+/* light test progress */
+.sq-test {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.sq-test-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.stage-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-14);
+}
+
+.stage-label {
+  color: var(--text-2);
+}
+
+.stage.is-running .stage-label,
+.stage.is-done .stage-label {
+  color: var(--text-1);
+}
+
+.stage-val {
+  color: var(--text-2);
+  font-size: var(--fs-13);
+}
+
+.stage.is-failed .stage-val {
+  color: var(--bad);
+}
+
+.stage-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--text-3);
+  font-size: var(--fs-12);
+}
+
+.stage-mark.is-done {
+  color: var(--good);
+}
+
+.stage-mark.is-failed {
+  color: var(--bad);
+}
+
+.check-draw path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw-check var(--t-slow) var(--ease-out) forwards;
+}
+
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pulse {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.2s var(--ease-in-out) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+  .check-draw path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.sq-mine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) 0 0;
+}
+
+.sq-mine-score {
+  color: var(--text-1);
+  font-size: var(--fs-28);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+
+.sq-mine-score .unit {
+  font-size: var(--fs-13);
+  font-weight: var(--fw-regular);
+}
+
+/* squad table: a real table on wide screens, stacked rows on phones */
+.squad-table-wrap {
+  background: var(--bg-2);
+}
+
+.squad-table td,
+.squad-table th {
+  vertical-align: middle;
+}
+
+.squad-table .c-region,
+.squad-table .c-score {
+  text-align: right;
+}
+
+.squad-table thead .c-region,
+.squad-table thead .c-score {
+  text-align: right;
+}
+
+.squad-table tr.is-me {
+  background: var(--bg-3);
+}
+
+.squad-table tr.is-offline .nick,
+.squad-table tr.is-offline td {
+  color: var(--text-3);
+}
+
+.c-player .nick {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+.c-player .tag {
+  margin: 0 0 0 var(--s-2);
+  vertical-align: 1px;
+}
+
+.tag-me {
+  border-color: var(--accent-line);
+  color: var(--accent);
+}
+
+.c-player .offline {
+  margin-left: var(--s-2);
+  font-size: var(--fs-12);
+  font-weight: var(--fw-regular);
+  color: var(--text-3);
+}
+
+.c-device {
+  white-space: nowrap;
+  font-size: var(--fs-13);
+}
+
+.c-score .score {
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+.c-score .est {
+  margin-left: 4px;
+  font-size: var(--fs-11);
+  color: var(--text-3);
+}
+
+.c-region .status-glyph {
+  margin-right: 5px;
+  font-size: 0.7em;
+  vertical-align: 1px;
+}
+
+.c-region .ms {
+  color: var(--text-1);
+}
+
+.lvl-good .status-glyph,
+.lvl-good.c-score .score {
+  color: var(--good);
+}
+
+.lvl-okay .status-glyph,
+.lvl-okay.c-score .score {
+  color: var(--okay);
+}
+
+.lvl-bad .status-glyph,
+.lvl-bad.c-score .score {
+  color: var(--bad);
+}
+
+.c-verdict {
+  white-space: nowrap;
+}
+
+/* best region */
+.sq-best {
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+}
+
+.sq-best .label {
+  margin-bottom: var(--s-2);
+}
+
+.sq-best-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-4);
+}
+
+.sq-best-name {
+  color: var(--text-1);
+  font-size: var(--fs-20);
+  font-weight: var(--fw-semibold);
+}
+
+.sq-best-line .num {
+  color: var(--text-2);
+  font-size: var(--fs-14);
+}
+
+.sq-best .muted {
+  margin-top: var(--s-2);
+}
+
+/* fixes */
+.sq-fixes .label {
+  margin-bottom: var(--s-2);
+}
+
+.fix-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.fix-list li {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-14);
+}
+
+.fix-list strong {
+  display: block;
+  color: var(--text-1);
+  font-weight: var(--fw-semibold);
+}
+
+.sq-fixes .callout span {
+  display: block;
+}
+
+.sq-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+[data-view='ended'] p {
+  color: var(--text-2);
+}
+
+[data-view='ended'] .sq-actions {
+  margin-top: var(--s-5);
+}
+
+/* browser limits */
+.sq-limits {
+  padding-top: var(--s-8);
+  border-top: 1px solid var(--line);
+}
+
+.sq-limits h2 {
+  margin-bottom: var(--s-5);
+  font-size: var(--fs-20);
+}
+
+.sq-tip {
+  margin-top: var(--s-4);
+}
+
+
+@media (max-width: 640px) {
+  .squad-wrap {
+    padding-top: var(--s-6);
+    gap: var(--s-5);
+  }
+
+  .squad-head h1 {
+    font-size: var(--fs-28);
+  }
+
+  .squad-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .squad-table,
+  .squad-table tbody {
+    display: block;
+  }
+
+  .squad-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px var(--s-3);
+    padding: 12px var(--s-4);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .squad-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .squad-table th,
+  .squad-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+
+  .squad-table .c-player {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .squad-table .c-score {
+    order: 2;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .squad-table .c-device {
+    order: 3;
+    flex: 1 0 100%;
+    color: var(--text-3);
+    font-size: var(--fs-12);
+  }
+
+  .squad-table .c-region {
+    order: 4;
+    text-align: left;
+    font-size: var(--fs-13);
+  }
+
+  .squad-table .c-region::before {
+    content: attr(data-label) ' ';
+    color: var(--text-3);
+    font-size: var(--fs-11);
+    letter-spacing: 0.02em;
+  }
+
+  .squad-table .c-verdict {
+    order: 5;
+    flex: 1 0 100%;
+  }
+
+  .squad-table .c-score .score {
+    font-size: var(--fs-20);
+  }
+}

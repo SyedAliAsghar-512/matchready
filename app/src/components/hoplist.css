@@ -1,0 +1,15 @@
+.hops { list-style: none; display: flex; flex-direction: column; }
+.hop { display: grid; grid-template-columns: 24px 14px minmax(0, 1fr) 160px 72px; gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--line); }
+.hop:first-child { border-top: 0; }
+.hop-ttl { color: var(--text-3); font-size: var(--fs-12); text-align: right; }
+.hop-rail { position: relative; height: 100%; display: grid; place-items: center; }
+.hop-rail i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--bg-2); display: block; }
+.hop.problem .hop-rail i { border-color: var(--bad); background: var(--bad); }
+.hop.silent { opacity: 0.6; }
+.hop-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hop-main .dim { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hop-note { margin-top: 2px; color: var(--info); }
+.hop-bar { height: 4px; background: var(--bg-4); border-radius: 2px; overflow: hidden; }
+.hop-bar i { display: block; height: 100%; background: var(--text-3); border-radius: 2px; }
+.hop.problem .hop-bar i { background: var(--bad); }
+.hop-ms { text-align: right; font-weight: var(--fw-medium); }

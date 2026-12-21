@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>Install guide · MatchReady</title>
+    <meta name="description" content="How to open MatchReady on macOS Sequoia, older macOS and Windows SmartScreen, which permissions it may ask for and why, and how to uninstall it.">
+    <script type="module" src="/src/pages/static.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">Install guide</p>
+        <h1>Opening MatchReady the first time</h1>
+        <p class="lede">
+          MatchReady isn't signed with a paid Apple or Microsoft certificate yet. That means macOS and Windows can't check
+          who made it, so they warn you once. The warning isn't a virus alert; nothing harmful was found. Download only from
+          <a href="https://github.com/SyedAliAsghar-512/matchready/releases">GitHub Releases</a>, then follow the steps for your system.
+        </p>
+      </div>
+
+      <div class="wrap doc">
+        <nav class="toc" aria-label="On this page">
+          <a href="#which-file">Which file</a>
+          <a href="#macos-15">macOS 15 Sequoia and later</a>
+          <a href="#macos-older">macOS 11 to 14</a>
+          <a href="#windows">Windows</a>
+          <a href="#windows-10">Windows 10 notes</a>
+          <a href="#permissions">Permissions</a>
+          <a href="#uninstall">Uninstall</a>
+        </nav>
+
+        <div class="doc-body">
+          <section class="doc-section" id="which-file" aria-labelledby="which-file-h">
+            <h2 id="which-file-h">Which file to download</h2>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th scope="col">File</th><th scope="col">For</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>.dmg</code></th><td>macOS 11 or later</td><td>One universal app for Intel and Apple Silicon Macs.</td></tr>
+                  <tr><th scope="row"><code>.exe</code></th><td>Windows 10 and 11</td><td>The normal installer. Pick this one if you're not sure.</td></tr>
+                  <tr><th scope="row"><code>.msi</code></th><td>Windows 10 and 11</td><td>The same app as a Windows Installer package, for managed PCs or if you prefer MSI.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">The download buttons on the <a href="{{base}}#download">home page</a> pick the right file for your computer.</p>
+          </section>
+
+          <section class="doc-section" id="macos-15" aria-labelledby="macos-15-h">
+            <h2 id="macos-15-h">macOS 15 Sequoia and later</h2>
+            <p class="lede">Since Sequoia, the right-click trick no longer works for unsigned apps. You allow it once in System Settings.</p>
+            <ol class="howto">
+              <li>Open the downloaded <code>.dmg</code> and drag <b class="ui">MatchReady</b> into <b class="ui">Applications</b>.</li>
+              <li>Open MatchReady from Applications. macOS refuses and shows a message like this, then click <b class="ui">Done</b>:
+                <span class="dialog-quote">"MatchReady" Not Opened. Apple could not verify "MatchReady" is free of malware that may harm your Mac or compromise your privacy.</span>
+              </li>
+              <li>Open <b class="ui">System Settings › Privacy &amp; Security</b> and scroll down to the <b class="ui">Security</b> section. You'll see "MatchReady" was blocked to protect your Mac. Click <b class="ui">Open Anyway</b>.</li>
+              <li>Confirm: click <b class="ui">Open Anyway</b> in the next dialog and enter your Mac password or use Touch ID. MatchReady opens, and macOS remembers your choice.</li>
+            </ol>
+            <div class="note">
+              <p><strong>No Open Anyway button?</strong> It only appears for about an hour after you try to open the app. Open MatchReady again, then go straight back to Privacy &amp; Security.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="macos-older" aria-labelledby="macos-older-h">
+            <h2 id="macos-older-h">macOS 11 Big Sur to 14 Sonoma</h2>
+            <ol class="howto">
+              <li>Open the downloaded <code>.dmg</code> and drag <b class="ui">MatchReady</b> into <b class="ui">Applications</b>.</li>
+              <li>In Applications, hold <kbd>Control</kbd> and click MatchReady (or right-click it), then choose <b class="ui">Open</b>.</li>
+              <li>In the dialog, click <b class="ui">Open</b>. You only do this the first time; after that it opens normally.</li>
+            </ol>
+            <div class="note">
+              <p><strong>"MatchReady is damaged and can't be opened"?</strong> macOS sometimes says this about unsigned apps downloaded from the internet. Move the app to Applications first, then open Terminal and run
+              <code>xattr -dr com.apple.quarantine /Applications/MatchReady.app</code>. This removes only the "downloaded from the internet" flag from MatchReady.</p>
+            </div>
+          </section>
+
+          <section class="doc-section" id="windows" aria-labelledby="windows-h">
+            <h2 id="windows-h">Windows 11 and 10: SmartScreen</h2>
+            <ol class="howto">
+              <li>If your browser warns that the file isn't commonly downloaded, keep it. In Edge: open the <b class="ui">…</b> menu next to the download, choose <b class="ui">Keep</b>, then <b class="ui">Show more › Keep anyway</b>. In Chrome: choose <b class="ui">Keep</b>.</li>
+              <li>Run the installer. If a blue box says <b class="ui">Windows protected your PC</b>, click <b class="ui">More info</b>.</li>
+              <li>Check that the app name is MatchReady (the publisher shows as unknown), then click <b class="ui">Run anyway</b>.</li>
+              <li>Follow the installer, then start MatchReady from the Start menu.</li>
+            </ol>
+          </section>
+
+          <section class="doc-section" id="windows-10" aria-labelledby="windows-10-h">
+            <h2 id="windows-10-h">Windows 10 notes</h2>
+            <div class="prose">
+              <ul>
+                <li>Use the 64-bit version of Windows 10. 32-bit Windows isn't supported.</li>
+                <li>MatchReady draws its window with Microsoft Edge WebView2. Windows 11 already has it; on Windows 10 the installer includes it, so there's nothing extra to download.</li>
+                <li>On an older or slower PC, turn on <b class="ui">Settings › Appearance › Light mode</b>. It stops continuous animations and updates charts twice a second.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="doc-section" id="permissions" aria-labelledby="permissions-h">
+            <h2 id="permissions-h">Permissions it may ask for</h2>
+            <p class="lede">Each one is optional. Saying no turns off only the feature that needs it; everything else keeps working.</p>
+            <dl class="flist">
+              <div><dt>Location</dt><dd>Only so the Wi-Fi scan can show network names. macOS and Windows treat Wi-Fi names as location data. MatchReady never uses GPS or your position; you pick your city from a list. Decline and the Wi-Fi analyzer still works, just without names.</dd></div>
+              <div><dt>Local Network (macOS)</dt><dd>Needed to ping your router, list devices on your Wi-Fi and run the QR phone test. Without it those checks are skipped and the internet checks still run. Change it later in <b class="ui">System Settings › Privacy &amp; Security › Local Network</b>.</dd></div>
+              <div><dt>Windows Firewall</dt><dd>The QR phone test runs a small local server so your phone can reach the PC. If Windows asks, allow it on private networks only.</dd></div>
+              <div><dt>Administrator</dt><dd>Only for the Advanced tools: Find my server and Read server list (they watch packet timing) and one-click Windows Internet Sharing. Normal checks never ask. The app explains why before the system prompt appears.</dd></div>
+              <div><dt>Notifications</dt><dd>For spike alerts, incidents in your area and the weekly report. Each type can be turned off in Settings.</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="uninstall" aria-labelledby="uninstall-h">
+            <h2 id="uninstall-h">Uninstall</h2>
+            <p class="lede">If you also want your saved history gone, first use <b class="ui">Settings › Privacy › Delete my data</b>. It clears history on this computer and asks the server to forget your anonymous install ID.</p>
+            <div class="two-col">
+              <div class="card">
+                <h3>macOS</h3>
+                <ol class="howto">
+                  <li>Quit MatchReady from its menu-bar icon.</li>
+                  <li>Drag MatchReady from Applications to the Bin, then empty the Bin.</li>
+                </ol>
+              </div>
+              <div class="card">
+                <h3>Windows</h3>
+                <ol class="howto">
+                  <li>Quit MatchReady from its tray icon.</li>
+                  <li>Open <b class="ui">Settings › Apps › Installed apps</b> (Windows 10: <b class="ui">Apps &amp; features</b>), find MatchReady and choose <b class="ui">Uninstall</b>.</li>
+                </ol>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

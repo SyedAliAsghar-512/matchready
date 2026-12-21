@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!--mr:head-->
+    <title>Verify a connection certificate · MatchReady</title>
+    <meta name="description" content="Check that a MatchReady tournament connection certificate is genuine and still valid.">
+    <script type="module" src="/src/pages/cert.ts"></script>
+  </head>
+  <body>
+    <!--mr:header-->
+    <main id="main">
+      <div class="wrap page-head">
+        <p class="label">Tournament certificate</p>
+        <h1>Verify a connection certificate</h1>
+        <p class="lede">Players create a certificate in the app after a check. It's stored only on the MatchReady server, so it can't be edited or forged, and it stays valid for 7 days.</p>
+      </div>
+      <div class="wrap cert-wrap">
+        <form class="cert-form" data-cert-form novalidate>
+          <div class="field">
+            <label for="cert-id">Certificate ID</label>
+            <div class="inline-form">
+              <input id="cert-id" name="id" class="input input-code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="Paste the ID or the link">
+              <button class="btn btn-primary" type="submit">Verify</button>
+            </div>
+            <p class="form-error" data-cert-error hidden></p>
+          </div>
+        </form>
+        <div class="cert-result" data-cert-result aria-live="polite"></div>
+      </div>
+    </main>
+    <!--mr:footer-->
+  </body>
+</html>

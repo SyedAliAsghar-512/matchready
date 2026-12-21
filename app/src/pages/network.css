@@ -1,0 +1,5 @@
+.net-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); align-items: stretch; }
+.net-grid .card h3 { display: flex; align-items: center; gap: 8px; }
+.net-wide { grid-column: span 2; }
+.route-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--bg-1); border: 1px solid var(--line); }
+.t1 { color: var(--text-1); }
