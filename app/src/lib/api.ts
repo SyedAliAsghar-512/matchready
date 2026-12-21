@@ -115,6 +115,7 @@ export const api = {
   ocrImage: (input: { path?: string; base64?: string }) => call<GamePingReading>('ocr_image', input),
   readScreen: () => call<GamePingReading>('read_screen'),
   saveGameReading: (reading: GamePingReading) => call<void>('save_game_reading', { reading }),
+  confirmRegions: (reading: GamePingReading) => call<CaptureResult>('confirm_regions', { reading }),
   sharingStart: (fromInterface: string, toInterface: string) =>
     call<SharingResult>('sharing_start', { fromInterface, toInterface }),
   sharingStop: (undoToken: string) => call<void>('sharing_stop', { undoToken }),

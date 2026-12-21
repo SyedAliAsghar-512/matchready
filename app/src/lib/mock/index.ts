@@ -280,6 +280,7 @@ function mockReading(source: GamePingReading['source']): GamePingReading {
 
 // ---------------------------------------------------------------- capture
 interface CaptureSpec { mode: CaptureMode; setup: ConnectionSetup; iface: string; secs: number }
+let lastCapture: CaptureResult | null = null;
 const captures = new Map<string, CaptureSpec & { timer: number }>();
 const CAPTURE_FORMAT_MSG = "That file isn't a traffic recording. In PCAPdroid choose Settings › Traffic dump › PCAP file, record again and send the .pcap file.";
 
@@ -449,7 +450,33 @@ export async function invoke(cmd: string, a: Record<string, unknown>): Promise<u
       clearInterval(c.timer);
       captures.delete(a.captureId as string);
       c.secs = Math.max(c.secs, c.mode === 'match' ? 180 : 20);
-      return captureResult(c);
+      lastCapture = captureResult(c);
+      return lastCapture;
+    }
+    case 'confirm_regions': {
+      // same pairing as the app: each typed region gets the unclaimed server with the closest ping
+      if (!lastCapture) throw { code: 'no-capture', message: 'Find the servers first, then type what the game shows.' };
+      await sleep(400);
+      const reading = a.reading as GamePingReading;
+      const out: CaptureResult = JSON.parse(JSON.stringify(lastCapture));
+      const taken = new Set<number>();
+      const wanted = reading.regions.filter((g) => g.ms != null).sort((x, y) => (x.ms ?? 0) - (y.ms ?? 0));
+      for (const g of wanted) {
+        const tol = Math.max(8, (g.ms ?? 0) * 0.25);
+        let best = -1;
+        out.regionServers.forEach((r, i) => {
+          if (taken.has(i) || r.rttMs == null || Math.abs(r.rttMs - (g.ms ?? 0)) > tol) return;
+          if (best < 0 || Math.abs(r.rttMs - (g.ms ?? 0)) < Math.abs((out.regionServers[best].rttMs ?? 0) - (g.ms ?? 0))) best = i;
+        });
+        if (best >= 0) {
+          taken.add(best);
+          const r = out.regionServers[best];
+          r.regionId = g.regionId; r.server.regionId = g.regionId; r.confidence = 'high'; r.server.confidence = 'high';
+          r.clues = [`Confirmed by you: the game showed ${g.ms} ms and this server answers in ${Math.round(r.rttMs ?? 0)} ms.`];
+        }
+      }
+      lastCapture = out;
+      return out;
     }
     case 'capture_import': {
       const mode: CaptureMode = a.mode === 'server-list' ? 'server-list' : 'match';

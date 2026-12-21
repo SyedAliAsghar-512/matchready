@@ -337,7 +337,11 @@ impl Engine {
         let noop = |_: RegionId, _: u64, _: Option<f64>| {};
         let measured = regions::measure(&cfg, ids, 15, 150, Instant::now(), &CancellationToken::new(), &noop).await;
         let inputs = regions::RegionInputs { user_city: ctx.city.clone(), calibration: ctx.calibration.clone(), game_readings: ctx.game_readings.clone(), community: ctx.community_medians.clone() };
-        ids.iter().filter_map(|id| cfg.region(*id).map(|rc| regions::build_region_ping(&cfg, rc, measured.get(id).cloned().unwrap_or_default(), &inputs))).collect()
+        let mut out: Vec<RegionPing> = ids.iter().filter_map(|id| cfg.region(*id).map(|rc| regions::build_region_ping(&cfg, rc, measured.get(id).cloned().unwrap_or_default(), &inputs))).collect();
+        // real game servers the player found replace cloud estimates for their regions
+        let pinger = self.shared.pinger().ok();
+        check::apply_own_servers(pinger.as_ref(), &mut out, &ctx.own_servers, 12, &CancellationToken::new()).await;
+        out
     }
 
     /// Bufferbloat test against 1.1.1.1 and the router.

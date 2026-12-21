@@ -340,6 +340,8 @@ pub(crate) async fn run_check(shared: Arc<Shared>, opts: CheckOptions, ctx: Chec
         }
         regions.push(rp);
     }
+    // the player's own confirmed servers replace cloud estimates where we have them
+    apply_own_servers(pinger.as_ref(), &mut regions, &ctx.own_servers, 20, &cancel).await;
 
     // ------------------------------------------------------------ load
     let mut bufferbloat = None;
@@ -512,6 +514,43 @@ pub(crate) async fn run_check(shared: Arc<Shared>, opts: CheckOptions, ctx: Chec
 
 /// Up to 10 community servers for the region, pinged from this PC. Servers that ignore ping are
 /// measured through the last hop that answers on the way to them.
+/// Use the player's own confirmed game servers for region pings: ping each region's best found
+/// server and use it instead of the cloud stand-in. Regions without one keep the estimate.
+pub(crate) async fn apply_own_servers(pinger: Option<&IcmpPinger>, regions: &mut [RegionPing], own: &[GameServer], probes: u32, cancel: &CancellationToken) {
+    let Some(pinger) = pinger else { return };
+    let jobs: Vec<(usize, GameServer, Ipv4Addr)> = regions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, rp)| {
+            let s = own.iter().find(|s| s.region_id == rp.region_id)?.clone();
+            let ip: Ipv4Addr = s.ip.parse().ok()?;
+            Some((i, s, ip))
+        })
+        .collect();
+    let futs = jobs.into_iter().map(|(i, s, ip)| {
+        let p = pinger.clone();
+        async move {
+            let place = s.city.clone().or_else(|| (s.country.as_deref() == Some("PK")).then(|| "Pakistan".to_string()));
+            let label = format!("Game server {}{}", s.ip, place.as_ref().map(|c| format!(" ({c})")).unwrap_or_default());
+            let stats = run_series(&Probe::Icmp { pinger: p, dst: ip, ttl: None }, ProbePlan::new(probes, 100, 1500), StatsMeta::new(&s.ip, &label, ProbeMethod::Icmp, 100.0), cancel, |_, _, _| {}).await;
+            (i, place, stats)
+        }
+    });
+    for (i, place, stats) in futures::future::join_all(futs).await {
+        if stats.received == 0 {
+            continue;
+        }
+        let rp = &mut regions[i];
+        rp.per_target.insert(0, stats.clone());
+        rp.level = crate::regions::level_for_ms(stats.median_ms);
+        rp.estimate = Some(stats);
+        rp.calibrated_ms = None; // a real game server needs no calibration
+        if let Some(p) = place {
+            rp.likely_city = Some(p);
+        }
+    }
+}
+
 async fn known_servers(shared: &Shared, pinger: Option<&IcmpPinger>, region: RegionId, count: u32, own: &[GameServer], cancel: &CancellationToken) -> Vec<ServerPing> {
     let Some(pinger) = pinger else { return vec![] };
     // the player's own finds for this region first, then the community list

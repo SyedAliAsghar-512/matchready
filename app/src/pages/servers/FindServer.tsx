@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { ArrowLeft, ArrowRight, Check, FileUp, Lock, Play, ShieldCheck, Smartphone, Square, Undo2 } from 'lucide-react';
-import type { CaptureResult, ConnectionSetup, PhoneSession, Settings } from '../../lib/types';
+import type { CaptureResult, ConnectionSetup, GamePingReading, PhoneSession, RegionId, Settings } from '../../lib/types';
 import type { CaptureInterface, CaptureMode, CaptureReceived, CaptureStatus, SharingResult } from '../../lib/extra-types';
 import { api, errorMessage, events, isTauri } from '../../lib/api';
 import { pickCaptureFile } from '../../lib/platform';
@@ -311,6 +311,7 @@ export function FindServer() {
 
       {step === 3 && result && (
         <CaptureResultView
+          onUpdate={(r) => { saveFound(r); setResult(r); }}
           result={result}
           onAgain={() => { setResult(null); setStep(2); }}
           onUndo={sharing?.ok ? undoSharing : undefined}
@@ -518,7 +519,7 @@ function PhoneSend({ onResult, onBack }: { onResult: (r: CaptureResult) => void;
   );
 }
 
-function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult; onAgain: () => void; onUndo?: () => void }) {
+function CaptureResultView({ result, onAgain, onUndo, onUpdate }: { result: CaptureResult; onAgain: () => void; onUndo?: () => void; onUpdate: (r: CaptureResult) => void }) {
   const nav = useNavigate();
   const startMon = useMonitor((s) => s.start);
   const m = result.matchServer;
@@ -562,28 +563,28 @@ function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult;
       {result.mode === 'server-list' && result.regionServers.length > 0 && (
         <div className="card flush">
           <table className="tbl find-regions">
-            <thead><tr><th>Region</th><th>Test server and data center</th><th className="r">Measured ping</th><th>Confidence</th><th>Clues</th></tr></thead>
+            <thead><tr><th>Server</th><th>Owner and location</th><th className="r">Ping from this PC</th><th>Region in the game</th></tr></thead>
             <tbody>
-              {result.regionServers.map((r) => (
-                <tr key={r.regionId}>
-                  <td className="nowrap">{REGION_NAME[r.regionId]}</td>
-                  <td className="nowrap">
-                    <span className="mono small">{r.server.ip}</span>
-                    <span className="sub">{[r.server.owner, [r.server.city, r.server.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Data center unknown'}</span>
-                  </td>
-                  <td className="r num nowrap">{ms(r.rttMs)} <span className="dim">ms</span></td>
-                  <td><Status level={r.confidence === 'high' ? 'good' : r.confidence === 'medium' ? 'okay' : 'info'}>{r.confidence[0].toUpperCase() + r.confidence.slice(1)}</Status></td>
-                  <td className="small muted find-clues">{r.clues.join(' · ')}</td>
-                </tr>
-              ))}
+              {[...result.regionServers]
+                .sort((a, b) => Number(b.confidence === 'high') - Number(a.confidence === 'high') || (a.rttMs ?? 9999) - (b.rttMs ?? 9999))
+                .map((r) => {
+                  const confirmed = r.confidence === 'high';
+                  const place = [r.server.city, r.server.country === 'PK' && !r.server.city ? 'Pakistan' : r.server.country].filter(Boolean).join(', ');
+                  return (
+                    <tr key={r.server.ip}>
+                      <td className="mono small nowrap">{r.server.ip}</td>
+                      <td className="nowrap">{r.server.owner ?? 'Unknown owner'}<span className="sub">{place || 'Location unknown'}</span></td>
+                      <td className="r num nowrap">{r.rttMs != null ? <>{ms(r.rttMs)} <span className="dim">ms</span></> : <span className="dim">no reply</span>}</td>
+                      <td>{confirmed ? <Status level="good">{REGION_NAME[r.regionId]} · confirmed</Status> : <span className="dim">? Not confirmed</span>}</td>
+                    </tr>
+                  );
+                })}
             </tbody>
           </table>
         </div>
       )}
       {result.mode === 'server-list' && result.regionServers.length > 0 && (
-        <p className="small muted">
-          Save the game's own numbers in <button className="btn link small" onClick={() => nav('/servers?tab=read')}>Read game ping</button> so the live estimates match what the game shows.
-        </p>
+        <RegionConfirm result={result} onUpdate={onUpdate} />
       )}
       {empty && (
         <Note kind="warn">
@@ -609,19 +610,77 @@ function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult;
           </table>
         </details>
       )}
-      <GamePingAsk
+      {result.mode === 'match' && <GamePingAsk
         defaultRegion={m?.regionId ?? result.regionServers[0]?.regionId}
         title="What ping did the game show?"
         hint={result.mode === 'match'
           ? "Type the ping you saw in the match (top-left corner) or in Settings › Basic › Server, and which server it was. It's saved with this server so the community list shows real in-game ping."
           : "Type the number the server list showed for the server you play on. It's saved with these servers and calibrates your estimates."}
         measuredMs={game?.rttMs ?? null}
-      />
+      />}
       <div className="row">
         <button className="btn" onClick={onAgain}>{phone ? 'Send another file' : 'Capture again'}</button>
         {phone && <span className="small dim">Done testing? Tap Stop in PCAPdroid if it is still running.</span>}
         {onUndo && <button className="btn ghost" onClick={onUndo}><Undo2 size={14} strokeWidth={1.5} /> Turn sharing off</button>}
       </div>
     </div>
+  );
+}
+
+const CONFIRM_ORDER: RegionId[] = ['me', 'asia', 'eu', 'krjp', 'na', 'sa', 'af'];
+
+/** Ask what the game's own server list shows; pair each region with the closest-ping server. */
+function RegionConfirm({ onUpdate }: { result: CaptureResult; onUpdate: (r: CaptureResult) => void }) {
+  const [vals, setVals] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [missed, setMissed] = useState<RegionId[]>([]);
+  const valid = (v: string) => v === '' || (/^\d{1,3}$/.test(v) && Number(v) >= 1 && Number(v) <= 999);
+  const filled = CONFIRM_ORDER.filter((r) => vals[r]);
+  const ok = filled.length > 0 && CONFIRM_ORDER.every((r) => valid(vals[r] ?? ''));
+  const save = async () => {
+    setBusy(true);
+    try {
+      const reading: GamePingReading = {
+        source: 'manual',
+        at: new Date().toISOString(),
+        regions: filled.map((r) => ({ regionId: r, ms: Number(vals[r]), rawLabel: REGION_NAME[r] })),
+        rawText: null,
+      };
+      const updated = await api.confirmRegions(reading);
+      const confirmed = new Set(updated.regionServers.filter((x) => x.confidence === 'high').map((x) => x.regionId));
+      const notMatched = filled.filter((r) => !confirmed.has(r));
+      setMissed(notMatched);
+      onUpdate(updated);
+      toast(`${filled.length - notMatched.length} of ${filled.length} regions matched to a server.`, notMatched.length ? 'info' : 'good');
+    } catch (e) {
+      toast(errorMessage(e), 'bad');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card">
+      <h3>What does the game's server list show?</h3>
+      <p className="small muted mt-4">Open the server list in PUBG MOBILE (just look, don't switch) and type the ping next to each region. Leave a box empty if the game doesn't show it. Each region is matched to the found server whose ping is closest.</p>
+      <div className="confirm-grid mt-12">
+        {CONFIRM_ORDER.map((r) => {
+          const v = vals[r] ?? '';
+          return (
+            <label key={r} className="confirm-cell">
+              <span className="label">{REGION_NAME[r]}</span>
+              <span className="row gap-4">
+                <input className={cls('input num', !valid(v) && 'invalid')} style={{ width: 72 }} inputMode="numeric" maxLength={3} placeholder="–" value={v}
+                  onChange={(e) => setVals({ ...vals, [r]: e.target.value.replace(/[^0-9]/g, '').slice(0, 3) })} aria-label={`Ping the game shows for ${REGION_NAME[r]}`} />
+                <span className="dim">ms</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <div className="row mt-12">
+        <button className="btn primary" disabled={!ok || busy} onClick={save}>{busy ? <Spinner /> : null} Match to servers</button>
+        {missed.length > 0 && <span className="small muted">No found server is close to {missed.map((r) => `${REGION_NAME[r]} ${vals[r]} ms`).join(', ')}. Capture again with the list open to catch it.</span>}
+      </div>
+    </section>
   );
 }

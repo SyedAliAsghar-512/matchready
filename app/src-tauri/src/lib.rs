@@ -56,6 +56,7 @@ macro_rules! app_handler {
             $crate::extras::capture_start,
             $crate::extras::capture_stop,
             $crate::extras::capture_import,
+            $crate::extras::confirm_regions,
             $crate::extras::ocr_image,
             $crate::extras::read_screen,
             $crate::extras::sharing_start,

@@ -485,17 +485,14 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
                 let by_ping = m.rtt_ms.filter(|_| from_pk).map(|ms| {
                     if ms < 45.0 { RegionId::Me } else if ms < 170.0 { RegionId::Asia } else if ms < 260.0 { RegionId::Krjp } else { RegionId::Na }
                 });
-                let Some(region) = by_country.or(by_ping) else { continue };
+                let region = by_country.or(by_ping).unwrap_or(RegionId::Me);
                 let mut server = server_from(m.ip, region, "region-test", m.info.as_ref(), Confidence::Low, "unknown");
                 if server.country.is_none() && m.rtt_ms.map(|x| x < 30.0).unwrap_or(false) && from_pk {
                     server.country = Some("PK".into());
                 }
-                let mut clues = Vec::new();
-                match (by_country.is_some(), m.rtt_ms) {
-                    (true, _) => clues.push("Region guessed from the server's country. Confirm with the game's server list.".to_string()),
-                    (false, Some(ms)) => clues.push(format!("Region guessed from its {ms:.0} ms ping. Confirm with the game's server list.")),
-                    _ => {}
-                }
+                // Not confirmed: the region field is only a placeholder until the player types what
+                // the game's server list shows (the app never shows or shares it as a fact).
+                let clues = vec!["Region not confirmed yet. Type what the game's server list shows.".to_string()];
                 result.region_servers.push(RegionServerFinding { region_id: region, server, rtt_ms: m.rtt_ms, confidence: Confidence::Low, clues });
             }
             // guesses after the confident matches, nearest first

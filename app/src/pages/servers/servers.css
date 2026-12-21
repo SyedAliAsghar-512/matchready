@@ -50,3 +50,7 @@
 .read-src.sel { border-color: var(--accent); color: var(--text-1); background: var(--bg-3); }
 .dropzone { border: 1px dashed var(--line-strong); border-radius: var(--r-lg); min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-align: center; padding: 24px; transition: border-color var(--t-fast), background var(--t-fast); }
 .dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--bg-3); }
+
+/* region confirmation (what the game's server list shows) */
+.confirm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); }
+.confirm-cell { display: flex; flex-direction: column; gap: 6px; }

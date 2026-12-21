@@ -39,9 +39,10 @@ export function NetworkPage() {
     setTracing(true);
     const off = events.onTraceHop((h) => setHops((x) => [...x.filter((y) => y.ttl !== h.ttl), h].sort((a, b) => a.ttl - b.ttl)));
     // Prefer the real game server this player found for the region (confirmed first, nearest first).
+    // only servers whose region the player confirmed against the game's own list
     const own = loadFound()
-      .filter((f) => f.regionId === region)
-      .sort((a, b) => Number(a.guessed) - Number(b.guessed) || (a.rttMs ?? 9999) - (b.rttMs ?? 9999))[0];
+      .filter((f) => f.regionId === region && !f.guessed)
+      .sort((a, b) => (a.rttMs ?? 9999) - (b.rttMs ?? 9999))[0];
     setTraceTarget(own ? { ip: own.ip, label: `game server ${own.ip}${own.city ? `, ${own.city}` : own.country === 'PK' ? ', Pakistan' : ''}`, real: true } : null);
     const target = own?.ip ?? REGIONS.find((r) => r.id === region)?.targets[0].host ?? '1.1.1.1';
     api.traceRoute(target).then((r) => {

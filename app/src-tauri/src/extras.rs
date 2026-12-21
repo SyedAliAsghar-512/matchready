@@ -68,6 +68,8 @@ pub fn remember_found(state: &AppState, result: &CaptureResult) {
 /// The player's own found servers for checks: confirmed first, then nearest.
 pub fn own_servers(state: &AppState) -> Vec<GameServer> {
     let mut list = read_found(state);
+    // only servers whose region the player confirmed (or that matched the game's numbers)
+    list.retain(|r| r.server.confidence != Confidence::Low);
     let rank = |c: &Confidence| match c {
         Confidence::High => 0,
         Confidence::Medium => 1,
@@ -360,7 +362,8 @@ async fn share_findings(state: &AppState, result: &CaptureResult, reading: Optio
         let flow = result.flows.iter().find(|f| f.remote_ip == s.ip);
         reports.push((s.clone(), flow.and_then(|f| f.rtt_ms), "match"));
     }
-    for r in &result.region_servers {
+    // never share a region the player hasn't confirmed
+    for r in result.region_servers.iter().filter(|r| r.confidence != Confidence::Low) {
         reports.push((r.server.clone(), r.rtt_ms, "region-test"));
     }
     let api = state.engine.api().clone();
@@ -503,6 +506,56 @@ pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res
     Ok(result)
 }
 
+/// Pair the regions the player typed (what the game's server list shows) with the servers the
+/// last capture found: each region gets the unclaimed server whose ping is closest (within
+/// 8 ms or 25%). Matched servers become confirmed; the result is returned for display.
+pub fn pair_regions(result: &CaptureResult, reading: &GamePingReading) -> CaptureResult {
+    let mut out = result.clone();
+    let mut wanted: Vec<(RegionId, f64)> = reading.regions.iter().filter_map(|g| g.ms.map(|m| (g.region_id, m))).collect();
+    wanted.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let mut taken: Vec<usize> = Vec::new();
+    for (region, game_ms) in wanted {
+        let tol = (game_ms * 0.25).max(8.0);
+        let best = out
+            .region_servers
+            .iter()
+            .enumerate()
+            .filter(|(i, r)| !taken.contains(i) && r.rtt_ms.map(|x| (x - game_ms).abs() <= tol).unwrap_or(false))
+            .min_by(|a, b| (a.1.rtt_ms.unwrap_or(f64::MAX) - game_ms).abs().total_cmp(&(b.1.rtt_ms.unwrap_or(f64::MAX) - game_ms).abs()))
+            .map(|(i, _)| i);
+        if let Some(i) = best {
+            taken.push(i);
+            let r = &mut out.region_servers[i];
+            r.region_id = region;
+            r.server.region_id = region;
+            r.confidence = Confidence::High;
+            r.server.confidence = Confidence::High;
+            r.clues = vec![format!("Confirmed by you: the game showed {} {:.0} ms and this server answers in {:.0} ms.", region.display_name(), game_ms, r.rtt_ms.unwrap_or(0.0))];
+        }
+    }
+    out
+}
+
+#[tauri::command]
+pub async fn confirm_regions(state: State<'_, AppState>, reading: GamePingReading) -> Res<CaptureResult> {
+    if reading.regions.iter().any(|r| r.ms.map(|m| !(1.0..=999.0).contains(&m)).unwrap_or(false)) {
+        return Err(AppError::new("bad-ping", "Game ping must be between 1 and 999 ms."));
+    }
+    let last = state.extras.last_capture.lock().as_ref().map(|(_, r)| r.clone());
+    let Some(result) = last else {
+        return Err(AppError::new("no-capture", "Find the servers first, then type what the game shows."));
+    };
+    state.history.lock().save_reading(&reading)?;
+    let updated = pair_regions(&result, &reading);
+    for r in updated.region_servers.iter().filter(|r| r.confidence == Confidence::High) {
+        confirm_found(&state, &r.server.ip, r.region_id);
+    }
+    *state.extras.last_capture.lock() = Some((std::time::Instant::now(), updated.clone()));
+    remember_found(&state, &updated);
+    share_findings(&state, &updated, Some(reading)).await;
+    Ok(updated)
+}
+
 // ------------------------------------------------------------------ OCR
 
 #[tauri::command]
@@ -539,4 +592,66 @@ pub async fn sharing_start(from_interface: String, to_interface: String) -> Res<
 #[tauri::command]
 pub async fn sharing_stop(undo_token: String) -> Res<()> {
     netextra::sharing::sharing_stop(&undo_token).await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn server(ip: &str) -> GameServer {
+        GameServer {
+            ip: ip.into(),
+            region_id: RegionId::Me,
+            kind: "region-test".into(),
+            owner: None,
+            asn: None,
+            city: None,
+            country: None,
+            verified: false,
+            reports: 0,
+            last_seen: None,
+            confidence: Confidence::Low,
+            mode: "unknown".into(),
+            status: "new".into(),
+        }
+    }
+
+    /// Real pings from a live iPhone capture in Pakistan (server list opened 3 times).
+    fn live_result() -> CaptureResult {
+        let pings = [("43.245.206.222", 15.0), ("156.59.155.82", 16.0), ("43.168.86.14", 18.0), ("128.14.124.6", 34.0), ("43.134.140.151", 106.0), ("43.129.146.154", 123.0), ("162.62.82.246", 151.0), ("159.138.213.165", 338.0)];
+        CaptureResult {
+            mode: "server-list".into(),
+            setup: ConnectionSetup::UsbMirror,
+            interface_name: "rvi0".into(),
+            duration_sec: 40.0,
+            flows: vec![],
+            match_server: None,
+            region_servers: pings
+                .iter()
+                .map(|(ip, ms)| RegionServerFinding { region_id: RegionId::Me, server: server(ip), rtt_ms: Some(*ms), confidence: Confidence::Low, clues: vec![] })
+                .collect(),
+            notes: vec![],
+        }
+    }
+
+    fn reading(regions: &[(RegionId, f64)]) -> GamePingReading {
+        GamePingReading {
+            source: "manual".into(),
+            at: "2026-12-21T16:00:00Z".into(),
+            regions: regions.iter().map(|(r, ms)| GameRegionReading { region_id: *r, ms: Some(*ms), raw_label: String::new() }).collect(),
+            raw_text: None,
+        }
+    }
+
+    #[test]
+    fn typed_game_pings_pair_with_the_closest_servers() {
+        let out = pair_regions(&live_result(), &reading(&[(RegionId::Me, 17.0), (RegionId::Asia, 110.0), (RegionId::Eu, 148.0), (RegionId::Na, 900.0)]));
+        let confirmed: Vec<(RegionId, &str)> = out.region_servers.iter().filter(|r| r.confidence == Confidence::High).map(|r| (r.region_id, r.server.ip.as_str())).collect();
+        assert!(confirmed.contains(&(RegionId::Me, "156.59.155.82")), "{confirmed:?}");
+        assert!(confirmed.contains(&(RegionId::Asia, "43.134.140.151")), "{confirmed:?}");
+        assert!(confirmed.contains(&(RegionId::Eu, "162.62.82.246")), "{confirmed:?}");
+        assert_eq!(confirmed.len(), 3, "a 900 ms number matches nothing: {confirmed:?}");
+        // nothing is claimed twice, and unmatched servers stay unconfirmed
+        assert_eq!(out.region_servers.iter().filter(|r| r.confidence == Confidence::Low).count(), 5);
+    }
 }

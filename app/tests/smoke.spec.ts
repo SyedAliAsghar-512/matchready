@@ -152,9 +152,12 @@ test('Find my server: Android with no cable records with PCAPdroid', async ({ pa
   const pcap = Buffer.alloc(24);
   pcap.writeUInt32LE(0xa1b2c3d4, 0); // classic pcap magic
   await fileInput.setInputFiles({ name: 'PCAPdroid_21_Dec_19_30_12.pcap', mimeType: 'application/vnd.tcpdump.pcap', buffer: pcap });
-  const regions = page.getByRole('table').filter({ hasText: 'Test server' });
+  const regions = page.getByRole('table').filter({ hasText: 'Ping from this PC' });
   await expect(regions).toContainText('Middle East');
   await expect(regions).toContainText('Dubai');
+  await expect(regions).toContainText('Not confirmed');
+  // the player types what the game's list shows; the unconfirmed server gets its region
+  await expect(page.getByText("What does the game's server list show?")).toBeVisible();
   await expect(page.getByText(/Recorded on the phone \(PCAPdroid\)/)).toBeVisible();
   expect(errors).toEqual([]);
 });

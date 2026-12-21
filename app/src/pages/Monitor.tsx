@@ -30,10 +30,10 @@ export function Monitor() {
     // 1) real game servers this player found with Find my server (nearest first)
     const found = loadFound()
       .slice()
-      .sort((a, b) => (a.rttMs ?? 9999) - (b.rttMs ?? 9999))
+      .sort((a, b) => Number(a.guessed) - Number(b.guessed) || (a.rttMs ?? 9999) - (b.rttMs ?? 9999))
       .map((f) => ({
         ip: f.ip,
-        label: `${REGION_NAME[f.regionId]}${f.guessed ? '?' : ''} · ${f.city ?? (f.country === 'PK' ? 'Pakistan' : f.owner ?? 'game server')} · found by you${f.rttMs != null ? ` · ${Math.round(f.rttMs)} ms` : ''}`,
+        label: `${f.guessed ? 'Region not confirmed' : REGION_NAME[f.regionId]} · ${f.city ?? (f.country === 'PK' ? 'Pakistan' : f.owner ?? 'game server')} · found by you${f.rttMs != null ? ` · ${Math.round(f.rttMs)} ms` : ''}`,
         detail: `${f.kind === 'match' ? 'Match server' : 'Server-list ping server'} · ${f.owner ?? 'unknown owner'}${f.guessed ? ' · region not confirmed yet' : ''}`,
       }));
     const fromServers = servers
