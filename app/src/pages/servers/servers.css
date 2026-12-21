@@ -19,6 +19,29 @@
 .find-promise li { display: flex; gap: 8px; align-items: center; }
 .capture-live { display: flex; align-items: center; gap: 14px; }
 .find-hit { display: flex; flex-direction: column; gap: var(--s-4); }
+.find-source { margin-bottom: calc(var(--s-1) * -1); }
+.find-read-link { margin-left: auto; font-size: var(--fs-12); gap: 4px; }
+.find-em { color: var(--text-1); font-weight: var(--fw-semibold); }
+.find-record { align-items: start; }
+.find-record .find-diagram { padding: var(--s-4) var(--s-5); }
+.find-send { align-items: start; }
+.find-send-local { padding-left: var(--s-5); border-left: 1px solid var(--line); min-width: 0; }
+.find-phone-state { min-height: 20px; }
+.find-alt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: var(--s-3); border-top: 1px solid var(--line); }
+.find-alt .btn.link { gap: 4px; }
+.find-phone-state svg { flex: none; }
+.tbl td.nowrap { white-space: nowrap; }
+.tbl.find-regions td { padding-top: 8px; padding-bottom: 8px; }
+.tbl.find-regions td.find-clues { line-height: 1.4; }
+.find-notes ul { list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--text-2); }
+.find-notes li { position: relative; padding-left: 14px; }
+.find-notes li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); }
+
+/* setup support table */
+.matrix-head { padding: var(--s-4) var(--s-4) 0; margin-bottom: var(--s-1); }
+.matrix th.cur { color: var(--text-1); }
+.matrix td { white-space: nowrap; color: var(--text-2); }
+.matrix td:first-child { color: var(--text-1); }
 
 /* read game ping */
 .read-sources { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

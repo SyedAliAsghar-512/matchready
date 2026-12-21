@@ -22,10 +22,16 @@ export function ServerDetail() {
   const [rank, setRank] = useState<Rankings | null>(null);
   const [hops, setHops] = useState<Hop[]>([]);
   const [tracing, setTracing] = useState(false);
+  const [missing, setMissing] = useState(false);
   const isp = ispById(settings.ispOverride);
 
   useEffect(() => {
-    api.getServers().then((l) => setSp(l.find((s) => s.server.ip === ip) ?? null)).catch(() => undefined);
+    setMissing(false);
+    api.getServers().then((l) => {
+      const found = l.find((s) => s.server.ip === ip) ?? null;
+      setSp(found);
+      setMissing(!found);
+    }).catch(() => setMissing(true));
   }, [ip]);
   useEffect(() => {
     if (sp && settings.city) backend.rankings(settings.city, sp.server.regionId).then(setRank).catch(() => undefined);
@@ -47,7 +53,20 @@ export function ServerDetail() {
     return Array.from({ length: 24 }, (_, h) => ({ x: h, y: h >= 2 && h <= 6 ? null : Math.round(base - 8 + (h >= 19 && h <= 23 ? 14 * (1 - Math.abs(21 - h) / 3) : 0) + Math.sin(h * 1.7) * 2) }));
   }, [sp]);
 
-  if (!sp) return <div className="page"><button className="btn ghost" onClick={() => nav('/servers?tab=community')}><ArrowLeft {...IC} /> Servers</button><p className="muted mt-16">Loading server…</p></div>;
+  if (!sp) {
+    return (
+      <div className="page">
+        <button className="btn ghost" onClick={() => nav('/servers?tab=community')}><ArrowLeft {...IC} /> Servers</button>
+        {missing ? (
+          <div className="card mt-16" style={{ maxWidth: 560 }}>
+            <h3 className="mono">{ip}</h3>
+            <p className="muted mt-8">This server is not in the community list yet. It shows up here once a few players have found it.</p>
+            <button className="btn mt-12" onClick={() => { void startMon({ ip: ip!, label: 'Match server', detail: '' }); nav('/monitor'); }}><Activity {...IC} /> Monitor it</button>
+          </div>
+        ) : <p className="muted mt-16">Loading server…</p>}
+      </div>
+    );
+  }
   const s = sp.server;
   return (
     <div className="page">

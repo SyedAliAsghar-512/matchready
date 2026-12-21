@@ -194,19 +194,23 @@ export const SERVERS: GameServer[] = [
   S('203.0.113.170', 'krjp', 'region-test', 'Tencent Cloud', 132203, 'Seoul', 'KR', 6, 'unknown', 20),
 ];
 
+/** Karachi players land on a Middle East match server in Dubai: 14 ms in the game (see nearRoute). */
+export const NEAR_ME_SERVER: GameServer = S('203.0.113.31', 'me', 'match', 'Tencent Cloud', 132203, 'Dubai', 'AE', 9, 'tdm', 1.5);
+
 const SERVER_MS: Record<string, number> = {
-  '203.0.113.24': 94, '203.0.113.57': 101, '203.0.113.9': 96, '198.51.100.140': 88, '198.51.100.18': 79,
+  '203.0.113.31': 14, '203.0.113.24': 94, '203.0.113.57': 101, '203.0.113.9': 96, '198.51.100.140': 88, '198.51.100.18': 79,
   '203.0.113.88': 117, '203.0.113.91': 119, '198.51.100.77': 72, '203.0.113.130': 142, '203.0.113.133': 140,
   '198.51.100.201': 151, '203.0.113.170': 188,
 };
 
 export function serverPings(seed: number, regionId?: RegionId): ServerPing[] {
-  return SERVERS.filter((s) => !regionId || s.regionId === regionId).map((server, i) => {
+  const all = isKarachi() ? [...SERVERS, NEAR_ME_SERVER] : SERVERS;
+  return all.filter((s) => !regionId || s.regionId === regionId).map((server, i) => {
     const base = SERVER_MS[server.ip] ?? 120;
     const answers = server.kind === 'match' ? i % 3 !== 1 : true;
     return {
       server,
-      stats: genStats(server.city ?? server.ip, server.ip, answers ? 'icmp' : 'tcp', base, 3 + (i % 3), i === 3 ? 0.4 : 0, 15, seed + i * 13),
+      stats: genStats(server.city ?? server.ip, server.ip, answers ? 'icmp' : 'tcp', base, base < 30 ? 1.4 : 3 + (i % 3), i === 3 ? 0.4 : 0, 15, seed + i * 13),
       answersPing: answers,
       viaHopIp: answers ? null : '203.0.113.1',
       communityMedianMs: server.status === 'stale' ? null : base - 3 + (i % 4),

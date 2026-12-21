@@ -112,3 +112,49 @@ test('Settings "Check for updates" shows a state', async ({ page }) => {
   await expect(status).toHaveText(/up to date|Downloading|is ready/, { timeout: 15_000 });
   expect(errors).toEqual([]);
 });
+
+test('Find my server: Android with no cable records with PCAPdroid', async ({ page }) => {
+  const errors = trackErrors(page);
+  await seedOnboarded(page, { city: 'Karachi', device: 'android' });
+  // A Mac on Wi-Fi with no Ethernet: PCAPdroid is the recommended setup.
+  await page.goto('/?link=wifi&os=macos#/servers?tab=find');
+  const option = page.getByRole('radio', { name: /Android, no cable \(PCAPdroid\)/ });
+  await expect(option).toHaveAttribute('aria-checked', 'true');
+  await expect(option).toContainText('Recommended');
+  const matrix = page.getByRole('table', { name: 'Which setup works with which device' });
+  await expect(matrix).toContainText('Yes, no cable');
+  await expect(matrix).toContainText('Mac only');
+  await page.getByRole('button', { name: 'Continue' }).click();
+
+  // Steps on the phone
+  await expect(page.getByText('No admin password needed')).toBeVisible();
+  await expect(page.locator('li', { hasText: 'from Google Play' })).toBeVisible();
+  await expect(page.locator('li', { hasText: 'Target app' })).toContainText('PUBG MOBILE');
+  await expect(page.getByText(/It doesn't change your game traffic/)).toBeVisible();
+  await page.getByRole('button', { name: 'I have the file' }).click();
+
+  // Send from the phone: QR → phone joins → file arrives → analysed → phone://capture
+  await expect(page.getByRole('img', { name: /QR code for http/ })).toBeVisible();
+  await expect(page.getByText(/connected\. On the phone/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Got the file/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText('Your match server')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Recorded on the phone \(PCAPdroid\)/)).toBeVisible();
+  await expect(page.getByText('203.0.113.31', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Data center: Tencent Cloud · Dubai, AE/)).toBeVisible();
+  await expect(page.getByText('measured on the phone')).toBeVisible();
+
+  // Then a server-list recording chosen on this computer
+  await page.getByRole('button', { name: 'Send another file' }).click();
+  await page.getByRole('radio', { name: /The server list, opened twice/ }).click();
+  const fileInput = page.getByTestId('capture-file');
+  await fileInput.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('this is not a capture') });
+  await expect(page.getByText(/isn't a traffic recording/)).toBeVisible();
+  const pcap = Buffer.alloc(24);
+  pcap.writeUInt32LE(0xa1b2c3d4, 0); // classic pcap magic
+  await fileInput.setInputFiles({ name: 'PCAPdroid_21_Dec_19_30_12.pcap', mimeType: 'application/vnd.tcpdump.pcap', buffer: pcap });
+  const regions = page.getByRole('table').filter({ hasText: 'Test server' });
+  await expect(regions).toContainText('Middle East');
+  await expect(regions).toContainText('Dubai');
+  await expect(page.getByText(/Recorded on the phone \(PCAPdroid\)/)).toBeVisible();
+  expect(errors).toEqual([]);
+});

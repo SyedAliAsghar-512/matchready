@@ -15,7 +15,9 @@ export type CheckKind = 'quick' | 'full' | 'deep';
 export type Verdict = 'ready' | 'playable' | 'not-recommended';
 export type Band = '2.4' | '5' | '6';
 export type Confidence = 'high' | 'medium' | 'low';
-export type ConnectionSetup = 'wired-through-pc' | 'hotspot' | 'usb-mirror' | 'emulator' | 'none';
+// 'phone-capture': recorded on the phone itself (PCAPdroid on Android, no root) and sent to the
+// app as a .pcap / .pcapng file. No cable, no sharing, no admin password.
+export type ConnectionSetup = 'wired-through-pc' | 'hotspot' | 'usb-mirror' | 'emulator' | 'phone-capture' | 'none';
 
 // ---------------------------------------------------------------- latency
 export interface LatencyStats {

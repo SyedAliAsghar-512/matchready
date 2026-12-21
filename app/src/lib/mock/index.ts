@@ -3,12 +3,12 @@
 // check takes ~12 s, but the shapes, stage order and event cadence match the real engine.
 import QRCode from 'qrcode';
 import type {
-  CaptureResult, CheckKind, CheckOptions, CheckReport, ConnectionSetup, Environment, GamePingReading, LiveSample,
+  CaptureResult, CheckKind, CheckOptions, CheckReport, ConnectionSetup, Environment, GamePingReading, GameServer, LiveSample,
   RegionId, Settings, StageId, CapturedFlow,
 } from '../types';
-import type { HistoryItem, ReportOptions } from '../extra-types';
+import type { CaptureMode, HistoryItem, PhoneMode, ReportOptions } from '../extra-types';
 import {
-  BUSY, DNS, IPV6, ISP, LAN, MTU, NAT, PC_APPS, REGION_BASE, ROUTER, SERVERS, VPN, defaultSettings, genStats,
+  BUSY, DNS, IPV6, ISP, LAN, MTU, NAT, NEAR_ME_SERVER, PC_APPS, REGION_BASE, ROUTER, SERVERS, VPN, defaultSettings, genStats,
   hashSeed, isKarachi, makeReport, mockEnvironment, phoneResult, regionPing, rng, routeTo, sampleRtt, serverPings, setMockCity, wifiScan,
 } from './data';
 import { statsFromSamples } from '../stats';
@@ -221,7 +221,7 @@ function clearPhone() {
   phoneTimers.forEach((t) => clearTimeout(t));
   phoneTimers = [];
 }
-async function phoneStart(mode: 'test' | 'spike-hunter' | 'room' | 'upload-screenshot') {
+async function phoneStart(mode: PhoneMode) {
   clearPhone();
   const token = Math.random().toString(36).slice(2, 10);
   const url = `http://192.168.1.5:47321/p/${token}`;
@@ -231,6 +231,13 @@ async function phoneStart(mode: 'test' | 'spike-hunter' | 'room' | 'upload-scree
   later(2600, () => bus.emit('phone://joined', { device: 'Android phone (Redmi Note 13)' }));
   if (mode === 'upload-screenshot') {
     later(5200, () => bus.emit('phone://screenshot', mockReading('ocr-phone')));
+  } else if (mode === 'upload-capture') {
+    // Phone opens the page → picks the PCAPdroid file → it arrives → analysed. ?capturefail=1 sends a bad file.
+    const fail = params.has('capturefail');
+    later(5400, () => bus.emit('phone://capture-received', { bytes: 2_418_176, mode: 'match' }));
+    later(7600, () => fail
+      ? bus.emit('phone://error', { code: 'capture-format', message: CAPTURE_FORMAT_MSG })
+      : bus.emit('phone://capture', captureResult({ mode: 'match', setup: 'phone-capture', iface: 'phone', secs: 186 })));
   } else {
     const rooms = mode === 'room' ? ['Desk', 'Bedroom', 'Roof'] : [null];
     const perRun = mode === 'spike-hunter' ? 12000 : 7000;
@@ -272,37 +279,65 @@ function mockReading(source: GamePingReading['source']): GamePingReading {
 }
 
 // ---------------------------------------------------------------- capture
-const captures = new Map<string, { timer: number; mode: 'match' | 'server-list'; setup: ConnectionSetup; iface: string; secs: number }>();
-function captureResult(c: { mode: 'match' | 'server-list'; setup: ConnectionSetup; iface: string; secs: number }): CaptureResult {
+interface CaptureSpec { mode: CaptureMode; setup: ConnectionSetup; iface: string; secs: number }
+const captures = new Map<string, CaptureSpec & { timer: number }>();
+const CAPTURE_FORMAT_MSG = "That file isn't a traffic recording. In PCAPdroid choose Settings › Traffic dump › PCAP file, record again and send the .pcap file.";
+
+/** Same magic numbers the engine accepts: pcap (both byte orders, µs and ns) and pcapng. */
+function looksLikeCapture(b64: string): boolean {
+  try {
+    const head = atob(b64.slice(0, 8));
+    const magic = [0, 1, 2, 3].map((i) => head.charCodeAt(i).toString(16).padStart(2, '0')).join('');
+    return ['d4c3b2a1', 'a1b2c3d4', '4d3cb2a1', 'a1b23c4d', '0a0d0d0a'].includes(magic);
+  } catch {
+    return false;
+  }
+}
+
+function captureResult(c: CaptureSpec): CaptureResult {
+  // Karachi players get the near Middle East server (14 ms, Dubai); everyone else Riyadh.
+  const near = isKarachi();
+  const onPhone = c.setup === 'phone-capture' ? ['Recorded on the phone, so this ping includes your Wi-Fi, just like the number in the game.'] : [];
   const f = (ip: string, port: number, protocol: 'udp' | 'tcp', pps: number, rtt: number | null, jitter: number | null, score: number, first: number): CapturedFlow => ({
     remoteIp: ip, remotePort: port, protocol, packetsOut: Math.round(pps * c.secs * 0.9), packetsIn: Math.round(pps * c.secs),
     ppsIn: pps, durationSec: Math.max(1, c.secs - first), rttMs: rtt, jitterMs: jitter, lossBursts: score > 0.9 ? 2 : 0, firstSeenSec: first, score,
   });
   if (c.mode === 'match') {
+    const m = near ? NEAR_ME_SERVER : SERVERS[0];
     return {
       mode: 'match', setup: c.setup, interfaceName: c.iface, durationSec: c.secs,
       flows: [
-        f('203.0.113.24', 17500, 'udp', 31, 94, 2.4, 0.97, 4),
+        f(m.ip, 17500, 'udp', 31, near ? 14 : 94, near ? 1.3 : 2.4, 0.97, 4),
         f('198.51.100.90', 443, 'tcp', 2, null, null, 0.12, 0),
-        f('203.0.113.250', 10012, 'udp', 8, 61, 6.2, 0.31, 12),
+        f('203.0.113.250', 10012, 'udp', 8, near ? 38 : 61, 6.2, 0.31, 12),
       ],
-      matchServer: SERVERS[0],
+      matchServer: m,
       regionServers: [],
-      notes: ['One steady two-way UDP stream lasted the whole match. That is the game server.', 'Voice chat used a separate server; it is not counted.'],
+      notes: [
+        'One steady two-way UDP stream lasted the whole match. That is the game server.',
+        ...(near ? ['14 ms is too fast for Riyadh (light needs about 20 ms from Karachi and back), so this server is closer, in Dubai.'] : []),
+        ...onPhone,
+        'Voice chat used a separate server; it is not counted.',
+      ],
     };
   }
   const srv = (ip: string) => SERVERS.find((s) => s.ip === ip)!;
+  const meTest: GameServer = near ? { ...NEAR_ME_SERVER, ip: '203.0.113.30', kind: 'region-test', mode: 'unknown', reports: 5 } : srv('203.0.113.9');
+  const ms = near ? { me: 14, asia: 104, eu: 129, krjp: 178 } : { me: 96, asia: 119, eu: 140, krjp: 188 };
+  const game = near ? { me: 14, asia: 107, eu: 131 } : { me: 98, asia: 121, eu: 143 };
   return {
     mode: 'server-list', setup: c.setup, interfaceName: c.iface, durationSec: c.secs,
-    flows: [f('203.0.113.9', 20000, 'udp', 1, 96, null, 0.9, 2), f('203.0.113.91', 20000, 'udp', 1, 119, null, 0.9, 2), f('203.0.113.133', 20000, 'udp', 1, 140, null, 0.8, 3)],
+    flows: [f(meTest.ip, 20000, 'udp', 1, ms.me, null, 0.9, 2), f('203.0.113.91', 20000, 'udp', 1, ms.asia, null, 0.9, 2), f('203.0.113.133', 20000, 'udp', 1, ms.eu, null, 0.8, 3)],
     matchServer: null,
     regionServers: [
-      { regionId: 'me', server: srv('203.0.113.9'), rttMs: 96, confidence: 'high', clues: ['Game showed 98 ms', 'Tencent Cloud, Riyadh', 'Above the 27 ms physics minimum', 'Confirmed by 63 players', 'Seen in both rounds'] },
-      { regionId: 'asia', server: srv('203.0.113.91'), rttMs: 119, confidence: 'high', clues: ['Game showed 121 ms', 'Tencent Cloud, Singapore', 'Confirmed by 35 players', 'Seen in both rounds'] },
-      { regionId: 'eu', server: srv('203.0.113.133'), rttMs: 140, confidence: 'medium', clues: ['Game showed 143 ms', 'Tencent Cloud, Frankfurt', 'Seen in both rounds'] },
-      { regionId: 'krjp', server: srv('203.0.113.170'), rttMs: 188, confidence: 'low', clues: ['Seen in one round only'] },
+      { regionId: 'me', server: meTest, rttMs: ms.me, confidence: 'high', clues: near
+        ? [`Game showed ${game.me} ms`, 'Tencent Cloud, Dubai', 'Faster than the 20 ms minimum to Riyadh, so it is closer', 'Seen in both rounds']
+        : [`Game showed ${game.me} ms`, 'Tencent Cloud, Riyadh', 'Above the 27 ms physics minimum', 'Confirmed by 63 players', 'Seen in both rounds'] },
+      { regionId: 'asia', server: srv('203.0.113.91'), rttMs: ms.asia, confidence: 'high', clues: [`Game showed ${game.asia} ms`, 'Tencent Cloud, Singapore', 'Confirmed by 35 players', 'Seen in both rounds'] },
+      { regionId: 'eu', server: srv('203.0.113.133'), rttMs: ms.eu, confidence: 'medium', clues: [`Game showed ${game.eu} ms`, 'Tencent Cloud, Frankfurt', 'Seen in both rounds'] },
+      { regionId: 'krjp', server: srv('203.0.113.170'), rttMs: ms.krjp, confidence: 'low', clues: ['Seen in one round only'] },
     ],
-    notes: ['Open the server list twice so every region is tested in both rounds.'],
+    notes: ['Open the server list twice so every region is tested in both rounds.', ...onPhone],
   };
 }
 
@@ -398,7 +433,7 @@ export async function invoke(cmd: string, a: Record<string, unknown>): Promise<u
     ];
     case 'capture_start': {
       const id = `cap-${Math.random().toString(36).slice(2, 7)}`;
-      const c = { timer: 0, mode: a.mode as 'match' | 'server-list', setup: a.setup as ConnectionSetup, iface: String(a.interfaceName), secs: 0 };
+      const c = { timer: 0, mode: a.mode as CaptureMode, setup: a.setup as ConnectionSetup, iface: String(a.interfaceName), secs: 0 };
       let packets = 0;
       c.timer = window.setInterval(() => {
         c.secs++;
@@ -415,6 +450,15 @@ export async function invoke(cmd: string, a: Record<string, unknown>): Promise<u
       captures.delete(a.captureId as string);
       c.secs = Math.max(c.secs, c.mode === 'match' ? 180 : 20);
       return captureResult(c);
+    }
+    case 'capture_import': {
+      const mode: CaptureMode = a.mode === 'server-list' ? 'server-list' : 'match';
+      const b64 = typeof a.base64 === 'string' ? a.base64 : '';
+      const path = typeof a.path === 'string' ? a.path : '';
+      if (!b64 && !path) throw { code: 'capture-input', message: 'Choose the recording first.' };
+      await sleep(1500);
+      if (b64 && !looksLikeCapture(b64)) throw { code: 'capture-format', message: CAPTURE_FORMAT_MSG };
+      return captureResult({ mode, setup: 'phone-capture', iface: 'phone', secs: mode === 'match' ? 186 : 24 });
     }
     case 'ocr_image': await sleep(1100); return mockReading('ocr-file');
     case 'read_screen': await sleep(900); return mockReading('ocr-screen');

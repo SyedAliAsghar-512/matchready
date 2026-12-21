@@ -55,11 +55,19 @@ Events: `monitor://sample` → `LiveSample` (1 Hz).
 ## Phone test
 | command | args | returns |
 |---|---|---|
-| `phone_session_start` | `{ mode: 'test' \| 'spike-hunter' \| 'room' \| 'upload-screenshot' }` | `PhoneSession` |
+| `phone_session_start` | `{ mode: 'test' \| 'spike-hunter' \| 'room' \| 'upload-screenshot' \| 'upload-capture' }` | `PhoneSession` |
 | `phone_session_stop` | – | `void` |
 
 Events: `phone://joined` → `{ device }`; `phone://sample` → `LiveSample`;
-`phone://done` → `PhoneTestResult`; `phone://screenshot` → `GamePingReading`.
+`phone://done` → `PhoneTestResult`; `phone://screenshot` → `GamePingReading`;
+`phone://capture-received` → `{ bytes, mode: 'match' \| 'server-list' }` (mode `upload-capture`: the file
+arrived, analysis starts); `phone://capture` → `CaptureResult` (setup `'phone-capture'`);
+`phone://error` → `{ code, message }` (an upload could not be read, e.g. not a .pcap file).
+
+Mode `upload-capture` is Find my server for Android without a cable: the phone records the game's
+traffic with PCAPdroid (Settings › Traffic dump → PCAP file, Target app → PUBG MOBILE), then the
+phone page lets the user pick the .pcap / .pcapng file and say what it contains ("A TDM match" →
+`match`, "The server list, opened twice" → `server-list`).
 
 ## Game servers
 | command | args | returns |
@@ -68,6 +76,7 @@ Events: `phone://joined` → `{ device }`; `phone://sample` → `LiveSample`;
 | `capture_interfaces` | – | `{ name, displayName, kind, suggested: boolean }[]` |
 | `capture_start` | `{ mode: 'match' \| 'server-list', interfaceName, setup }` | `{ captureId }` (asks for admin) |
 | `capture_stop` | `{ captureId }` | `CaptureResult` |
+| `capture_import` | `{ path?: string, base64?: string, mode: 'match' \| 'server-list' }` | `CaptureResult` (setup `'phone-capture'`; a .pcap / .pcapng file chosen on this computer, e.g. from PCAPdroid; no admin needed) |
 | `ocr_image` | `{ path?: string, base64?: string }` | `GamePingReading` |
 | `read_screen` | – | `GamePingReading` |
 | `save_game_reading` | `{ reading: GamePingReading }` | `void` (updates calibration) |

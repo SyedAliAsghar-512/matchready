@@ -199,3 +199,38 @@ test('sub-20 ms game ping (Karachi user)', async ({ page }) => {
   await page.waitForTimeout(1800);
   await shot(page, '49-read-game-ping-near-server');
 });
+
+test('find my server: Android with no cable (PCAPdroid)', async ({ page }) => {
+  await seedOnboarded(page, { city: 'Karachi', device: 'android' });
+  await page.goto('/?link=wifi&os=macos#/servers?tab=find');
+  await page.waitForTimeout(900);
+  await scrollContent(page, 230);
+  await page.waitForTimeout(300);
+  await shot(page, '52-servers-find-android-choose');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.waitForTimeout(500);
+  await scrollContent(page, 230);
+  await page.waitForTimeout(300);
+  await shot(page, '50-servers-find-android');
+  await page.getByRole('button', { name: 'I have the file' }).click();
+  await page.getByText(/connected\. On the phone/).waitFor({ timeout: 10000 });
+  await scrollContent(page, 230);
+  await page.waitForTimeout(300);
+  await shot(page, '53-servers-find-android-send');
+  await page.getByText('Your match server').waitFor({ timeout: 10000 });
+  await page.waitForTimeout(400);
+  await scrollContent(page, 230);
+  await page.waitForTimeout(300);
+  await shot(page, '51-servers-find-android-result');
+  // A server-list recording chosen on this computer instead of the QR upload
+  await page.getByRole('button', { name: 'Send another file' }).click();
+  await page.getByRole('radio', { name: /The server list, opened twice/ }).click();
+  const pcap = Buffer.alloc(24);
+  pcap.writeUInt32LE(0xa1b2c3d4, 0);
+  await page.getByTestId('capture-file').setInputFiles({ name: 'PCAPdroid_21_Dec_19_30_12.pcap', mimeType: 'application/vnd.tcpdump.pcap', buffer: pcap });
+  await page.getByRole('table').filter({ hasText: 'Test server' }).waitFor({ timeout: 10000 });
+  await page.waitForTimeout(300);
+  await scrollContent(page, 230);
+  await page.waitForTimeout(300);
+  await shot(page, '54-servers-find-android-server-list');
+});

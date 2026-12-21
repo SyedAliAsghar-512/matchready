@@ -116,10 +116,12 @@ function PhoneUpload({ onReading }: { onReading: (r: GamePingReading) => void })
     api.phoneSessionStart('upload-screenshot').then((s) => alive && setSession(s)).catch((e) => toast(errorMessage(e), 'bad'));
     const a = events.onPhoneJoined((d) => setJoined(d.device));
     const b = events.onPhoneScreenshot((r) => onReading(r));
+    const c = events.onPhoneError((e) => toast(`Could not read that screenshot: ${e.message}`, 'bad'));
     return () => {
       alive = false;
       a();
       b();
+      c();
       void api.phoneSessionStop();
     };
   }, [onReading]);

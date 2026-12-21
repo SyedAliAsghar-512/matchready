@@ -29,6 +29,10 @@ export interface NetworkInfoBundle {
   nat: NatInfo; isp: IspInfo; dns: DnsTiming[]; ipv6: Ipv6Status; mtu: MtuResult; vpn: VpnInfo;
 }
 
+export type PhoneMode = 'test' | 'spike-hunter' | 'room' | 'upload-screenshot' | 'upload-capture';
+export type CaptureMode = 'match' | 'server-list';
+/** phone://capture-received: the phone's PCAPdroid file arrived and is being analysed. */
+export interface CaptureReceived { bytes: number; mode: CaptureMode }
 export interface CaptureInterface { name: string; displayName: string; kind: string; suggested: boolean }
 export interface CaptureStatus { captureId: string; seconds: number; packets: number; flows: number }
 export interface SharingResult { ok: boolean; undoToken: string; steps?: string[] }

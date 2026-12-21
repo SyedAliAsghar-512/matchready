@@ -79,6 +79,14 @@ export async function pickImage(): Promise<string | null> {
   return typeof r === 'string' ? r : null;
 }
 
+/** Pick a .pcap / .pcapng recording (PCAPdroid). Tauri only; the browser preview uses <input type=file>. */
+export async function pickCaptureFile(): Promise<string | null> {
+  if (!isTauri) return null;
+  const { open } = await import('@tauri-apps/plugin-dialog');
+  const r = await open({ multiple: false, filters: [{ name: 'Traffic recording', extensions: ['pcap', 'pcapng'] }] });
+  return typeof r === 'string' ? r : null;
+}
+
 export async function confirmDialog(message: string, title = 'MatchReady'): Promise<boolean> {
   if (isTauri) {
     const { confirm } = await import('@tauri-apps/plugin-dialog');

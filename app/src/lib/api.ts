@@ -7,8 +7,8 @@ import type {
   RegionId, RegionPing, RouteTrace, RouterInfo, BusyInfo, ServerPing, Settings, WifiScan, ConnectionSetup,
 } from './types';
 import type {
-  AppError, CaptureInterface, CaptureStatus, CheckErrorEvent, HistoryItem, MonitorResult,
-  NetworkInfoBundle, ReportOptions, SharingResult, SpeedResult,
+  AppError, CaptureInterface, CaptureMode, CaptureReceived, CaptureStatus, CheckErrorEvent, HistoryItem, MonitorResult,
+  NetworkInfoBundle, PhoneMode, ReportOptions, SharingResult, SpeedResult,
 } from './extra-types';
 
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -100,16 +100,18 @@ export const api = {
   hideWidget: () => call<void>('hide_widget'),
 
   // phone
-  phoneSessionStart: (mode: 'test' | 'spike-hunter' | 'room' | 'upload-screenshot') =>
-    call<PhoneSession>('phone_session_start', { mode }),
+  phoneSessionStart: (mode: PhoneMode) => call<PhoneSession>('phone_session_start', { mode }),
   phoneSessionStop: () => call<void>('phone_session_stop'),
 
   // game servers
   getServers: (regionId?: RegionId) => call<ServerPing[]>('get_servers', { regionId }),
   captureInterfaces: () => call<CaptureInterface[]>('capture_interfaces'),
-  captureStart: (mode: 'match' | 'server-list', interfaceName: string, setup: ConnectionSetup) =>
+  captureStart: (mode: CaptureMode, interfaceName: string, setup: ConnectionSetup) =>
     call<{ captureId: string }>('capture_start', { mode, interfaceName, setup }),
   captureStop: (captureId: string) => call<CaptureResult>('capture_stop', { captureId }),
+  /** Analyse a .pcap / .pcapng recorded elsewhere (PCAPdroid on the phone). No admin needed. */
+  captureImport: (input: { path?: string; base64?: string }, mode: CaptureMode) =>
+    call<CaptureResult>('capture_import', { ...input, mode }),
   ocrImage: (input: { path?: string; base64?: string }) => call<GamePingReading>('ocr_image', input),
   readScreen: () => call<GamePingReading>('read_screen'),
   saveGameReading: (reading: GamePingReading) => call<void>('save_game_reading', { reading }),
@@ -138,6 +140,9 @@ export const events = {
   onPhoneSample: (cb: (s: LiveSample) => void) => on<LiveSample>('phone://sample', cb),
   onPhoneDone: (cb: (r: PhoneTestResult) => void) => on<PhoneTestResult>('phone://done', cb),
   onPhoneScreenshot: (cb: (r: GamePingReading) => void) => on<GamePingReading>('phone://screenshot', cb),
+  onPhoneCaptureReceived: (cb: (r: CaptureReceived) => void) => on<CaptureReceived>('phone://capture-received', cb),
+  onPhoneCapture: (cb: (r: CaptureResult) => void) => on<CaptureResult>('phone://capture', cb),
+  onPhoneError: (cb: (e: AppError) => void) => on<AppError>('phone://error', cb),
   onCaptureStatus: (cb: (s: CaptureStatus) => void) => on<CaptureStatus>('capture://status', cb),
 };
 

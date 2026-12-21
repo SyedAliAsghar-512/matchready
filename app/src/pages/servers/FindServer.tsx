@@ -1,25 +1,44 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { ArrowLeft, ArrowRight, Lock, Play, ShieldCheck, Square, Undo2 } from 'lucide-react';
-import type { CaptureResult, ConnectionSetup } from '../../lib/types';
-import type { CaptureInterface, CaptureStatus, SharingResult } from '../../lib/extra-types';
-import { api, errorMessage, events } from '../../lib/api';
+import { ArrowLeft, ArrowRight, Check, FileUp, Lock, Play, ShieldCheck, Smartphone, Square, Undo2 } from 'lucide-react';
+import type { CaptureResult, ConnectionSetup, PhoneSession, Settings } from '../../lib/types';
+import type { CaptureInterface, CaptureMode, CaptureReceived, CaptureStatus, SharingResult } from '../../lib/extra-types';
+import { api, errorMessage, events, isTauri } from '../../lib/api';
+import { pickCaptureFile } from '../../lib/platform';
 import { useApp, toast } from '../../lib/store';
 import { useMonitor } from '../../lib/monitor';
 import { REGION_NAME } from '../../lib/config';
 import { cls, ms } from '../../lib/format';
-import { SetupDiagram } from '../../components/illus';
+import { PhoneCaptureIllus, SetupDiagram } from '../../components/illus';
+import { QrBox } from '../../components/QrBox';
 import { Choice, IC, Note, Spinner, Status } from '../../components/ui';
 
 type Setup = Exclude<ConnectionSetup, 'none'>;
-const SETUPS: { id: Setup; title: string; sub: string; tag?: string }[] = [
-  { id: 'wired-through-pc', title: 'Wired through PC', sub: 'Phone → USB-C Ethernet adapter → cable → your PC\'s second Ethernet port. Steadiest ping and the exact server.', tag: 'Recommended' },
+type PcSetup = Exclude<Setup, 'phone-capture'>;
+
+const SETUPS: { id: Setup; title: string; sub: string }[] = [
+  { id: 'wired-through-pc', title: 'Wired through PC', sub: 'Phone → USB-C Ethernet adapter → cable → your PC\'s second Ethernet port. Steadiest ping and the exact server.' },
+  { id: 'phone-capture', title: 'Android, no cable (PCAPdroid)', sub: 'Records on the phone, then sends the file here. Works on Mac and Windows.' },
   { id: 'emulator', title: 'Emulator on this PC', sub: 'Gameloop or BlueStacks on this PC. Nothing to plug in, no sharing needed.' },
   { id: 'usb-mirror', title: 'iPhone USB to Mac', sub: 'iPhone on a USB cable to this Mac. The Mac reads the phone\'s traffic timing.' },
-  { id: 'hotspot', title: 'PC hotspot', sub: 'Phone joins a hotspot from your PC. Works anywhere, but adds Wi-Fi delay.', tag: 'Fallback' },
+  { id: 'hotspot', title: 'PC hotspot', sub: 'Phone joins a hotspot from your PC. Works anywhere, but adds Wi-Fi delay.' },
 ];
 
-const PREP: Record<Setup, string[]> = {
+/** What each setup needs, for the "What works with each device" table. */
+const MATRIX_COLS: { id: Setup; label: string }[] = [
+  { id: 'wired-through-pc', label: 'Cable via PC' },
+  { id: 'phone-capture', label: 'PCAPdroid' },
+  { id: 'emulator', label: 'Emulator' },
+  { id: 'usb-mirror', label: 'USB to Mac' },
+  { id: 'hotspot', label: 'PC hotspot' },
+];
+const MATRIX_ROWS: { label: string; devices: Settings['device'][]; cells: Partial<Record<Setup, string>> }[] = [
+  { label: 'Android', devices: ['android'], cells: { 'wired-through-pc': 'Yes', 'phone-capture': 'Yes, no cable', hotspot: 'Windows' } },
+  { label: 'iPhone, iPad', devices: ['iphone', 'ipad'], cells: { 'wired-through-pc': 'Yes', 'usb-mirror': 'Mac only', hotspot: 'Windows' } },
+  { label: 'Emulator', devices: ['emulator'], cells: { emulator: 'Direct' } },
+];
+
+const PREP: Record<PcSetup, string[]> = {
   'wired-through-pc': [
     'Plug a USB-C (or Lightning) Ethernet adapter into your phone.',
     'Run a cable from the adapter to a free Ethernet port on this PC (a USB Ethernet adapter on the PC works too).',
@@ -32,17 +51,39 @@ const PREP: Record<Setup, string[]> = {
   hotspot: ['Turn on Mobile Hotspot (Windows) or Internet Sharing over Wi-Fi (Mac).', 'Connect the phone to that hotspot.', 'Expect a few extra ms — it is Wi-Fi.'],
 };
 
+const SETUP_LABEL: Record<ConnectionSetup, string> = {
+  'wired-through-pc': 'Captured on this PC (phone on a cable)',
+  hotspot: 'Captured on this PC (phone on the hotspot)',
+  'usb-mirror': 'Captured from the iPhone over USB',
+  emulator: 'Captured from the emulator on this PC',
+  'phone-capture': 'Recorded on the phone (PCAPdroid)',
+  none: 'Captured on this PC',
+};
+
+/** Best setup for this player: no cable on an Android phone → PCAPdroid; a cable → wired through PC. */
+function recommendedSetup(device: Settings['device'] | undefined, wired: boolean, isMac: boolean): Setup {
+  if (device === 'emulator') return 'emulator';
+  if (wired) return 'wired-through-pc';
+  if (device === 'android') return 'phone-capture';
+  return isMac ? 'usb-mirror' : 'hotspot';
+}
+
 export function FindServer() {
   const env = useApp((s) => s.env);
+  const device = useApp((s) => s.settings?.device);
   const isMac = env?.os === 'macos';
+  const wired = env ? env.link.kind === 'ethernet' : true;
+  const recommended = recommendedSetup(device, wired, isMac);
   const [step, setStep] = useState(0);
-  const [setup, setSetup] = useState<Setup>('wired-through-pc');
+  const [picked, setPicked] = useState<Setup | null>(null);
+  const setup = picked ?? recommended;
+  const onPhone = setup === 'phone-capture';
   const [sharing, setSharing] = useState<SharingResult | null>(null);
   const [sharingBusy, setSharingBusy] = useState(false);
   const [macDone, setMacDone] = useState(false);
   const [ifaces, setIfaces] = useState<CaptureInterface[]>([]);
   const [iface, setIface] = useState('');
-  const [mode, setMode] = useState<'match' | 'server-list'>('match');
+  const [mode, setMode] = useState<CaptureMode>('match');
   const [captureId, setCaptureId] = useState<string | null>(null);
   const [status, setStatus] = useState<CaptureStatus | null>(null);
   const [result, setResult] = useState<CaptureResult | null>(null);
@@ -50,7 +91,7 @@ export function FindServer() {
   const [stopping, setStopping] = useState(false);
 
   useEffect(() => {
-    if (step !== 2) return;
+    if (step !== 2 || setup === 'phone-capture') return;
     api.captureInterfaces().then((l) => {
       setIfaces(l);
       const pref = setup === 'usb-mirror' ? l.find((x) => x.kind === 'usb') : setup === 'emulator' ? l.find((x) => x.kind === 'wifi' || x.kind === 'ethernet') : l.find((x) => x.suggested);
@@ -106,11 +147,20 @@ export function FindServer() {
       setStopping(false);
     }
   };
+  const gotPhoneResult = (r: CaptureResult) => {
+    setResult(r);
+    setStep(3);
+  };
+
+  const stepNames = onPhone ? ['Choose setup', 'Record on the phone', 'Send the file', 'Result'] : ['Choose setup', 'Prepare', 'Capture', 'Result'];
+  const hotspotSub = isMac && !wired
+    ? 'Phone joins a hotspot from your PC. Needs Windows, or a Mac on Ethernet: a Mac can\'t share its Wi-Fi over Wi-Fi.'
+    : undefined;
 
   return (
     <div className="find">
       <ol className="find-steps">
-        {['Choose setup', 'Prepare', 'Capture', 'Result'].map((s, i) => (
+        {stepNames.map((s, i) => (
           <li key={s} className={cls(i === step && 'cur', i < step && 'done')}><span className="num">{i + 1}</span>{s}</li>
         ))}
       </ol>
@@ -118,23 +168,35 @@ export function FindServer() {
       {step === 0 && (
         <div className="find-body">
           <div className="choices" role="radiogroup" aria-label="Setup">
-            {SETUPS.filter((s) => s.id !== 'usb-mirror' || isMac).map((s) => (
-              <Choice key={s.id} checked={setup === s.id} onClick={() => setSetup(s.id)} title={<span className="row gap-8">{s.title}{s.tag && <span className={cls('tag', s.tag === 'Recommended' ? 'accent' : '')}>{s.tag}</span>}</span>} sub={s.sub} />
-            ))}
+            {SETUPS.filter((s) => s.id !== 'usb-mirror' || isMac).map((s) => {
+              const tag = s.id === recommended ? 'Recommended' : s.id === 'hotspot' ? 'Fallback' : null;
+              return (
+                <Choice
+                  key={s.id}
+                  checked={setup === s.id}
+                  onClick={() => setPicked(s.id)}
+                  title={<span className="row gap-8">{s.title}{tag && <span className={cls('tag', tag === 'Recommended' && 'accent')}>{tag}</span>}</span>}
+                  sub={s.id === 'hotspot' && hotspotSub ? hotspotSub : s.sub}
+                />
+              );
+            })}
           </div>
           <div className="card find-diagram"><SetupDiagram kind={setup} /></div>
+          <SupportMatrix device={device} setup={setup} />
           <div className="row" style={{ justifyContent: 'flex-end' }}>
             <button className="btn primary" onClick={() => setStep(1)}>Continue <ArrowRight {...IC} /></button>
           </div>
         </div>
       )}
 
-      {step === 1 && (
+      {step === 1 && onPhone && <PhoneRecordSteps onBack={() => setStep(0)} onNext={() => setStep(2)} />}
+
+      {step === 1 && !onPhone && (
         <div className="find-body">
           <div className="grid-2">
             <div className="card">
               <h3>Set it up</h3>
-              <ol className="steps mt-12">{PREP[setup].map((s) => <li key={s}>{s}</li>)}</ol>
+              <ol className="steps mt-12">{PREP[setup as PcSetup].map((s) => <li key={s}>{s}</li>)}</ol>
             </div>
             <div className="card">
               <h3 className="row gap-8"><Lock {...IC} className="dim" /> Why it asks for admin</h3>
@@ -144,6 +206,12 @@ export function FindServer() {
                 <li><ShieldCheck size={14} strokeWidth={1.5} className="c-good" /> Never sends anything to the game server</li>
                 <li><ShieldCheck size={14} strokeWidth={1.5} className="c-good" /> Nothing is saved except the server address and timing</li>
               </ul>
+              {device === 'android' && (
+                <div className="find-alt mt-16">
+                  <span className="small dim">No cable or no admin password?</span>
+                  <button className="btn link" onClick={() => { setPicked('phone-capture'); setStep(1); }}>Record on the phone with PCAPdroid <ArrowRight size={14} strokeWidth={1.5} /></button>
+                </div>
+              )}
             </div>
           </div>
           {needsSharing && (
@@ -174,16 +242,15 @@ export function FindServer() {
         </div>
       )}
 
-      {step === 2 && (
+      {step === 2 && onPhone && <PhoneSend onResult={gotPhoneResult} onBack={() => setStep(1)} />}
+
+      {step === 2 && !onPhone && (
         <div className="find-body">
           <div className="card">
             <div className="grid-2">
               <div className="stack s-12">
                 <span className="label">What to find</span>
-                <div className="choices" role="radiogroup" aria-label="Capture mode">
-                  <Choice checked={mode === 'match'} onClick={() => setMode('match')} title="My match server" sub="Play one TDM match. The server is the steady two-way stream that lasts the whole match." />
-                  <Choice checked={mode === 'server-list'} onClick={() => setMode('server-list')} title="Read server list" sub="Open the in-game server list, close it, open it again. Each region's test server shows up with the game's own ping." />
-                </div>
+                <ModeChoices mode={mode} onChange={setMode} disabled={!!captureId} />
               </div>
               <div className="stack s-12">
                 <span className="label">Listen on</span>
@@ -213,7 +280,211 @@ export function FindServer() {
         </div>
       )}
 
-      {step === 3 && result && <CaptureResultView result={result} onAgain={() => { setResult(null); setStep(2); }} onUndo={sharing?.ok ? undoSharing : undefined} />}
+      {step === 3 && result && (
+        <CaptureResultView
+          result={result}
+          onAgain={() => { setResult(null); setStep(2); }}
+          onUndo={sharing?.ok ? undoSharing : undefined}
+        />
+      )}
+    </div>
+  );
+}
+
+function ModeChoices({ mode, onChange, disabled, phone }: { mode: CaptureMode; onChange: (m: CaptureMode) => void; disabled?: boolean; phone?: boolean }) {
+  const pick = (m: CaptureMode) => !disabled && onChange(m);
+  return (
+    <div className="choices" role="radiogroup" aria-label={phone ? 'What the file contains' : 'Capture mode'}>
+      <Choice checked={mode === 'match'} onClick={() => pick('match')}
+        title={phone ? 'A TDM match' : 'My match server'}
+        sub={phone ? 'The server you played on, with its real ping.' : 'Play one TDM match. The server is the steady two-way stream that lasts the whole match.'} />
+      <Choice checked={mode === 'server-list'} onClick={() => pick('server-list')}
+        title={phone ? 'The server list, opened twice' : 'Read server list'}
+        sub={phone ? 'Each region\'s test server, with the game\'s own ping.' : 'Open the in-game server list, close it, open it again. Each region\'s test server shows up with the game\'s own ping.'} />
+    </div>
+  );
+}
+
+/** Which setup works with which device. The player's own device row is highlighted. */
+function SupportMatrix({ device, setup }: { device: Settings['device'] | undefined; setup: Setup }) {
+  return (
+    <div className="card flush">
+      <div className="card-head matrix-head">
+        <h3>What works with each device</h3>
+        <span className="dim small">A Mac can run a hotspot only while it is on Ethernet.</span>
+      </div>
+      <table className="tbl dense matrix" aria-label="Which setup works with which device">
+        <thead>
+          <tr>
+            <th>Device</th>
+            {MATRIX_COLS.map((c) => <th key={c.id} className={cls(c.id === setup && 'cur')}>{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {MATRIX_ROWS.map((r) => {
+            const mine = !!device && r.devices.includes(device);
+            return (
+              <tr key={r.label} className={cls(mine && 'sel')}>
+                <td>{r.label}{mine && <span className="dim small"> · yours</span>}</td>
+                {MATRIX_COLS.map((c) => {
+                  const v = r.cells[c.id];
+                  return (
+                    <td key={c.id}>
+                      {v ? <span className="row gap-4"><Check size={14} strokeWidth={1.75} className="c-good" aria-hidden />{v}</span> : <span className="dim" aria-label="Not available">–</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const Em = ({ children }: { children: ReactNode }) => <strong className="find-em">{children}</strong>;
+
+/** Steps 1–4 happen on the phone; step 5 (sending the file) is the next screen. */
+function PhoneRecordSteps({ onBack, onNext }: { onBack: () => void; onNext: () => void }) {
+  return (
+    <div className="find-body">
+      <div className="grid-2 find-record">
+        <div className="card">
+          <h3 className="row gap-8"><Smartphone {...IC} className="dim" /> On the Android phone</h3>
+          <ol className="steps mt-12">
+            <li><span>Install <Em>PCAPdroid</Em> from Google Play. It's free and open source.<span className="step-note">No root needed. Pick the one by Emanuele Faranda.</span></span></li>
+            <li><span>In PCAPdroid, open Settings › Traffic dump and choose <Em>PCAP file</Em>. On the main screen, set Target app → <Em>PUBG MOBILE</Em>.</span></li>
+            <li><span>Tap <Em>Start</Em> and allow the VPN request. Open PUBG MOBILE and play one TDM match.<span className="step-note">For the server list instead: open the server list, wait 10 seconds, close it and open it once more.</span></span></li>
+            <li><span>Tap <Em>Stop</Em> in PCAPdroid. It saves a .pcap file, usually in Downloads.</span></li>
+            <li><span>Send it here: on the next screen, scan the QR code with the phone, or choose the file on this computer.</span></li>
+          </ol>
+        </div>
+        <div className="stack s-16">
+          <div className="card find-diagram"><PhoneCaptureIllus /></div>
+          <div className="card">
+            <h3 className="row gap-8"><ShieldCheck {...IC} className="c-good" /> No admin password needed</h3>
+            <p className="muted mt-8">The phone does the recording. This computer only reads the file, so nothing here needs admin rights, a cable or sharing.</p>
+            <ul className="find-promise mt-12">
+              <li><ShieldCheck size={14} strokeWidth={1.5} className="c-good" /> Android's local VPN is used only to record</li>
+              <li><ShieldCheck size={14} strokeWidth={1.5} className="c-good" /> Reads server addresses and timing, never game data</li>
+              <li><ShieldCheck size={14} strokeWidth={1.5} className="c-good" /> The file is dropped after it is read</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <Note kind="info">
+        PCAPdroid only records which servers the game talks to. It doesn't change your game traffic. Turn it off after the test.
+        <span className="dim"> Names in PCAPdroid can differ slightly by version.</span>
+      </Note>
+      <div className="row between">
+        <button className="btn ghost" onClick={onBack}><ArrowLeft {...IC} /> Back</button>
+        <button className="btn primary" onClick={onNext}>I have the file <ArrowRight {...IC} /></button>
+      </div>
+    </div>
+  );
+}
+
+const fileSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+
+/** Step 5: get the PCAPdroid file here, by QR upload from the phone or a file picker on this computer. */
+function PhoneSend({ onResult, onBack }: { onResult: (r: CaptureResult) => void; onBack: () => void }) {
+  const [session, setSession] = useState<PhoneSession | null>(null);
+  const [phone, setPhone] = useState<string | null>(null);
+  const [received, setReceived] = useState<CaptureReceived | null>(null);
+  const [mode, setMode] = useState<CaptureMode>('match');
+  const [analysing, setAnalysing] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const done = useRef(onResult);
+  done.current = onResult;
+
+  useEffect(() => {
+    let alive = true;
+    api.phoneSessionStart('upload-capture')
+      .then((s) => alive && setSession(s))
+      .catch((e) => alive && setError(`The phone link could not start: ${errorMessage(e)} You can still choose the file on this computer.`));
+    const offs = [
+      events.onPhoneJoined((d) => setPhone(d.device)),
+      events.onPhoneCaptureReceived((r) => { setError(null); setReceived(r); }),
+      events.onPhoneCapture((r) => done.current(r)),
+      events.onPhoneError((e) => { setReceived(null); setError(e.message); }),
+    ];
+    return () => {
+      alive = false;
+      offs.forEach((off) => off());
+      void api.phoneSessionStop().catch(() => undefined);
+    };
+  }, []);
+
+  const analyse = async (file: { path?: string; base64?: string }, name: string) => {
+    setAnalysing(name);
+    setError(null);
+    try {
+      done.current(await api.captureImport(file, mode));
+    } catch (e) {
+      setError(errorMessage(e));
+      setAnalysing(null);
+    }
+  };
+  const choose = async () => {
+    if (!isTauri) {
+      input.current?.click();
+      return;
+    }
+    const path = await pickCaptureFile().catch(() => null);
+    if (path) void analyse({ path }, path.split(/[\\/]/).pop() || 'recording');
+  };
+  const readFile = (f: File | undefined) => {
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => void analyse({ base64: String(r.result).split(',')[1] ?? '' }, f.name);
+    r.onerror = () => setError('That file could not be read. Try choosing it again.');
+    r.readAsDataURL(f);
+  };
+
+  return (
+    <div className="find-body">
+      <div className="card">
+        <div className="grid-2 find-send">
+          <div className="stack s-16">
+            <h3>Send it from the phone</h3>
+            {session
+              ? <QrBox url={session.url} svg={session.qrSvg} caption="Scan with the phone's camera. Phone and computer must be on the same Wi-Fi." />
+              : <span className="row gap-8 muted small"><Spinner /> Starting the phone link…</span>}
+            <p className="small muted row gap-8 find-phone-state" aria-live="polite">
+              {received
+                ? <><Spinner /> Got the file ({fileSize(received.bytes)}). Finding the game server…</>
+                : phone
+                  ? <><Check size={14} strokeWidth={1.75} className="c-good" aria-hidden /> {phone} connected. On the phone, choose the .pcap file, say what it contains and tap Send.</>
+                  : session ? <><Spinner /> Waiting for the phone…</> : null}
+            </p>
+          </div>
+          <div className="stack s-12 find-send-local">
+            <h3>Or choose it on this computer</h3>
+            <p className="muted small">Already moved the file here, by USB, Google Drive or Quick Share? Say what it contains, then choose it.</p>
+            <ModeChoices mode={mode} onChange={setMode} disabled={!!analysing} phone />
+            <div className="row">
+              <button className="btn primary" disabled={!!analysing} onClick={choose}>
+                {analysing ? <Spinner /> : <FileUp size={14} strokeWidth={1.5} />} Choose .pcap file
+              </button>
+              {analysing && <span className="small muted ellipsis" aria-live="polite">Reading {analysing}…</span>}
+            </div>
+            <input
+              ref={input}
+              type="file"
+              accept=".pcap,.pcapng,application/vnd.tcpdump.pcap"
+              hidden
+              data-testid="capture-file"
+              onChange={(e) => { readFile(e.target.files?.[0]); e.target.value = ''; }}
+            />
+          </div>
+        </div>
+      </div>
+      {error && <Note kind="bad">{error}</Note>}
+      <div className="row between">
+        <button className="btn ghost" onClick={onBack}><ArrowLeft {...IC} /> Back to the steps</button>
+      </div>
     </div>
   );
 }
@@ -223,8 +494,16 @@ function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult;
   const startMon = useMonitor((s) => s.start);
   const m = result.matchServer;
   const game = result.flows.find((f) => f.remoteIp === m?.ip);
+  const phone = result.setup === 'phone-capture';
+  const mins = Math.floor(result.durationSec / 60);
+  const length = result.durationSec > 0 ? (mins ? `${mins} min ${Math.round(result.durationSec % 60)} s` : `${Math.round(result.durationSec)} s`) : null;
+  const empty = (result.mode === 'match' && !m) || (result.mode === 'server-list' && result.regionServers.length === 0);
   return (
     <div className="find-body">
+      <p className="small dim row gap-8 find-source">
+        {phone ? <Smartphone size={14} strokeWidth={1.5} aria-hidden /> : null}
+        {SETUP_LABEL[result.setup]}{length ? ` · ${length} of traffic` : ''}
+      </p>
       {result.mode === 'match' && m && (
         <div className="card find-hit">
           <div>
@@ -233,52 +512,77 @@ function CaptureResultView({ result, onAgain, onUndo }: { result: CaptureResult;
               <span className="big-num mono" style={{ fontSize: 26 }}>{m.ip}</span>
               <Status level={m.confidence === 'high' ? 'good' : 'okay'}>{m.confidence === 'high' ? 'High confidence' : 'Medium confidence'}</Status>
             </div>
-            <p className="muted mt-8">{m.owner} · {m.city}, {m.country} · {REGION_NAME[m.regionId]} · {m.verified ? `also reported by ${m.reports} players` : 'new to the community list'}</p>
+            <p className="muted mt-8">
+              Data center: {m.owner ?? 'Unknown owner'} · {[m.city, m.country].filter(Boolean).join(', ') || 'location unknown'} · {REGION_NAME[m.regionId]} · {m.verified ? `also reported by ${m.reports} players` : 'new to the community list'}
+            </p>
           </div>
           <div className="stats-row">
-            <div className="stat"><span className="label">Game ping</span><span className="v md num">{ms(game?.rttMs)}<span className="unit">ms</span></span></div>
+            <div className="stat"><span className="label">Game ping</span><span className="v md num">{ms(game?.rttMs)}<span className="unit">ms</span></span><span className="s">{phone ? 'measured on the phone' : 'measured at this PC'}</span></div>
             <div className="stat"><span className="label">Jitter</span><span className="v md num">{ms(game?.jitterMs)}<span className="unit">ms</span></span></div>
             <div className="stat"><span className="label">Loss bursts</span><span className="v md num">{game?.lossBursts ?? 0}</span></div>
             <div className="stat"><span className="label">Packets/s</span><span className="v md num">{game?.ppsIn ?? '–'}</span></div>
           </div>
-          <div className="row">
-            <button className="btn primary" onClick={() => { void startMon({ ip: m.ip, label: `${m.city} · match server`, detail: m.owner ?? '' }); nav('/monitor'); }}>Monitor this server</button>
+          <div className="row wrap">
+            <button className="btn primary" onClick={() => { void startMon({ ip: m.ip, label: `${m.city ?? m.ip} · match server`, detail: m.owner ?? '' }); nav('/monitor'); }}>Monitor this server</button>
             <button className="btn" onClick={() => nav(`/servers/${m.ip}`)}>Server details</button>
             <button className="btn" onClick={() => nav('/reports')}>Use in ISP report</button>
+            <button className="btn link find-read-link" title="Opens Read game ping" onClick={() => nav('/servers?tab=read')}>Compare with the game's ping <ArrowRight size={14} strokeWidth={1.5} /></button>
           </div>
         </div>
       )}
-      {result.mode === 'server-list' && (
+      {result.mode === 'server-list' && result.regionServers.length > 0 && (
         <div className="card flush">
-          <table className="tbl">
-            <thead><tr><th>Region</th><th>Test server</th><th>Owner and city</th><th className="r">Game's own ping</th><th>Confidence</th><th>Clues</th></tr></thead>
+          <table className="tbl find-regions">
+            <thead><tr><th>Region</th><th>Test server and data center</th><th className="r">Measured ping</th><th>Confidence</th><th>Clues</th></tr></thead>
             <tbody>
               {result.regionServers.map((r) => (
                 <tr key={r.regionId}>
-                  <td>{REGION_NAME[r.regionId]}</td>
-                  <td className="mono small">{r.server.ip}</td>
-                  <td>{r.server.owner}<span className="sub">{r.server.city}</span></td>
-                  <td className="r num">{ms(r.rttMs)} <span className="dim">ms</span></td>
+                  <td className="nowrap">{REGION_NAME[r.regionId]}</td>
+                  <td className="nowrap">
+                    <span className="mono small">{r.server.ip}</span>
+                    <span className="sub">{[r.server.owner, [r.server.city, r.server.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Data center unknown'}</span>
+                  </td>
+                  <td className="r num nowrap">{ms(r.rttMs)} <span className="dim">ms</span></td>
                   <td><Status level={r.confidence === 'high' ? 'good' : r.confidence === 'medium' ? 'okay' : 'info'}>{r.confidence[0].toUpperCase() + r.confidence.slice(1)}</Status></td>
-                  <td className="small muted" style={{ maxWidth: 280 }}>{r.clues.join(' · ')}</td>
+                  <td className="small muted find-clues">{r.clues.join(' · ')}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      {result.notes.map((n) => <Note key={n} kind="info">{n}</Note>)}
-      <details className="card">
-        <summary className="muted" style={{ cursor: 'pointer' }}>All flows seen ({result.flows.length})</summary>
-        <table className="tbl dense mt-12">
-          <thead><tr><th>Remote</th><th>Proto</th><th className="r">In / out</th><th className="r">pps</th><th className="r">RTT</th><th className="r">Score</th></tr></thead>
-          <tbody>{result.flows.map((f) => (
-            <tr key={`${f.remoteIp}:${f.remotePort}`}><td className="mono small">{f.remoteIp}:{f.remotePort}</td><td>{f.protocol.toUpperCase()}</td><td className="r num">{f.packetsIn} / {f.packetsOut}</td><td className="r num">{f.ppsIn}</td><td className="r num">{ms(f.rttMs)}</td><td className="r num">{f.score.toFixed(2)}</td></tr>
-          ))}</tbody>
-        </table>
-      </details>
+      {result.mode === 'server-list' && result.regionServers.length > 0 && (
+        <p className="small muted">
+          Save the game's own numbers in <button className="btn link small" onClick={() => nav('/servers?tab=read')}>Read game ping</button> so the live estimates match what the game shows.
+        </p>
+      )}
+      {empty && (
+        <Note kind="warn">
+          {result.mode === 'match'
+            ? (phone ? 'No game server in this recording. Check that Target app was PUBG MOBILE and that you played a full match before tapping Stop.' : 'No game server showed up. Play a full TDM match while capturing, then stop.')
+            : 'No region test servers showed up. Open the server list, wait 10 seconds, close it and open it once more while recording.'}
+        </Note>
+      )}
+      {result.notes.length > 0 && (
+        <div className="card tight find-notes">
+          <span className="label">Notes</span>
+          <ul className="mt-8">{result.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+        </div>
+      )}
+      {result.flows.length > 0 && (
+        <details className="card">
+          <summary className="muted" style={{ cursor: 'pointer' }}>All flows seen ({result.flows.length})</summary>
+          <table className="tbl dense mt-12">
+            <thead><tr><th>Remote</th><th>Proto</th><th className="r">In / out</th><th className="r">pps</th><th className="r">RTT</th><th className="r">Score</th></tr></thead>
+            <tbody>{result.flows.map((f) => (
+              <tr key={`${f.remoteIp}:${f.remotePort}`}><td className="mono small">{f.remoteIp}:{f.remotePort}</td><td>{f.protocol.toUpperCase()}</td><td className="r num">{f.packetsIn} / {f.packetsOut}</td><td className="r num">{f.ppsIn}</td><td className="r num">{ms(f.rttMs)}</td><td className="r num">{f.score.toFixed(2)}</td></tr>
+            ))}</tbody>
+          </table>
+        </details>
+      )}
       <div className="row">
-        <button className="btn" onClick={onAgain}>Capture again</button>
+        <button className="btn" onClick={onAgain}>{phone ? 'Send another file' : 'Capture again'}</button>
+        {phone && <span className="small dim">Done testing? Tap Stop in PCAPdroid if it is still running.</span>}
         {onUndo && <button className="btn ghost" onClick={onUndo}><Undo2 size={14} strokeWidth={1.5} /> Turn sharing off</button>}
       </div>
     </div>

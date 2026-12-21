@@ -127,14 +127,50 @@ export function ServerRackIllus({ width = 90 }: { width?: number }) {
   );
 }
 
+/** Compact Phone (PCAPdroid) → .pcap file → this computer, for half-width cards. */
+export function PhoneCaptureIllus({ width = '100%' }: { width?: number | string }) {
+  const dash = { stroke: 'var(--accent)', strokeWidth: 1.75, strokeDasharray: '4 5', fill: 'none' };
+  return (
+    <svg viewBox="0 0 310 116" width={width} style={{ maxWidth: 360 }} role="img" aria-label="The phone records with PCAPdroid, then the .pcap file goes to this computer">
+      <g transform="translate(25 18)"><PhoneG /></g>
+      <circle cx="50" cy="52" r="8" {...S} />
+      <circle cx="50" cy="52" r="3" fill="var(--text-3)" />
+      <path {...S} d="M40 76 h20" opacity="0.6" />
+      <path d="M76 56 H126" {...dash} />
+      <g transform="translate(133 38)"><FileG /></g>
+      <path d="M174 56 H204" {...dash} />
+      <path d="M198 50 l7 6 l-7 6" stroke="var(--accent)" strokeWidth={1.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="translate(206 14)"><PcG highlight /></g>
+      <text x="50" y="108" fontSize="10" fill="var(--text-3)" textAnchor="middle">Phone (PCAPdroid)</text>
+      <text x="150" y="108" fontSize="10" fill="var(--accent)" textAnchor="middle">.pcap file</text>
+      <text x="256" y="108" fontSize="10" fill="var(--text-3)" textAnchor="middle">This computer</text>
+    </svg>
+  );
+}
+
 /** One-line diagram of a connection setup, e.g. Phone → adapter → PC → router. */
-export function SetupDiagram({ kind }: { kind: 'wired-through-pc' | 'emulator' | 'usb-mirror' | 'hotspot' }) {
+export function SetupDiagram({ kind }: { kind: 'wired-through-pc' | 'emulator' | 'usb-mirror' | 'hotspot' | 'phone-capture' }) {
   const line = (x1: number, x2: number, dashed = false, color = 'var(--accent)') => (
     <path d={`M${x1} 60 H${x2}`} stroke={color} strokeWidth={1.75} strokeDasharray={dashed ? '4 5' : undefined} fill="none" />
   );
   return (
-    <svg viewBox="0 0 520 120" width="100%" style={{ maxWidth: 520 }} role="img" aria-label={`Setup diagram: ${kind}`}>
-      {kind === 'emulator' ? (
+    <svg viewBox="0 0 520 120" width="100%" style={{ maxWidth: 520 }} role="img" aria-label={kind === 'phone-capture' ? 'Setup diagram: the phone records with PCAPdroid and sends the .pcap file to this computer' : `Setup diagram: ${kind}`}>
+      {kind === 'phone-capture' ? (
+        <>
+          <g transform="translate(96 22)"><PhoneG /></g>
+          <circle cx="121" cy="58" r="8" {...S} />
+          <circle cx="121" cy="58" r="3" fill="var(--text-3)" />
+          <path {...S} d="M111 80 h20" opacity="0.6" />
+          <path d="M148 60 H218" stroke="var(--accent)" strokeWidth={1.75} strokeDasharray="4 5" fill="none" />
+          <g transform="translate(224 42)"><FileG /></g>
+          <path d="M262 60 H326" stroke="var(--accent)" strokeWidth={1.75} strokeDasharray="4 5" fill="none" />
+          <path d="M320 54 l7 6 l-7 6" stroke="var(--accent)" strokeWidth={1.75} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          <g transform="translate(330 16)"><PcG highlight /></g>
+          <text x="121" y="112" fontSize="10" fill="var(--text-3)" textAnchor="middle">Phone (PCAPdroid)</text>
+          <text x="241" y="112" fontSize="10" fill="var(--accent)" textAnchor="middle">.pcap file</text>
+          <text x="380" y="112" fontSize="10" fill="var(--text-3)" textAnchor="middle">This computer reads it</text>
+        </>
+      ) : kind === 'emulator' ? (
         <>
           <g transform="translate(150 16)"><PcG highlight /></g>
           {line(270, 360)}
@@ -177,6 +213,16 @@ function PhoneG() {
     <g>
       <rect x="6" y="2" width="38" height="72" rx="7" {...S} />
       <path {...S} d="M20 8 h10" />
+    </g>
+  );
+}
+function FileG() {
+  // A page with a folded corner and a few "packet" lines.
+  return (
+    <g>
+      <path d="M0 0 h24 l10 10 v26 h-34 z" fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeLinejoin="round" />
+      <path d="M24 0 v10 h10" fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeLinejoin="round" />
+      <path {...S} d="M7 18 h20 M7 24 h14 M7 30 h17" opacity="0.7" />
     </g>
   );
 }
