@@ -160,6 +160,7 @@ describe("crowd anomaly detection", () => {
     const incs = await rows<{ topic: string }>("SELECT topic FROM incidents");
     expect(incs).toEqual([{ topic: "isp:ptcl:me" }]);
     // the cron also folded the latest raw rows into hourly aggregates
-    expect((await rows("SELECT * FROM results_hourly WHERE bucket = ?", hourBucket(now))).length).toBeGreaterThan(0);
+    // (the seeded rows span the last 30 min, so near the top of the hour they land in the previous bucket)
+    expect((await rows("SELECT * FROM results_hourly WHERE bucket IN (?, ?)", hourBucket(now), hourBucket(now - 3_600_000))).length).toBeGreaterThan(0);
   });
 });
