@@ -246,6 +246,12 @@ impl Engine {
         &self.shared.api
     }
 
+    /// Owner / network / location of public IPs: backend first, then RIPEstat, then Team Cymru.
+    pub async fn ip_info(&self, ips: &[std::net::IpAddr]) -> std::collections::HashMap<std::net::IpAddr, ipinfo::IpMeta> {
+        let cfg = self.shared.config();
+        self.shared.ipinfo.lookup(&self.shared.api, &self.shared.http, &cfg, ips).await
+    }
+
     /// Current configuration (bundled, overlaid by the live / cached remote copy).
     pub fn config(&self) -> Arc<NetConfig> {
         self.shared.config()

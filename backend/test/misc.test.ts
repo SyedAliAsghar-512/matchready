@@ -54,7 +54,9 @@ describe("POST /v1/ipinfo", () => {
     const ips = Array.from({ length: 40 }, (_, i) => `8.8.${i}.8`);
     const body = await jsonOf(await call("/v1/ipinfo", { body: { ips } }));
     expect(Object.keys(body)).toHaveLength(40);
-    expect(calls).toHaveLength(40); // budget: 20 IPs x 2 subrequests (stays under the free-plan 50)
+    // budget: 12 IPs x 2 subrequests (+2 Team Cymru calls each only when RIPE has no route) stays under the free-plan 50
+    expect(calls.length).toBeGreaterThanOrEqual(24);
+    expect(calls.length).toBeLessThanOrEqual(48);
   });
 });
 

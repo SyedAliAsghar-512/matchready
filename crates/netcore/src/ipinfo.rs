@@ -99,6 +99,23 @@ impl IpInfoResolver {
                 }
             }
         }
+        // 3) Team Cymru (DNS over HTTPS) for addresses RIPEstat has no route for, e.g. Zenlayer
+        let still: Vec<IpAddr> = missing.iter().copied().filter(|ip| out.get(ip).map(|m| m.asn.is_none()).unwrap_or(true)).collect();
+        if !still.is_empty() {
+            let results: Vec<(IpAddr, Option<(u32, Option<String>)>)> = stream::iter(still)
+                .map(|ip| async move { (ip, cymru_lookup(http, ip).await) })
+                .buffer_unordered(RIPE_CONCURRENCY)
+                .collect()
+                .await;
+            for (ip, found) in results {
+                if let Some((asn, holder)) = found {
+                    let e = out.entry(ip).or_default();
+                    e.asn = Some(asn);
+                    e.owner = known_owner(asn).map(str::to_string).or_else(|| holder.as_deref().map(owner_from_holder));
+                    e.as_name = holder;
+                }
+            }
+        }
         let mut cache = self.cache.lock().unwrap_or_else(|p| p.into_inner());
         for (ip, m) in &out {
             cache.insert(*ip, m.clone());
@@ -165,7 +182,7 @@ async fn ripe_lookup(http: &reqwest::Client, ip: IpAddr) -> IpMeta {
         if let Some(a) = p.data.asns.first() {
             meta.asn = Some(a.asn);
             meta.as_name = a.holder.clone();
-            meta.owner = a.holder.as_deref().map(owner_from_holder);
+            meta.owner = known_owner(a.asn).map(str::to_string).or_else(|| a.holder.as_deref().map(owner_from_holder));
         }
     }
     if let Some(g) = geo {
@@ -182,6 +199,44 @@ async fn ripe_lookup(http: &reqwest::Client, ip: IpAddr) -> IpMeta {
         }
     }
     meta
+}
+
+#[derive(Deserialize)]
+struct DohAnswer {
+    #[serde(default, rename = "Answer")]
+    answer: Vec<DohRecord>,
+}
+
+#[derive(Deserialize)]
+struct DohRecord {
+    #[serde(default)]
+    data: String,
+}
+
+async fn doh_txt(http: &reqwest::Client, name: &str) -> Option<String> {
+    let url = format!("https://cloudflare-dns.com/dns-query?name={name}&type=TXT");
+    let resp = tokio::time::timeout(RIPE_TIMEOUT, http.get(&url).header("accept", "application/dns-json").send()).await.ok()?.ok()?;
+    if !resp.status().is_success() {
+        return None;
+    }
+    let bytes = tokio::time::timeout(RIPE_TIMEOUT, resp.bytes()).await.ok()?.ok()?;
+    let a: DohAnswer = serde_json::from_slice(&bytes).ok()?;
+    a.answer.into_iter().map(|r| r.data.trim_matches('"').replace("\" \"", "")).find(|d| !d.is_empty())
+}
+
+/// Team Cymru IP-to-ASN: (asn, AS description). IPv4 only.
+async fn cymru_lookup(http: &reqwest::Client, ip: IpAddr) -> Option<(u32, Option<String>)> {
+    let IpAddr::V4(v4) = ip else { return None };
+    let o = v4.octets();
+    let origin = doh_txt(http, &format!("{}.{}.{}.{}.origin.asn.cymru.com", o[3], o[2], o[1], o[0])).await?;
+    let asn = parse_cymru_origin(&origin)?;
+    let desc = doh_txt(http, &format!("AS{asn}.asn.cymru.com")).await.and_then(|l| l.rsplit('|').next().map(|x| x.trim().to_string())).filter(|x| !x.is_empty());
+    Some((asn, desc))
+}
+
+/// "21859 | 156.59.155.0/24 | SG | apnic | 1991-12-09" → 21859
+pub fn parse_cymru_origin(line: &str) -> Option<u32> {
+    line.split('|').next()?.split_whitespace().next()?.parse().ok()
 }
 
 fn best_location(g: &GeoLite) -> Option<&GeoLocation> {
@@ -201,6 +256,26 @@ async fn fetch_json<T: serde::de::DeserializeOwned>(http: &reqwest::Client, url:
 }
 
 /// "CLOUDFLARENET - Cloudflare, Inc." → "Cloudflare, Inc."; "PTCL-AS-AP Pakistan Telecom..." → unchanged.
+/// Friendly names for cloud / edge networks game servers run on.
+pub fn known_owner(asn: u32) -> Option<&'static str> {
+    Some(match asn {
+        132203 | 45090 | 132591 | 133929 => "Tencent Cloud",
+        139341 => "ACE (Tencent edge)",
+        21859 => "Zenlayer",
+        136907 => "Huawei Cloud",
+        16509 | 14618 => "AWS",
+        45102 | 37963 => "Alibaba Cloud",
+        15169 | 396982 => "Google Cloud",
+        8075 => "Microsoft Azure",
+        63949 => "Akamai (Linode)",
+        20940 | 16625 => "Akamai",
+        13335 => "Cloudflare",
+        31898 => "Oracle Cloud",
+        28885 => "Omantel",
+        _ => return None,
+    })
+}
+
 pub fn owner_from_holder(holder: &str) -> String {
     match holder.split_once(" - ") {
         Some((_, rest)) if !rest.trim().is_empty() => rest.trim().to_string(),
@@ -211,6 +286,13 @@ pub fn owner_from_holder(holder: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cymru_origin_parsing() {
+        assert_eq!(parse_cymru_origin("21859 | 156.59.155.0/24 | SG | apnic | 1991-12-09"), Some(21859));
+        assert_eq!(parse_cymru_origin("132203 4134 | 1.2.3.0/24 | CN | apnic | 2010-01-01"), Some(132203));
+        assert_eq!(parse_cymru_origin(""), None);
+    }
 
     #[test]
     fn holder_parsing() {

@@ -273,7 +273,9 @@ impl CitiesConfig {
 pub fn region_for_city(city: &str) -> Option<RegionId> {
     let c = city.trim().to_ascii_lowercase();
     let table: &[(&[&str], RegionId)] = &[
-        (&["riyadh", "jeddah", "dammam", "dubai", "uae", "abu dhabi", "fujairah", "muscat", "salalah", "bahrain", "manama", "doha", "kuwait", "kuwait city", "amman", "baghdad"], RegionId::Me),
+        // Pakistan: PUBG MOBILE runs servers here (Zenlayer, Karachi, seen in real captures).
+        // Which in-game region lists them isn't published, so results ask the player to confirm.
+        (&["riyadh", "jeddah", "dammam", "dubai", "uae", "abu dhabi", "fujairah", "muscat", "salalah", "bahrain", "manama", "doha", "kuwait", "kuwait city", "amman", "baghdad", "karachi", "lahore", "islamabad", "rawalpindi"], RegionId::Me),
         (&["mumbai", "delhi", "new delhi", "chennai", "bangalore", "hyderabad", "singapore", "hong kong", "bangkok", "jakarta", "kuala lumpur", "taipei", "manila", "ho chi minh city", "hanoi", "dhaka", "colombo", "guangzhou", "shenzhen", "shanghai"], RegionId::Asia),
         (&["frankfurt", "marseille", "london", "amsterdam", "paris", "stockholm", "warsaw", "milan", "madrid", "dublin", "istanbul", "vienna", "zurich", "brussels", "helsinki", "moscow"], RegionId::Eu),
         (&["seoul", "tokyo", "osaka", "busan"], RegionId::Krjp),
@@ -289,7 +291,7 @@ pub fn country_for_city(city: &str) -> Option<&'static str> {
     let c = city.trim().to_ascii_lowercase();
     let t: &[(&str, &str)] = &[
         ("riyadh", "SA"), ("jeddah", "SA"), ("dammam", "SA"), ("dubai", "AE"), ("uae", "AE"), ("abu dhabi", "AE"), ("fujairah", "AE"),
-        ("muscat", "OM"), ("salalah", "OM"), ("bahrain", "BH"), ("manama", "BH"), ("doha", "QA"), ("kuwait", "KW"), ("kuwait city", "KW"),
+        ("muscat", "OM"), ("salalah", "OM"), ("karachi", "PK"), ("lahore", "PK"), ("islamabad", "PK"), ("rawalpindi", "PK"), ("bahrain", "BH"), ("manama", "BH"), ("doha", "QA"), ("kuwait", "KW"), ("kuwait city", "KW"),
         ("mumbai", "IN"), ("singapore", "SG"), ("hong kong", "HK"), ("frankfurt", "DE"), ("marseille", "FR"), ("london", "GB"),
         ("seoul", "KR"), ("tokyo", "JP"), ("virginia", "US"), ("silicon valley", "US"), ("são paulo", "BR"), ("sao paulo", "BR"),
         ("cape town", "ZA"), ("johannesburg", "ZA"), ("lagos", "NG"),
@@ -301,7 +303,7 @@ pub fn country_for_city(city: &str) -> Option<&'static str> {
 pub fn region_for_country(cc: &str) -> Option<RegionId> {
     let c = cc.trim().to_ascii_uppercase();
     let r = match c.as_str() {
-        "SA" | "AE" | "OM" | "BH" | "QA" | "KW" | "IQ" | "JO" | "IL" | "LB" => RegionId::Me,
+        "SA" | "AE" | "OM" | "BH" | "QA" | "KW" | "IQ" | "JO" | "IL" | "LB" | "PK" => RegionId::Me,
         "IN" | "SG" | "HK" | "TH" | "MY" | "ID" | "VN" | "PH" | "TW" | "BD" | "LK" | "CN" | "MO" | "KH" | "MM" | "NP" => RegionId::Asia,
         "DE" | "FR" | "GB" | "UK" | "NL" | "IE" | "SE" | "PL" | "IT" | "ES" | "FI" | "AT" | "CH" | "BE" | "TR" | "RU" | "NO" | "DK" | "CZ" | "RO" | "PT" | "UA" => RegionId::Eu,
         "KR" | "JP" => RegionId::Krjp,

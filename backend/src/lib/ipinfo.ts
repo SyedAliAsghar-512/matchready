@@ -16,8 +16,8 @@ export interface IpInfo {
 export const EMPTY_INFO: IpInfo = { asn: null, asName: null, city: null, country: null, owner: null };
 
 export const IPINFO_TTL_MS = 7 * DAY;
-/** External lookups per request: each IP costs 2 subrequests, Workers free plan allows 50. */
-export const LOOKUP_BUDGET = 20;
+/** External lookups per request: each IP costs 2–4 subrequests, Workers free plan allows 50. */
+export const LOOKUP_BUDGET = 12;
 const CONCURRENCY = 6;
 const TIMEOUT_MS = 5000;
 const UA = { "User-Agent": "MatchReady-API/1.0 (network diagnostics)" };
@@ -62,6 +62,36 @@ async function ripePrefix(ip: string): Promise<RipeResult> {
   } catch {
     return { ok: false, asn: null, holder: null, prefix: null };
   }
+}
+
+/** Team Cymru IP-to-ASN over DNS-over-HTTPS: covers addresses RIPEstat has no route for. */
+const DOH = (name: string) => `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`;
+
+async function dohTxt(name: string): Promise<string | null> {
+  try {
+    const res = await fetch(DOH(name), { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { Answer?: { data?: string }[] };
+    const data = body.Answer?.find((a) => typeof a.data === "string")?.data;
+    return data ? data.replace(/^"|"$/g, "").replace(/" "/g, "") : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function cymruLookup(ip: string): Promise<RipeResult> {
+  const parts = ip.split(".");
+  if (parts.length !== 4) return { ok: false, asn: null, holder: null, prefix: null };
+  const origin = await dohTxt(`${parts.reverse().join(".")}.origin.asn.cymru.com`);
+  if (!origin) return { ok: false, asn: null, holder: null, prefix: null };
+  // "21859 | 156.59.155.0/24 | SG | apnic | 1991-12-09" (several ASNs possible: take the first)
+  const [asnPart, prefix] = origin.split("|").map((x) => x.trim());
+  const asn = Number((asnPart ?? "").split(/\s+/)[0]);
+  if (!Number.isInteger(asn) || asn <= 0) return { ok: false, asn: null, holder: null, prefix: null };
+  const asLine = await dohTxt(`AS${asn}.asn.cymru.com`);
+  // "21859 | US | arin | 2001-06-11 | ZEN-ECN - Zenlayer Inc, US"
+  const holder = asLine ? (asLine.split("|").pop() ?? "").trim().slice(0, 120) || null : null;
+  return { ok: true, asn, holder, prefix: prefix ? prefix.slice(0, 64) : null };
 }
 
 interface MapResult {
@@ -144,10 +174,12 @@ export async function lookupIps(env: Env, ips: ParsedIp[], opts: LookupOptions =
   const fetched = new Map<string, IpInfo>();
   const writes: D1PreparedStatement[] = [];
   await pool(toFetch, CONCURRENCY, async (ip) => {
-    const [ripe, map] = await Promise.all([
+    const [ripeFirst, map] = await Promise.all([
       ripePrefix(ip),
       opts.asnOnly ? Promise.resolve<MapResult>({ ok: false, city: null, country: null }) : ipmapLocate(ip),
     ]);
+    // RIPEstat has no route for some cloud/edge ranges (e.g. Zenlayer): ask Team Cymru.
+    const ripe = ripeFirst.asn === null ? await cymruLookup(ip) : ripeFirst;
     const info: IpInfo = {
       asn: ripe.asn,
       asName: ripe.holder,
@@ -156,7 +188,8 @@ export async function lookupIps(env: Env, ips: ParsedIp[], opts: LookupOptions =
       owner: ownerName(ripe.asn, ripe.holder),
     };
     fetched.set(ip, info);
-    if (ripe.ok && map.ok && !opts.noCache?.has(ip)) {
+    // Only cache real answers, so a failed or empty lookup is retried next time.
+    if (ripe.ok && info.asn !== null && !opts.noCache?.has(ip)) {
       writes.push(
         env.DB.prepare(
           "INSERT OR REPLACE INTO ipinfo_cache (ip, asn, as_name, city, country, owner, prefix, fetched_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

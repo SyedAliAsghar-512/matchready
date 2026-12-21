@@ -241,6 +241,9 @@ pub struct AnalyzeOptions<'a> {
     pub game_mode: Option<&'a str>,
     /// cities.json to use (default: the bundled copy).
     pub cities: Option<&'a CitiesConfig>,
+    /// Round-trip times measured from this computer to the captured IPs. Used instead of
+    /// capture timing when the capture can't time round trips (iPhone USB mirror).
+    pub rtt_hint: Option<&'a std::collections::HashMap<IpAddr, f64>>,
 }
 
 async fn lookup_info(lookup: Option<&dyn IpInfoLookup>, ip: IpAddr) -> Option<IpOwnerInfo> {
@@ -398,9 +401,10 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
             let scan = server_list_scan(&flows, start);
             let mut measured = Vec::new();
             for c in &scan.candidates {
+                let hint = a.rtt_hint.and_then(|h| h.get(&c.key.ip).copied());
                 measured.push(regions::Measured {
                     ip: c.key.ip,
-                    rtt_ms: c.rtt_ms,
+                    rtt_ms: if setup == ConnectionSetup::UsbMirror { hint } else { c.rtt_ms.or(hint) },
                     both_rounds: c.rounds.len() >= 2,
                     info: lookup_info(a.lookup, c.key.ip).await,
                 });
@@ -463,9 +467,40 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
             }
         }
     }
+    // The iPhone USB mirror hands packets to the Mac in batches, so its timestamps can't time
+    // round trips or jitter. Keep the servers it found and use ping from this computer instead.
+    if setup == ConnectionSetup::UsbMirror {
+        let hint = |ip: &str| ip.parse::<IpAddr>().ok().and_then(|ip| a.rtt_hint.and_then(|h| h.get(&ip).copied()));
+        for f in result.flows.iter_mut() {
+            f.rtt_ms = hint(&f.remote_ip);
+            f.jitter_ms = None;
+        }
+        for r in result.region_servers.iter_mut() {
+            r.rtt_ms = hint(&r.server.ip);
+        }
+        if !result.flows.is_empty() {
+            notes.push("The iPhone USB mirror shows which servers the game uses but not exact timing, so ping is measured from this computer to the same servers.".into());
+        }
+    }
+    // Servers inside Pakistan: say so plainly and ask the player to confirm the in-game region.
+    let pk: Vec<String> = result
+        .region_servers
+        .iter()
+        .map(|r| &r.server)
+        .chain(result.match_server.iter())
+        .filter(|s| s.country.as_deref() == Some("PK"))
+        .map(|s| format!("{}{}", s.ip, s.city.as_deref().map(|c| format!(" ({c})")).unwrap_or_default()))
+        .collect();
+    if !pk.is_empty() {
+        notes.push(format!(
+            "Found a game server inside Pakistan: {}. Check which region the game lists it under and type that region and its ping below.",
+            pk.join(", ")
+        ));
+    }
     if result.match_server.is_none() && result.region_servers.is_empty() && !cap.packets.is_empty() {
         notes.push(format!("Recorded {} packets.", cap.packets.len()));
-        if local_devices.len() <= 1 {
+        let one_device_expected = matches!(setup, ConnectionSetup::UsbMirror | ConnectionSetup::PhoneCapture | ConnectionSetup::Emulator);
+        if local_devices.len() <= 1 && result.flows.is_empty() && !one_device_expected {
             notes.push(
                 "Only one device's traffic was seen, so the phone's game traffic did not pass through this adapter. \
                  iPhone: plug it in by cable and choose \"iPhone over USB (rvi0)\". Android without a cable: use the PCAPdroid option. \

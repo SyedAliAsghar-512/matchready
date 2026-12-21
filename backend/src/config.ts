@@ -81,6 +81,10 @@ export const HOSTING_OWNERS: Record<number, string> = {
   13335: "Cloudflare",
   20940: "Akamai",
   16625: "Akamai",
+  21859: "Zenlayer",
+  139341: "ACE (Tencent edge)",
+  37963: "Alibaba Cloud",
+  133929: "Tencent Cloud",
 };
 
 /** Hosting / cloud ASN allow-list: isps.json hostingAsns + the contract's list + HOSTING_ASNS_EXTRA. */

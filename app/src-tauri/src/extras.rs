@@ -36,7 +36,34 @@ pub async fn attach_game_ping(state: &AppState, reading: &GamePingReading) {
         .map(|(_, r)| r.clone());
     let Some(result) = recent else { return };
     let mut matched = result.clone();
-    matched.region_servers.retain(|r| reading.regions.iter().any(|g| g.region_id == r.region_id && g.ms.is_some()));
+    matched.region_servers.clear();
+    for g in reading.regions.iter().filter(|g| g.ms.is_some()) {
+        let game_ms = g.ms.unwrap_or(0.0);
+        // 1) a server we already placed in that region
+        if let Some(r) = result.region_servers.iter().find(|r| r.region_id == g.region_id) {
+            matched.region_servers.push(r.clone());
+            continue;
+        }
+        // 2) otherwise the found server whose ping from this computer is closest to the game's
+        //    number (within 8 ms or 25%): the player just told us which region it is.
+        let tol = (game_ms * 0.25).max(8.0);
+        let best = result
+            .region_servers
+            .iter()
+            .filter(|r| r.rtt_ms.map(|x| (x - game_ms).abs() <= tol).unwrap_or(false))
+            .min_by(|a, b| {
+                let da = (a.rtt_ms.unwrap_or(f64::MAX) - game_ms).abs();
+                let db = (b.rtt_ms.unwrap_or(f64::MAX) - game_ms).abs();
+                da.total_cmp(&db)
+            });
+        if let Some(r) = best {
+            let mut r = r.clone();
+            r.region_id = g.region_id;
+            r.server.region_id = g.region_id;
+            r.clues.push(format!("The player's game showed {} at {:.0} ms; this server answers in {:.0} ms.", g.region_id.display_name(), game_ms, r.rtt_ms.unwrap_or(0.0)));
+            matched.region_servers.push(r);
+        }
+    }
     if let Some(ms) = &matched.match_server {
         if !reading.regions.iter().any(|g| g.region_id == ms.region_id && g.ms.is_some()) {
             matched.match_server = None;
@@ -185,14 +212,15 @@ struct BackendLookup {
 impl IpInfoLookup for BackendLookup {
     fn lookup<'a>(&'a self, ip: IpAddr) -> LookupFuture<'a> {
         Box::pin(async move {
-            let map = self.engine.api().ipinfo(&[ip.to_string()]).await.ok()?;
-            let e = map.get(&ip.to_string())?;
+            let map = self.engine.ip_info(&[ip]).await;
+            let e = map.get(&ip)?;
             Some(IpOwnerInfo {
                 owner: e.owner.clone().or_else(|| e.as_name.clone()),
                 asn: e.asn,
                 city: e.city.clone(),
                 country: e.country.clone(),
-                ..Default::default()
+                lat: e.lat,
+                lon: e.lon,
             })
         })
     }
@@ -296,6 +324,29 @@ async fn share_findings(state: &AppState, result: &CaptureResult, reading: Optio
     });
 }
 
+/// Ping the given IPs from this computer (ICMP, a few probes each, in parallel).
+async fn ping_ips(state: &AppState, mut ips: Vec<String>) -> HashMap<IpAddr, f64> {
+    ips.sort();
+    ips.dedup();
+    let mut tasks = Vec::new();
+    for ip in ips.into_iter().take(16) {
+        let engine = state.engine.clone();
+        tasks.push(tokio::spawn(async move {
+            let st = engine.ping(&ip, 8, 120, ProbeMethod::Icmp).await.ok();
+            (ip, st.and_then(|s| s.median_ms))
+        }));
+    }
+    let mut got = HashMap::new();
+    for t in tasks {
+        if let Ok((ip, Some(ms))) = t.await {
+            if let Ok(addr) = ip.parse::<IpAddr>() {
+                got.insert(addr, (ms * 10.0).round() / 10.0);
+            }
+        }
+    }
+    got
+}
+
 /// Analyse a recording made on the phone (PCAPdroid) or chosen on this computer.
 async fn analyze_recording(state: &AppState, bytes: Vec<u8>, mode: &str) -> Res<CaptureResult> {
     let mode = match mode {
@@ -314,6 +365,7 @@ async fn analyze_recording(state: &AppState, bytes: Vec<u8>, mode: &str) -> Res<
         default_region: Some(settings.game_region),
         game_mode: Some("tdm"),
         cities: None,
+        rtt_hint: None,
     };
     let result = capture::analyze_bytes(bytes, mode, ConnectionSetup::PhoneCapture, opts).await?;
     *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
@@ -359,9 +411,25 @@ pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res
         default_region: Some(settings.game_region),
         game_mode: Some("tdm"),
         cities: None,
+        rtt_hint: None,
     };
-    let result = session.stop_and_analyze(opts).await?;
-
+    let result = if session.options().setup == ConnectionSetup::UsbMirror {
+        // iPhone USB mirror: find the servers from the capture, ping exactly those from this
+        // computer, then place them in regions using that real ping.
+        let iface = session.options().interface_name.clone();
+        let mode = session.options().mode;
+        let packets = session.stop().await?;
+        let first = capture::analyze(packets.clone(), mode, ConnectionSetup::UsbMirror, &iface, opts).await;
+        let mut ips: Vec<String> = first.flows.iter().map(|f| f.remote_ip.clone()).collect();
+        if let Some(m) = &first.match_server {
+            ips.push(m.ip.clone());
+        }
+        let hints = ping_ips(&state, ips).await;
+        let opts2 = AnalyzeOptions { rtt_hint: Some(&hints), ..opts };
+        capture::analyze(packets, mode, ConnectionSetup::UsbMirror, &iface, opts2).await
+    } else {
+        session.stop_and_analyze(opts).await?
+    };
     *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
     share_findings(&state, &result, reading).await;
     Ok(result)
