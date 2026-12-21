@@ -100,6 +100,9 @@ pub struct CheckContext {
     pub install_id: String,
     /// "Players on your ISP" medians per region. When empty the engine asks `/v1/stats`.
     pub community_medians: HashMap<RegionId, f64>,
+    /// Real game servers this player found with Find my server (best first). The check pings
+    /// them and traces the route to the best one for the chosen region.
+    pub own_servers: Vec<mrtypes::GameServer>,
 }
 
 impl Default for CheckContext {
@@ -117,6 +120,7 @@ impl Default for CheckContext {
             share_anonymous: false,
             install_id: String::new(),
             community_medians: HashMap::new(),
+            own_servers: vec![],
         }
     }
 }

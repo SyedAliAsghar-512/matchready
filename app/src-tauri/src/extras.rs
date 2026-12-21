@@ -24,6 +24,71 @@ pub struct ExtrasState {
     pub last_capture: parking_lot::Mutex<Option<(std::time::Instant, CaptureResult)>>,
 }
 
+// ------------------------------------------------------------------ found servers (kept locally)
+
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
+struct FoundRecord {
+    server: GameServer,
+    rtt_ms: Option<f64>,
+}
+
+fn found_path(state: &AppState) -> std::path::PathBuf {
+    state.dirs.data.join("found_servers.json")
+}
+
+fn read_found(state: &AppState) -> Vec<FoundRecord> {
+    std::fs::read(found_path(state)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+}
+
+fn write_found(state: &AppState, list: &[FoundRecord]) {
+    if let Ok(b) = serde_json::to_vec(list) {
+        let _ = std::fs::write(found_path(state), b);
+    }
+}
+
+/// Keep the servers a capture found (newest first, one entry per IP, at most 40).
+pub fn remember_found(state: &AppState, result: &CaptureResult) {
+    let mut fresh: Vec<FoundRecord> = Vec::new();
+    if let Some(m) = &result.match_server {
+        fresh.push(FoundRecord { server: m.clone(), rtt_ms: result.flows.iter().find(|f| f.remote_ip == m.ip).and_then(|f| f.rtt_ms) });
+    }
+    for r in &result.region_servers {
+        fresh.push(FoundRecord { server: r.server.clone(), rtt_ms: r.rtt_ms });
+    }
+    if fresh.is_empty() {
+        return;
+    }
+    let mut list = read_found(state);
+    list.retain(|o| !fresh.iter().any(|n| n.server.ip == o.server.ip));
+    fresh.extend(list);
+    fresh.truncate(40);
+    write_found(state, &fresh);
+}
+
+/// The player's own found servers for checks: confirmed first, then nearest.
+pub fn own_servers(state: &AppState) -> Vec<GameServer> {
+    let mut list = read_found(state);
+    let rank = |c: &Confidence| match c {
+        Confidence::High => 0,
+        Confidence::Medium => 1,
+        Confidence::Low => 2,
+    };
+    list.sort_by(|a, b| rank(&a.server.confidence).cmp(&rank(&b.server.confidence)).then(a.rtt_ms.unwrap_or(f64::MAX).total_cmp(&b.rtt_ms.unwrap_or(f64::MAX))));
+    list.into_iter().map(|r| r.server).collect()
+}
+
+/// The player said which region a found server is: store it as confirmed.
+fn confirm_found(state: &AppState, ip: &str, region: RegionId) {
+    let mut list = read_found(state);
+    if let Some(i) = list.iter().position(|r| r.server.ip == ip) {
+        let mut r = list.remove(i);
+        r.server.region_id = region;
+        r.server.confidence = Confidence::High;
+        list.insert(0, r);
+        write_found(state, &list);
+    }
+}
+
 /// After the player types the ping the game showed, attach it to the servers the last capture
 /// (within 30 minutes) found in that region, and share it if sharing is on.
 pub async fn attach_game_ping(state: &AppState, reading: &GamePingReading) {
@@ -40,7 +105,7 @@ pub async fn attach_game_ping(state: &AppState, reading: &GamePingReading) {
     for g in reading.regions.iter().filter(|g| g.ms.is_some()) {
         let game_ms = g.ms.unwrap_or(0.0);
         // 1) a server we already placed in that region
-        if let Some(r) = result.region_servers.iter().find(|r| r.region_id == g.region_id) {
+        if let Some(r) = result.region_servers.iter().find(|r| r.region_id == g.region_id && r.confidence != Confidence::Low) {
             matched.region_servers.push(r.clone());
             continue;
         }
@@ -61,6 +126,7 @@ pub async fn attach_game_ping(state: &AppState, reading: &GamePingReading) {
             r.region_id = g.region_id;
             r.server.region_id = g.region_id;
             r.clues.push(format!("The player's game showed {} at {:.0} ms; this server answers in {:.0} ms.", g.region_id.display_name(), game_ms, r.rtt_ms.unwrap_or(0.0)));
+            confirm_found(state, &r.server.ip, g.region_id);
             matched.region_servers.push(r);
         }
     }
@@ -369,6 +435,7 @@ async fn analyze_recording(state: &AppState, bytes: Vec<u8>, mode: &str) -> Res<
     };
     let result = capture::analyze_bytes(bytes, mode, ConnectionSetup::PhoneCapture, opts).await?;
     *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
+    remember_found(state, &result);
     share_findings(state, &result, reading).await;
     Ok(result)
 }
@@ -431,6 +498,7 @@ pub async fn capture_stop(state: State<'_, AppState>, capture_id: String) -> Res
         session.stop_and_analyze(opts).await?
     };
     *state.extras.last_capture.lock() = Some((std::time::Instant::now(), result.clone()));
+    remember_found(&state, &result);
     share_findings(&state, &result, reading).await;
     Ok(result)
 }

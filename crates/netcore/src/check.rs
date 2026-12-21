@@ -320,7 +320,7 @@ pub(crate) async fn run_check(shared: Arc<Shared>, opts: CheckOptions, ctx: Chec
             let _ = tx2.send(EngineEvent::Sample(LiveSample { series: id.as_str().to_string(), t, rtt_ms: r }));
         };
         let measured_fut = crate::regions::measure(&cfg, &region_ids, plan.region_samples, 150, base, &cancel, &on_sample);
-        let known_fut = known_servers(&shared, pinger.as_ref(), chosen, plan.server_count, &cancel);
+        let known_fut = known_servers(&shared, pinger.as_ref(), chosen, plan.server_count, &ctx.own_servers, &cancel);
         tokio::join!(measured_fut, known_fut)
     };
     let (measured, servers) = stage(&cancel, Duration::from_secs(60), servers_fut).await?.unwrap_or_default();
@@ -371,8 +371,18 @@ pub(crate) async fn run_check(shared: Arc<Shared>, opts: CheckOptions, ctx: Chec
         progress.emit(StageId::Route);
         let route_fut = async {
             let p = pinger.clone()?;
-            let (dst, label, city) = match best_addr.get(&chosen) {
-                Some((a, l, c)) => (*a, l.clone(), Some(c.clone())),
+            // Prefer the real game server the player found for this region.
+            let own = ctx.own_servers.iter().find(|s| s.region_id == chosen).and_then(|s| {
+                let ip: IpAddr = s.ip.parse().ok()?;
+                let place = [s.owner.clone(), s.city.clone().or_else(|| (s.country.as_deref() == Some("PK")).then(|| "Pakistan".to_string()))]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                Some((SocketAddr::new(ip, 0), format!("{} game server {}{}", chosen.display_name(), s.ip, if place.is_empty() { String::new() } else { format!(" ({place})") }), s.city.clone()))
+            });
+            let (dst, label, city) = match own.or_else(|| best_addr.get(&chosen).map(|(a, l, c)| (*a, l.clone(), Some(c.clone())))) {
+                Some(found) => found,
                 None => {
                     let rc = cfg.region(chosen)?;
                     let t = rc.targets.first()?;
@@ -502,12 +512,20 @@ pub(crate) async fn run_check(shared: Arc<Shared>, opts: CheckOptions, ctx: Chec
 
 /// Up to 10 community servers for the region, pinged from this PC. Servers that ignore ping are
 /// measured through the last hop that answers on the way to them.
-async fn known_servers(shared: &Shared, pinger: Option<&IcmpPinger>, region: RegionId, count: u32, cancel: &CancellationToken) -> Vec<ServerPing> {
+async fn known_servers(shared: &Shared, pinger: Option<&IcmpPinger>, region: RegionId, count: u32, own: &[GameServer], cancel: &CancellationToken) -> Vec<ServerPing> {
     let Some(pinger) = pinger else { return vec![] };
-    let list: Vec<GameServer> = match tokio::time::timeout(Duration::from_secs(6), shared.api.servers(Some(region))).await {
-        Ok(Ok(v)) => v,
-        _ => return vec![],
-    };
+    // the player's own finds for this region first, then the community list
+    let mut list: Vec<GameServer> = own.iter().filter(|s| s.region_id == region).cloned().collect();
+    if let Ok(Ok(v)) = tokio::time::timeout(Duration::from_secs(6), shared.api.servers(Some(region))).await {
+        for s in v {
+            if !list.iter().any(|o| o.ip == s.ip) {
+                list.push(s);
+            }
+        }
+    }
+    if list.is_empty() {
+        return vec![];
+    }
     let futs = list.into_iter().filter(|s| s.status != "stale").take(10).map(|server| async move {
         let Ok(IpAddr::V4(ip)) = server.ip.parse::<IpAddr>() else {
             return ServerPing { server, stats: None, answers_ping: false, via_hop_ip: None, community_median_ms: None };

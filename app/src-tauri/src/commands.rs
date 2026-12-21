@@ -96,6 +96,7 @@ fn build_context(state: &AppState) -> CheckContext {
         share_anonymous: s.share_anonymous,
         install_id: s.install_id.clone(),
         community_medians: HashMap::new(),
+        own_servers: crate::extras::own_servers(state),
     }
 }
 

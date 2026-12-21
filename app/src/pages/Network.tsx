@@ -4,6 +4,7 @@ import { Activity, AppWindow, BatteryCharging, Building2, Globe2, Layers, Networ
 import type { AppNetUse, BusyInfo, Hop, RegionId, RouteTrace, RouterInfo } from '../lib/types';
 import type { NetworkInfoBundle } from '../lib/extra-types';
 import { api, events } from '../lib/api';
+import { loadFound } from '../lib/found';
 import { useApp } from '../lib/store';
 import { REGIONS, REGION_NAME } from '../lib/config';
 import { duration, maskIp, ms } from '../lib/format';
@@ -31,12 +32,18 @@ export function NetworkPage() {
     api.getPcApps().then(setApps).catch(() => setApps([]));
   }, []);
 
+  const [traceTarget, setTraceTarget] = useState<{ ip: string; label: string; real: boolean } | null>(null);
   const trace = () => {
     setHops([]);
     setRoute(null);
     setTracing(true);
     const off = events.onTraceHop((h) => setHops((x) => [...x.filter((y) => y.ttl !== h.ttl), h].sort((a, b) => a.ttl - b.ttl)));
-    const target = REGIONS.find((r) => r.id === region)?.targets[0].host ?? '1.1.1.1';
+    // Prefer the real game server this player found for the region (confirmed first, nearest first).
+    const own = loadFound()
+      .filter((f) => f.regionId === region)
+      .sort((a, b) => Number(a.guessed) - Number(b.guessed) || (a.rttMs ?? 9999) - (b.rttMs ?? 9999))[0];
+    setTraceTarget(own ? { ip: own.ip, label: `game server ${own.ip}${own.city ? `, ${own.city}` : own.country === 'PK' ? ', Pakistan' : ''}`, real: true } : null);
+    const target = own?.ip ?? REGIONS.find((r) => r.id === region)?.targets[0].host ?? '1.1.1.1';
     api.traceRoute(target).then((r) => {
       setRoute(r);
       setHops(r.hops);
@@ -59,7 +66,7 @@ export function NetworkPage() {
 
       <section className="card">
         <div className="card-head">
-          <h3><RouteIcon {...IC} className="dim" /> Route to {REGION_NAME[region]}</h3>
+          <h3><RouteIcon {...IC} className="dim" /> Route to {REGION_NAME[region]}{traceTarget ? <span className="dim small"> · {traceTarget.label} (found by you)</span> : <span className="dim small"> · cloud data center (estimate)</span>}</h3>
           <div className="row">
             <select className="select" style={{ width: 180, height: 30 }} value={region} onChange={(e) => setRegion(e.target.value as RegionId)} aria-label="Region to trace">
               {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
