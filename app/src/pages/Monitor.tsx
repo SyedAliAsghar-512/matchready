@@ -4,6 +4,7 @@ import type { ServerPing } from '../lib/types';
 import { api, isTauri } from '../lib/api';
 import { monitorLive } from '../lib/live';
 import { useMonitor, type MonitorTarget } from '../lib/monitor';
+import { loadFound } from '../lib/found';
 import { useApp } from '../lib/store';
 import { REGION_NAME, REGIONS } from '../lib/config';
 import { clock, duration, jitterLevel, lossLevel, ms, pct, pingLevel, worst } from '../lib/format';
@@ -26,6 +27,15 @@ export function Monitor() {
   }, []);
 
   const targets: MonitorTarget[] = useMemo(() => {
+    // 1) real game servers this player found with Find my server (nearest first)
+    const found = loadFound()
+      .slice()
+      .sort((a, b) => (a.rttMs ?? 9999) - (b.rttMs ?? 9999))
+      .map((f) => ({
+        ip: f.ip,
+        label: `${REGION_NAME[f.regionId]}${f.guessed ? '?' : ''} · ${f.city ?? (f.country === 'PK' ? 'Pakistan' : f.owner ?? 'game server')} · found by you${f.rttMs != null ? ` · ${Math.round(f.rttMs)} ms` : ''}`,
+        detail: `${f.kind === 'match' ? 'Match server' : 'Server-list ping server'} · ${f.owner ?? 'unknown owner'}${f.guessed ? ' · region not confirmed yet' : ''}`,
+      }));
     const fromServers = servers
       .filter((s) => s.server.status !== 'stale')
       .sort((a, b) => (a.server.regionId === settings.gameRegion ? -1 : 0) - (b.server.regionId === settings.gameRegion ? -1 : 0))
@@ -39,7 +49,8 @@ export function Monitor() {
       label: `${r.name} estimate · ${r.targets[0].city}`,
       detail: `${r.targets[0].provider} cloud endpoint — not the game server itself`,
     }));
-    return [...fromServers, ...fromRegions];
+    const seen = new Set<string>();
+    return [...found, ...fromServers, ...fromRegions].filter((t) => (seen.has(t.ip) ? false : (seen.add(t.ip), true)));
   }, [servers, settings.gameRegion]);
 
   useEffect(() => {

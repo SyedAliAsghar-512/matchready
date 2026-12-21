@@ -34,7 +34,7 @@ export type CaptureMode = 'match' | 'server-list';
 /** phone://capture-received: the phone's PCAPdroid file arrived and is being analysed. */
 export interface CaptureReceived { bytes: number; mode: CaptureMode }
 export interface CaptureInterface { name: string; displayName: string; kind: string; suggested: boolean }
-export interface CaptureStatus { captureId: string; seconds: number; packets: number; flows: number }
+export interface CaptureStatus { captureId: string; seconds: number; packets: number; flows: number; ready?: boolean }
 export interface SharingResult { ok: boolean; undoToken: string; steps?: string[] }
 export interface MonitorResult { stats: LatencyStats; route: RouteTrace | null }
 export interface SpeedResult { mbps: number; minMbps: number; medianMbps: number }

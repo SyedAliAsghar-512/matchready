@@ -12,6 +12,7 @@ import { cls, ms } from '../../lib/format';
 import { PhoneCaptureIllus, SetupDiagram } from '../../components/illus';
 import { QrBox } from '../../components/QrBox';
 import { GamePingAsk } from '../../components/GamePingAsk';
+import { saveFound } from '../../lib/found';
 import { Choice, IC, Note, Spinner, Status } from '../../components/ui';
 
 type Setup = Exclude<ConnectionSetup, 'none'>;
@@ -110,6 +111,18 @@ export function FindServer() {
   }, [step, setup]);
 
   useEffect(() => events.onCaptureStatus((s) => s.captureId === captureId && setStatus(s)), [captureId]);
+  // Stop by itself as soon as the servers are found: no need to wait for the whole match.
+  const autoStopped = useRef(false);
+  useEffect(() => {
+    if (!status?.ready || !captureId || stopping || autoStopped.current) return;
+    autoStopped.current = true;
+    toast('Found the game servers. Stopped the capture for you.', 'good');
+    void stopCapture();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status?.ready, captureId, stopping]);
+  useEffect(() => {
+    if (captureId) autoStopped.current = false;
+  }, [captureId]);
 
   const needsSharing = setup === 'wired-through-pc' || setup === 'hotspot';
   const sharingReady = !needsSharing || sharing?.ok || macDone;
@@ -150,7 +163,9 @@ export function FindServer() {
     if (!captureId) return;
     setStopping(true);
     try {
-      setResult(await api.captureStop(captureId));
+      const r = await api.captureStop(captureId);
+      saveFound(r);
+      setResult(r);
       setCaptureId(null);
       setStep(3);
     } catch (e) {
@@ -160,6 +175,7 @@ export function FindServer() {
     }
   };
   const gotPhoneResult = (r: CaptureResult) => {
+    saveFound(r);
     setResult(r);
     setStep(3);
   };
@@ -281,6 +297,7 @@ export function FindServer() {
                 <p className="muted small num">{status ? `${status.seconds} s · ${status.packets.toLocaleString()} packets · ${status.flows} flows` : 'Waiting for traffic…'}</p>
               </div>
               <button className="btn" onClick={stopCapture} disabled={stopping}>{stopping ? <Spinner /> : <Square size={14} strokeWidth={1.5} />} Stop and analyse</button>
+              <span className="small dim">Stops by itself as soon as the game servers show up.</span>
             </div>
           ) : (
             <div className="row between">

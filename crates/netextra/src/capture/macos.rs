@@ -13,11 +13,12 @@ use std::time::Duration;
 /// `max` seconds pass, or if tcpdump dies. The file is then handed back to the user.
 const ROOT_SCRIPT: &str = r#"#!/bin/sh
 OUT="$1"; SENT="$2"; MAX="$3"; IFACE="$4"; OWNER="$5"
+# -G MAX -W 1: tcpdump stops on its own after MAX seconds, even if the app quits mid-capture.
 # The iPhone USB mirror (rvi*) defaults to Apple's PKTAP link type, and files tcpdump writes in
 # that mode can't be read back. Ask for plain Raw IP instead (tested on rvi0: works).
 case "$IFACE" in
-  rvi*) /usr/sbin/tcpdump -i "$IFACE" -y RAW -n -s 96 -U -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" & ;;
-  *)    /usr/sbin/tcpdump -i "$IFACE" -n -s 96 -U -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" & ;;
+  rvi*) /usr/sbin/tcpdump -i "$IFACE" -y RAW -n -s 96 -U -G "$MAX" -W 1 -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" & ;;
+  *)    /usr/sbin/tcpdump -i "$IFACE" -n -s 96 -U -G "$MAX" -W 1 -w "$OUT" 'udp or tcp' >/dev/null 2>"$OUT.log" & ;;
 esac
 PID=$!
 i=0
@@ -110,6 +111,13 @@ impl Platform {
         Ok(Platform { child, pcap, log, sentinel, _script: script })
     }
 
+    /// Packets captured so far (headers only), read from the running capture file.
+    pub(crate) async fn snapshot(&self) -> Vec<PacketMeta> {
+        let path = self.pcap.path().to_path_buf();
+        tokio::task::spawn_blocking(move || super::parse_capture_file(&path).unwrap_or_default()).await.unwrap_or_default()
+    }
+
+    #[allow(dead_code)]
     pub(crate) async fn progress(&self) -> (u64, u64) {
         let path = self.pcap.path().to_path_buf();
         tokio::task::spawn_blocking(move || {
@@ -210,6 +218,20 @@ pub(crate) fn build_interfaces(blocks: &[(String, bool, bool, bool)], ports: &[(
     out
 }
 
+pub(crate) async fn list_interfaces_with(fresh_mirror: Option<&str>) -> Result<Vec<CaptureInterface>, AppError> {
+    let mut list = list_interfaces().await?;
+    if let Some(fresh) = fresh_mirror {
+        // only the fresh mirror carries the phone's traffic: drop stale ones and suggest it
+        list.retain(|i| i.kind != "usb-mirror" || i.name == fresh);
+        if list.iter().any(|i| i.name == fresh) {
+            for i in list.iter_mut() {
+                i.suggested = i.name == fresh;
+            }
+        }
+    }
+    Ok(list)
+}
+
 pub(crate) async fn list_interfaces() -> Result<Vec<CaptureInterface>, AppError> {
     let ifc = run_cmd("/sbin/ifconfig", &[], Duration::from_secs(5)).await?;
     let ports = run_cmd("/usr/sbin/networksetup", &["-listallhardwareports"], Duration::from_secs(10))
@@ -297,18 +319,27 @@ pub async fn connected_iphones() -> Vec<String> {
     found
 }
 
-/// If an iPhone is plugged in and no `rvi` mirror exists yet, start one (`rvictl -s`, no admin).
+/// Start a fresh USB mirror for a plugged-in iPhone and return its interface (e.g. "rvi0").
+/// After the phone is unplugged and plugged back in, an old `rvi` interface stays behind but
+/// carries nothing, so any old mapping for the phone is removed first (no admin needed).
 pub async fn ensure_iphone_mirror() -> Option<String> {
-    let have = run_cmd("/sbin/ifconfig", &["-l"], Duration::from_secs(5)).await.ok()?;
-    if have.stdout.split_whitespace().any(|i| i.starts_with("rvi")) {
+    let phones = connected_iphones().await;
+    let udid = phones.first()?;
+    if tokio::fs::metadata(RVICTL).await.is_err() {
         return None;
     }
-    for udid in connected_iphones().await {
-        if rvictl_start(&udid).await.is_ok() {
-            return Some(udid);
+    for _ in 0..3 {
+        match run_cmd(RVICTL, &["-x", udid], Duration::from_secs(15)).await {
+            Ok(o) if o.stdout.contains("SUCCEEDED") => continue,
+            _ => break,
         }
     }
-    None
+    let out = run_cmd(RVICTL, &["-s", udid], Duration::from_secs(20)).await.ok()?;
+    if !out.stdout.contains("SUCCEEDED") {
+        return None;
+    }
+    // "Starting device 00008150-… [SUCCEEDED] with interface rvi0"
+    out.stdout.split_whitespace().find(|w| w.starts_with("rvi")).map(|w| w.trim_matches(|c: char| !c.is_ascii_alphanumeric()).to_string())
 }
 
 /// Remove the iPhone USB mirror interface (`rvictl -x <udid>`).

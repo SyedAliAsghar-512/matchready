@@ -103,6 +103,34 @@ pub struct CaptureStatus {
     pub packets: u64,
     /// Remote endpoints so far.
     pub flows: u64,
+    /// The capture already has what it needs (server-list pings or a steady match stream),
+    /// so the app can stop it now instead of waiting.
+    #[serde(default)]
+    pub ready: bool,
+}
+
+/// Is a running capture already good enough to stop?
+/// Server list: 4+ game ping servers (UDP 8030) answered and none new for 4 s.
+/// Match: a steady game stream has run for 20 s.
+pub fn capture_ready(mode: CaptureMode, packets: &[PacketMeta]) -> bool {
+    if packets.is_empty() {
+        return false;
+    }
+    let start = packets.iter().map(|p| p.ts).fold(f64::MAX, f64::min);
+    let end = packets.iter().map(|p| p.ts).fold(f64::MIN, f64::max);
+    let flows = build_flows(packets);
+    match mode {
+        CaptureMode::ServerList => {
+            let scan = server_list_scan(&flows, start);
+            let ping: Vec<&analysis::ListCandidate> = scan.candidates.iter().filter(|c| c.key.port == analysis::PUBG_PING_PORT).collect();
+            let newest = ping.iter().map(|c| start + c.first_seen).fold(f64::MIN, f64::max);
+            ping.len() >= 4 && end - newest >= 4.0
+        }
+        CaptureMode::Match => {
+            let scores = score_flows(&flows, start, (end - start).max(0.0));
+            scores.first().map(|t| t.score >= 0.5 && t.key.proto == 17 && t.duration >= 20.0).unwrap_or(false)
+        }
+    }
 }
 
 /// Header-only packets from a finished capture.
@@ -136,9 +164,9 @@ type PlatformCapture = windows::Platform;
 pub async fn list_interfaces() -> Result<Vec<CaptureInterface>, AppError> {
     #[cfg(target_os = "macos")]
     {
-        // A plugged-in iPhone needs Apple's USB mirror (rvi0) before it can be captured.
-        let _ = macos::ensure_iphone_mirror().await;
-        macos::list_interfaces().await
+        // A plugged-in iPhone needs a fresh Apple USB mirror (rviN) before it can be captured.
+        let fresh = macos::ensure_iphone_mirror().await;
+        macos::list_interfaces_with(fresh.as_deref()).await
     }
     #[cfg(windows)]
     {
@@ -194,11 +222,21 @@ impl CaptureSession {
     /// Progress for the UI. On macOS the growing pcap file is read; on Windows only the time.
     pub async fn status(&self) -> CaptureStatus {
         let seconds = self.started.elapsed().as_secs();
-        #[cfg(any(target_os = "macos", windows))]
-        let (packets, flows) = self.platform.progress().await;
+        #[cfg(target_os = "macos")]
+        let (packets, flows, ready) = {
+            let pk = self.platform.snapshot().await;
+            let n = build_flows(&pk).len() as u64;
+            let ready = capture_ready(self.opts.mode, &pk);
+            (pk.len() as u64, n, ready)
+        };
+        #[cfg(windows)]
+        let (packets, flows, ready) = {
+            let (p, f) = self.platform.progress().await;
+            (p, f, false)
+        };
         #[cfg(not(any(target_os = "macos", windows)))]
-        let (packets, flows) = (0u64, 0u64);
-        CaptureStatus { capture_id: self.id.clone(), seconds, packets, flows }
+        let (packets, flows, ready) = (0u64, 0u64, false);
+        CaptureStatus { capture_id: self.id.clone(), seconds, packets, flows, ready }
     }
 
     /// Stop capturing and return the packet headers. Temporary files are deleted.
@@ -435,6 +473,34 @@ pub async fn analyze(mut cap: CapturedPackets, mode: CaptureMode, setup: Connect
                     clues: p.clues.clone(),
                 });
             }
+            // Servers we couldn't place still matter: list them with a best guess from their ping
+            // (from Pakistan: <45 ms Pakistan/Gulf, <170 ms Asia, <260 ms KRJP/Europe, else Americas),
+            // marked low confidence so the player confirms with the game's own list.
+            let from_pk = a.user_city.map(|c| cities.pakistan.iter().any(|x| x.name.eq_ignore_ascii_case(c))).unwrap_or(true);
+            for m in &measured {
+                if placements.iter().any(|p| p.ip == m.ip) {
+                    continue;
+                }
+                let by_country = m.info.as_ref().and_then(|i| i.country.as_deref()).and_then(regions::region_for_country);
+                let by_ping = m.rtt_ms.filter(|_| from_pk).map(|ms| {
+                    if ms < 45.0 { RegionId::Me } else if ms < 170.0 { RegionId::Asia } else if ms < 260.0 { RegionId::Krjp } else { RegionId::Na }
+                });
+                let Some(region) = by_country.or(by_ping) else { continue };
+                let mut server = server_from(m.ip, region, "region-test", m.info.as_ref(), Confidence::Low, "unknown");
+                if server.country.is_none() && m.rtt_ms.map(|x| x < 30.0).unwrap_or(false) && from_pk {
+                    server.country = Some("PK".into());
+                }
+                let mut clues = Vec::new();
+                match (by_country.is_some(), m.rtt_ms) {
+                    (true, _) => clues.push("Region guessed from the server's country. Confirm with the game's server list.".to_string()),
+                    (false, Some(ms)) => clues.push(format!("Region guessed from its {ms:.0} ms ping. Confirm with the game's server list.")),
+                    _ => {}
+                }
+                result.region_servers.push(RegionServerFinding { region_id: region, server, rtt_ms: m.rtt_ms, confidence: Confidence::Low, clues });
+            }
+            // guesses after the confident matches, nearest first
+            let confident = result.region_servers.iter().filter(|r| r.confidence != Confidence::Low).count();
+            result.region_servers[confident..].sort_by(|a, b| a.rtt_ms.unwrap_or(f64::MAX).total_cmp(&b.rtt_ms.unwrap_or(f64::MAX)));
             result.flows = scan
                 .candidates
                 .iter()
@@ -570,8 +636,10 @@ mod tests {
         let opts = AnalyzeOptions { reading: Some(&reading), lookup: Some(&FakeLookup), user_location: karachi, ..Default::default() };
         let r = analyze(cap, CaptureMode::ServerList, ConnectionSetup::Hotspot, "Local Area Connection* 10", opts).await;
         assert_eq!(r.mode, "server-list");
-        let regions: Vec<RegionId> = r.region_servers.iter().map(|f| f.region_id).collect();
+        // confident matches first; anything else is listed as a low-confidence guess
+        let regions: Vec<RegionId> = r.region_servers.iter().filter(|f| f.confidence != Confidence::Low).map(|f| f.region_id).collect();
         assert_eq!(regions, vec![RegionId::Me, RegionId::Asia, RegionId::Eu, RegionId::Krjp]);
+        assert!(r.region_servers.iter().skip(4).all(|f| f.confidence == Confidence::Low));
         let me = &r.region_servers[0];
         assert_eq!(me.server.ip, "43.1.1.1");
         assert_eq!(me.confidence, Confidence::High);
@@ -622,6 +690,25 @@ mod import_tests {
         }
         frames.push((1001.0, eth_udp(phone, [8, 8, 8, 8], 5353, 53, 40, 1)));
         pcap(&frames, 1)
+    }
+
+    #[test]
+    fn ready_when_server_list_pings_settle() {
+        use crate::capture::analysis::tests::pkt;
+        let phone = "10.90.22.90";
+        let servers = ["156.59.155.102", "162.62.64.224", "119.28.157.14", "101.44.196.69", "43.134.140.151"];
+        let mut v = Vec::new();
+        for i in 0..3 {
+            for (n, s) in servers.iter().enumerate() {
+                let t = 10.0 + i as f64 + n as f64 * 0.01;
+                v.push(pkt(t, phone, s, 50000 + n as u16, 8030, 50));
+                v.push(pkt(t + 0.02, s, phone, 8030, 50000 + n as u16, 50));
+            }
+        }
+        assert!(!capture_ready(CaptureMode::ServerList, &v), "too soon: the last server just appeared");
+        v.push(pkt(16.0, phone, "8.8.8.8", 5353, 443, 60));
+        assert!(capture_ready(CaptureMode::ServerList, &v), "5 servers, nothing new for 4 s");
+        assert!(!capture_ready(CaptureMode::Match, &v));
     }
 
     #[tokio::test]

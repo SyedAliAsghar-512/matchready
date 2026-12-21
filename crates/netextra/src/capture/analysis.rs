@@ -318,6 +318,9 @@ pub struct ServerListScan {
 
 /// Find server-list ping bursts. Each endpoint's activity is split into episodes (gap > 5 s);
 /// episode starts from different servers within 3 s form one round.
+/// UDP port PUBG MOBILE's server list pings (22-byte probes), seen in real captures.
+pub const PUBG_PING_PORT: u16 = 8030;
+
 pub fn server_list_scan(flows: &BTreeMap<FlowKey, Flow>, capture_start: f64) -> ServerListScan {
     // 1) small request/reply UDP endpoints
     let mut eps: Vec<(FlowKey, Vec<(f64, f64)>)> = Vec::new();
@@ -340,8 +343,15 @@ pub fn server_list_scan(flows: &BTreeMap<FlowKey, Flow>, capture_start: f64) -> 
                 _ => episodes.push((t, t)),
             }
         }
-        // an exchange that lasts the whole capture is a stream, not a ping burst
-        if episodes.iter().any(|e| e.1 - e.0 > 20.0) {
+        // A long, busy exchange is a stream (match / voice), not a ping test. The server list
+        // keeps pinging slowly (about one probe a second) for as long as it is open, so only
+        // treat long episodes as streams when they are also busy.
+        let total = (f.out_t.len() + f.in_t.len()) as f64;
+        let busy_stream = episodes.iter().any(|e| {
+            let len = e.1 - e.0;
+            len > 20.0 && total / len.max(1.0) > 4.0
+        });
+        if busy_stream {
             continue;
         }
         eps.push((*key, episodes));
@@ -371,10 +381,13 @@ pub fn server_list_scan(flows: &BTreeMap<FlowKey, Flow>, capture_start: f64) -> 
     let mut cands: Vec<ListCandidate> = Vec::new();
     for (i, (key, _)) in eps.iter().enumerate() {
         let in_rounds: Vec<usize> = rounds.iter().enumerate().filter(|(_, r)| r.contains(&i)).map(|(n, _)| n).collect();
-        if in_rounds.is_empty() {
+        // PUBG MOBILE's region ping servers answer small UDP probes on port 8030 (seen in real
+        // iPhone captures); those count even when the list stayed open between the two looks.
+        let known_ping_port = key.port == PUBG_PING_PORT;
+        if in_rounds.is_empty() && !known_ping_port {
             continue;
         }
-        if n_rounds >= 2 && in_rounds.len() < 2 {
+        if n_rounds >= 2 && in_rounds.len() < 2 && !known_ping_port {
             continue;
         }
         let f = &flows[key];
@@ -404,6 +417,24 @@ pub(crate) mod tests {
     }
 
     const PHONE: &str = "192.168.137.2";
+
+    #[test]
+    fn slow_continuous_pings_on_the_pubg_port_are_found() {
+        // The list stays open ~40 s and the game pings two servers about once a second.
+        let mut v = Vec::new();
+        for i in 0..40 {
+            let t = 100.0 + i as f64;
+            v.push(pkt(t, PHONE, "156.59.155.102", 50001, 8030, 50));
+            v.push(pkt(t + 0.012, "156.59.155.102", PHONE, 8030, 50001, 50));
+            v.push(pkt(t + 0.1, PHONE, "162.62.64.224", 50002, 8030, 50));
+            v.push(pkt(t + 0.231, "162.62.64.224", PHONE, 8030, 50002, 50));
+        }
+        let flows = build_flows(&v);
+        let scan = server_list_scan(&flows, 100.0);
+        let ips: Vec<String> = scan.candidates.iter().map(|c| c.key.ip.to_string()).collect();
+        assert!(ips.contains(&"156.59.155.102".to_string()), "{ips:?}");
+        assert!(ips.contains(&"162.62.64.224".to_string()), "{ips:?}");
+    }
 
     /// A synthetic match: game server streams at 30 pps both ways for `secs`, plus noise.
     pub fn match_capture(secs: f64) -> Vec<PacketMeta> {
