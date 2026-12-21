@@ -72,6 +72,17 @@ pub struct IspsFile {
     pub pta: serde_json::Value,
     #[serde(default)]
     pub hosting_asns: Vec<u32>,
+    /// Game-server ranges with no public route owner (PUBG MOBILE's Pakistani servers).
+    #[serde(default)]
+    pub game_host_prefixes: Vec<GameHostPrefix>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GameHostPrefix {
+    pub prefix: String,
+    pub owner: String,
+    pub country: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -149,7 +160,7 @@ impl NetConfig {
         });
         let isps = serde_json::from_str::<IspsFile>(ISPS_JSON).unwrap_or_else(|e| {
             log::error!("bundled isps.json invalid: {e}");
-            IspsFile { version: 0, isps: vec![], pta: serde_json::Value::Null, hosting_asns: vec![] }
+            IspsFile { version: 0, isps: vec![], pta: serde_json::Value::Null, hosting_asns: vec![], game_host_prefixes: vec![] }
         });
         let cities = serde_json::from_str::<CitiesFile>(CITIES_JSON).unwrap_or_else(|e| {
             log::error!("bundled cities.json invalid: {e}");
@@ -203,6 +214,21 @@ impl NetConfig {
 
     pub fn is_hosting_asn(&self, asn: u32) -> bool {
         self.isps.hosting_asns.contains(&asn)
+    }
+
+    /// Owner and country of a known game-server range with no public owner.
+    pub fn game_host(&self, ip: std::net::IpAddr) -> Option<&GameHostPrefix> {
+        let std::net::IpAddr::V4(v4) = ip else { return None };
+        let n = u32::from(v4);
+        self.isps.game_host_prefixes.iter().find(|g| {
+            let Some((base, bits)) = g.prefix.split_once('/') else { return false };
+            let (Ok(base), Ok(bits)) = (base.parse::<std::net::Ipv4Addr>(), bits.parse::<u32>()) else { return false };
+            if !(8..=32).contains(&bits) {
+                return false;
+            }
+            let mask = if bits == 32 { u32::MAX } else { !(u32::MAX >> bits) };
+            n & mask == u32::from(base) & mask
+        })
     }
 
     /// Coordinates for a city name. Accepts decorated names such as "Riyadh (unconfirmed)" or
@@ -355,6 +381,9 @@ mod tests {
         assert!(!c.regions.stun.is_empty());
         assert!(!c.regions.stability_targets.is_empty());
         assert!(!c.isps.hosting_asns.is_empty());
+        let pk = c.game_host("43.245.206.89".parse().unwrap()).expect("PUBG Pakistan range");
+        assert_eq!(pk.owner, "Multinet Broadband");
+        assert!(c.game_host("43.245.208.1".parse().unwrap()).is_none());
     }
 
     #[test]

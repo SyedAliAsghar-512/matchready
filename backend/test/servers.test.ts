@@ -162,6 +162,17 @@ describe("POST /v1/servers/report", () => {
     const body = await jsonOf(await call("/v1/servers/report", { body: report() }));
     expect(body).toEqual({ accepted: false, verified: false, reason: "asn-unknown" });
   });
+
+  it("accepts PUBG MOBILE's Pakistani servers that have no public owner", async () => {
+    vi.restoreAllMocks();
+    mockFetch(() => new Response("down", { status: 503 }));
+    const body = await jsonOf(await call("/v1/servers/report", { body: report({ ip: "43.245.206.89", regionId: "me" }) }));
+    expect(body).toEqual({ accepted: true, verified: false });
+    const [row] = await rows<{ owner: string | null; country: string | null; region_id: string }>("SELECT * FROM servers WHERE ip = '43.245.206.89'");
+    expect(row.owner).toBe("Multinet Broadband");
+    expect(row.country).toBe("PK");
+    expect(row.region_id).toBe("me");
+  });
 });
 
 describe("GET /v1/servers", () => {

@@ -634,6 +634,21 @@ function RegionConfirm({ onUpdate }: { result: CaptureResult; onUpdate: (r: Capt
   const [vals, setVals] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [missed, setMissed] = useState<RegionId[]>([]);
+  const [matched, setMatched] = useState(0);
+  const [shared, setShared] = useState<string | null>(null);
+  const autoShare = useApp((s) => s.settings?.shareAnonymous ?? false);
+  const shareNow = async () => {
+    setBusy(true);
+    try {
+      const out = await api.shareMyServers();
+      const ok = out.filter((o) => o.accepted).length;
+      setShared(`${ok} of ${out.length} confirmed servers are on the community list.`);
+    } catch (e) {
+      toast(errorMessage(e), 'bad');
+    } finally {
+      setBusy(false);
+    }
+  };
   const valid = (v: string) => v === '' || (/^\d{1,3}$/.test(v) && Number(v) >= 1 && Number(v) <= 999);
   const filled = CONFIRM_ORDER.filter((r) => vals[r]);
   const ok = filled.length > 0 && CONFIRM_ORDER.every((r) => valid(vals[r] ?? ''));
@@ -650,6 +665,7 @@ function RegionConfirm({ onUpdate }: { result: CaptureResult; onUpdate: (r: Capt
       const confirmed = new Set(updated.regionServers.filter((x) => x.confidence === 'high').map((x) => x.regionId));
       const notMatched = filled.filter((r) => !confirmed.has(r));
       setMissed(notMatched);
+      setMatched(filled.length - notMatched.length);
       onUpdate(updated);
       toast(`${filled.length - notMatched.length} of ${filled.length} regions matched to a server.`, notMatched.length ? 'info' : 'good');
     } catch (e) {
@@ -679,6 +695,11 @@ function RegionConfirm({ onUpdate }: { result: CaptureResult; onUpdate: (r: Capt
       </div>
       <div className="row mt-12">
         <button className="btn primary" disabled={!ok || busy} onClick={save}>{busy ? <Spinner /> : null} Match to servers</button>
+        {matched > 0 && !autoShare && !shared && (
+          <button className="btn" disabled={busy} onClick={shareNow}>Add to community list</button>
+        )}
+        {matched > 0 && autoShare && <span className="small muted">Shared with the community list (Settings › Share anonymous results is on).</span>}
+        {shared && <span className="small muted">{shared}</span>}
         {missed.length > 0 && <span className="small muted">No found server is close to {missed.map((r) => `${REGION_NAME[r]} ${vals[r]} ms`).join(', ')}. Capture again with the list open to catch it.</span>}
       </div>
     </section>

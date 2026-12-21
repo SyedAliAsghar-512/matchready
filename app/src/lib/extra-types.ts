@@ -1,3 +1,4 @@
+import type { GameServer } from './types';
 // Types that appear in shared/contracts/commands.md and api.md but not in types.ts.
 import type {
   CheckKind, Confidence, GamePingReading, Incident, LatencyStats, RegionId, RouteTrace, Verdict,
@@ -93,5 +94,16 @@ export interface EventBoard {
 export interface ServerReportCapture {
   regionId: RegionId; server: { ip: string }; rttMs: number | null; confidence: Confidence; clues: string[];
 }
+
+/** A server this player found (Community › Your servers). */
+export interface MyServer {
+  server: GameServer;
+  confirmed: boolean;
+  foundMs: number | null;
+  liveMs: number | null;
+  gameMs: number | null;
+}
+
+export interface ShareOutcome { ip: string; accepted: boolean; reason: string | null }
 
 export type { GamePingReading, ConnectionSetup };

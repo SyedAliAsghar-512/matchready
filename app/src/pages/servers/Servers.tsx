@@ -2,15 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Lock, RefreshCw } from 'lucide-react';
 import type { GameServer, RegionId, RegionPing, ServerPing } from '../../lib/types';
-import type { Rankings } from '../../lib/extra-types';
-import { api } from '../../lib/api';
+import type { MyServer, Rankings } from '../../lib/extra-types';
+import { api, errorMessage } from '../../lib/api';
 import { backend } from '../../lib/backend';
-import { useApp } from '../../lib/store';
+import { toast, useApp } from '../../lib/store';
 import { ALL_REGIONS, REGION_LOCK_NOTE, REGION_NAME, REGION_SHORT, ispById } from '../../lib/config';
 import { ms, pingStatus, timeAgo } from '../../lib/format';
 import { lowPingNote, regionPlace } from '../../lib/regions';
 import { HBars, Sparkline } from '../../components/charts';
-import { Note, PageHead, Status, Tabs, Toggle } from '../../components/ui';
+import { Note, PageHead, Spinner, Status, Tabs, Toggle } from '../../components/ui';
 import { FindServer } from './FindServer';
 import { ReadPing } from './ReadPing';
 import './servers.css';
@@ -183,6 +183,7 @@ function CommunityTab() {
 
   return (
     <>
+      <YourServers community={list} onShared={load} />
       <div className="filters">
         <div className="chips">
           <button className="chip" aria-pressed={region === 'all'} onClick={() => setRegion('all')}>All regions</button>
@@ -207,7 +208,7 @@ function CommunityTab() {
                 <tr key={s.server.ip} className="click" onClick={() => nav(`/servers/${s.server.ip}`)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && nav(`/servers/${s.server.ip}`)}>
                   <td>{REGION_SHORT[s.server.regionId]}</td>
                   <td><span className="mono small">{s.server.ip}</span><span className="sub">{s.server.kind === 'match' ? `Match server · ${s.server.mode === 'unknown' ? 'mode unknown' : s.server.mode.toUpperCase()}` : 'Region test server'}</span></td>
-                  <td>{s.server.owner}<span className="sub">{s.server.city}, {s.server.country}</span></td>
+                  <td>{s.server.owner ?? 'Unknown owner'}<span className="sub">{placeOf(s.server)}</span></td>
                   <td className="r dim">–</td>
                   <td className="r num">
                     {ms(s.stats?.medianMs)} <span className="dim">ms</span>
@@ -226,5 +227,79 @@ function CommunityTab() {
         Servers are found by players using <strong>Find my server</strong>. One becomes Verified after 3 different players report it. Servers that ignore ping are measured to the last hop that answers.
       </Note>
     </>
+  );
+}
+
+function placeOf(s: GameServer): string {
+  const country = s.country === 'PK' ? 'Pakistan' : s.country;
+  return [s.city, country].filter(Boolean).join(', ') || 'Location unknown';
+}
+
+/** The servers this player found and confirmed, with live ping and whether they are on the community list. */
+function YourServers({ community, onShared }: { community: ServerPing[] | null; onShared: () => void }) {
+  const nav = useNavigate();
+  const [mine, setMine] = useState<MyServer[] | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const refresh = () => { api.myServers().then(setMine).catch(() => setMine([])); };
+  useEffect(refresh, []);
+  if (!mine) return <div className="card tight muted small"><Spinner /> Checking the servers you found…</div>;
+  const confirmed = mine.filter((m) => m.confirmed);
+  const unconfirmed = mine.length - confirmed.length;
+  if (mine.length === 0) return null;
+  const onList = (ip: string) => (community ?? []).some((c) => c.server.ip === ip);
+  const notShared = confirmed.filter((m) => !onList(m.server.ip));
+  const share = async () => {
+    setSharing(true);
+    try {
+      const out = await api.shareMyServers();
+      const ok = out.filter((o) => o.accepted).length;
+      const bad = out.filter((o) => !o.accepted);
+      toast(bad.length ? `${ok} of ${out.length} servers added. ${bad.map((b) => `${b.ip}: ${b.reason ?? 'refused'}`).join(', ')}` : `${ok} servers added to the community list.`, bad.length ? 'info' : 'good');
+      onShared();
+    } catch (e) {
+      toast(errorMessage(e), 'bad');
+    } finally {
+      setSharing(false);
+    }
+  };
+  return (
+    <section className="card flush your-servers">
+      <div className="row your-head">
+        <div>
+          <h3>Your servers</h3>
+          <p className="small muted">Found with Find my server on this computer. Regions are the ones you confirmed from the game's server list.</p>
+        </div>
+        <span className="spacer" />
+        <button className="btn sm" onClick={refresh}>Ping again</button>
+        {notShared.length > 0 && (
+          <button className="btn sm primary" disabled={sharing} onClick={share}>{sharing ? <Spinner /> : null} Add {notShared.length} to community list</button>
+        )}
+      </div>
+      {confirmed.length > 0 ? (
+        <table className="tbl">
+          <thead><tr><th>Region</th><th>Server</th><th>Owner and location</th><th className="r">Game showed</th><th className="r">Live from your PC</th><th>Community list</th></tr></thead>
+          <tbody>
+            {confirmed.map((m) => (
+              <tr key={m.server.ip}>
+                <td className="nowrap">{REGION_NAME[m.server.regionId]}</td>
+                <td className="mono small">{m.server.ip}</td>
+                <td>{m.server.owner ?? 'Unknown owner'}<span className="sub">{placeOf(m.server)}</span></td>
+                <td className="r num">{m.gameMs != null ? <>{Math.round(m.gameMs)} <span className="dim">ms</span></> : <span className="dim">–</span>}</td>
+                <td className="r num">{m.liveMs != null ? <>{ms(m.liveMs)} <span className="dim">ms</span></> : <span className="dim">no reply</span>}</td>
+                <td>{onList(m.server.ip) ? <Status level="good">On the list</Status> : <span className="dim">Not shared yet</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p className="small muted your-empty">None confirmed yet.</p>
+      )}
+      {unconfirmed > 0 && (
+        <p className="small muted your-empty">
+          {unconfirmed} more found but their region isn't confirmed, so they stay private.{' '}
+          <button className="btn link small" onClick={() => nav('/servers?tab=find')}>Confirm in Find my server</button>
+        </p>
+      )}
+    </section>
   );
 }

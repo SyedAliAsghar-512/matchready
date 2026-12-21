@@ -116,6 +116,14 @@ impl IpInfoResolver {
                 }
             }
         }
+        // 4) known game-server ranges with no public owner still get a name and country
+        for ip in &missing {
+            if let Some(g) = cfg.game_host(*ip) {
+                let e = out.entry(*ip).or_default();
+                e.owner.get_or_insert_with(|| g.owner.clone());
+                e.country.get_or_insert_with(|| g.country.clone());
+            }
+        }
         let mut cache = self.cache.lock().unwrap_or_else(|p| p.into_inner());
         for (ip, m) in &out {
             cache.insert(*ip, m.clone());

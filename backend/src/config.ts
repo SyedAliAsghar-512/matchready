@@ -5,6 +5,7 @@ import ispsJson from "../../shared/config/isps.json";
 import streamingJson from "../../shared/config/streaming.json";
 import citiesJson from "../../shared/config/cities.json";
 import type { Env } from "./env";
+import { parseIPv4 } from "./lib/ip";
 
 export type RegionId = "me" | "asia" | "eu" | "krjp" | "na" | "sa" | "af";
 export const REGION_IDS: readonly RegionId[] = ["me", "asia", "eu", "krjp", "na", "sa", "af"];
@@ -86,6 +87,24 @@ export const HOSTING_OWNERS: Record<number, string> = {
   37963: "Alibaba Cloud",
   133929: "Tencent Cloud",
 };
+
+/**
+ * Game-server ranges with no public route owner (no ASN), e.g. PUBG MOBILE's Pakistani servers
+ * at Multinet Broadband. Reports for these IPs are accepted like hosting ASNs.
+ */
+export function gameHostFor(ipText: string): { owner: string; country: string } | null {
+  const n = parseIPv4(ipText);
+  if (n === null) return null;
+  for (const g of (ispsJson as { gameHostPrefixes?: { prefix: string; owner: string; country: string }[] }).gameHostPrefixes ?? []) {
+    const [base, bitsText] = g.prefix.split("/");
+    const b = parseIPv4(base);
+    const bits = Number(bitsText);
+    if (b === null || !(bits >= 8 && bits <= 32)) continue;
+    const mask = bits === 32 ? 0xffffffff : (0xffffffff << (32 - bits)) >>> 0;
+    if (((n & mask) >>> 0) === ((b & mask) >>> 0)) return { owner: g.owner, country: g.country };
+  }
+  return null;
+}
 
 /** Hosting / cloud ASN allow-list: isps.json hostingAsns + the contract's list + HOSTING_ASNS_EXTRA. */
 export function hostingAsns(env: Pick<Env, "HOSTING_ASNS_EXTRA">): Set<number> {

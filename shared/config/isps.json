@@ -350,5 +350,13 @@
     139341,
     37963,
     133929
+  ],
+  "gameHostPrefixes": [
+    {
+      "prefix": "43.245.204.0/22",
+      "owner": "Multinet Broadband",
+      "country": "PK",
+      "note": "PUBG MOBILE server-list servers answering in 13-15 ms from Pakistan (found with an iPhone capture, Dec 2026). No public route owner (ASN), so they are allowed by prefix."
+    }
   ]
 }

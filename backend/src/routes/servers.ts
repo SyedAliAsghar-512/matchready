@@ -1,6 +1,6 @@
 // GET /v1/servers (app only), POST /v1/servers/report
 import type { Env } from "../env";
-import { canonicalCity, hostingAsns, ispForAsn, isRegionId } from "../config";
+import { canonicalCity, gameHostFor, hostingAsns, ispForAsn, isRegionId } from "../config";
 import { installHash } from "../lib/crypto";
 import { HttpError, appClientVersion, json, readJson } from "../lib/http";
 import { isPublicIp, parseIp } from "../lib/ip";
@@ -191,9 +191,12 @@ export async function reportServer(c: Ctx): Promise<Response> {
   }
 
   // Owner check: the IP must belong to a known hosting / cloud network.
+  // Known game-server ranges without a public owner (PUBG MOBILE's Pakistani servers) pass too.
   const info = (await lookupIps(env, [ip], { budget: 1, now })).get(ip.text) ?? null;
-  if (!info || info.asn === null) return reject("asn-unknown");
-  if (!hostingAsns(env).has(info.asn)) return reject("not-hosting-asn");
+  if (!gameHostFor(ip.text)) {
+    if (!info || info.asn === null) return reject("asn-unknown");
+    if (!hostingAsns(env).has(info.asn)) return reject("not-hosting-asn");
+  }
 
   const isp = ispForAsn(ispAsn);
   const ins = await env.DB.prepare(

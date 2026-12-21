@@ -453,6 +453,17 @@ export async function invoke(cmd: string, a: Record<string, unknown>): Promise<u
       lastCapture = captureResult(c);
       return lastCapture;
     }
+    case 'my_servers': {
+      await sleep(300);
+      const ok = (lastCapture?.regionServers ?? []).filter((r) => r.confidence === 'high');
+      return ok.map((r) => ({ server: r.server, confirmed: true, foundMs: r.rttMs, liveMs: r.rttMs, gameMs: null }));
+    }
+    case 'share_my_servers': {
+      await sleep(500);
+      const ok = (lastCapture?.regionServers ?? []).filter((r) => r.confidence === 'high');
+      if (!ok.length) throw { code: 'nothing-confirmed', message: "Confirm your servers first: Find my server, then type what the game's server list shows." };
+      return ok.map((r) => ({ ip: r.server.ip, accepted: true, reason: null }));
+    }
     case 'confirm_regions': {
       // same pairing as the app: each typed region gets the unclaimed server with the closest ping
       if (!lastCapture) throw { code: 'no-capture', message: 'Find the servers first, then type what the game shows.' };

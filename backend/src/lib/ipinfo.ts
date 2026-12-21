@@ -1,7 +1,7 @@
 // IP owner lookup: RIPEstat prefix-overview (ASN + holder) and RIPE IPmap (city / country),
 // cached for 7 days in D1. Failures degrade to nulls and are never cached.
 import type { Env } from "../env";
-import { HOSTING_OWNERS, ispForAsn } from "../config";
+import { HOSTING_OWNERS, gameHostFor, ispForAsn } from "../config";
 import { isPublicIp, type ParsedIp } from "./ip";
 import { DAY } from "./time";
 
@@ -199,6 +199,15 @@ export async function lookupIps(env: Env, ips: ParsedIp[], opts: LookupOptions =
   });
   if (writes.length) await env.DB.batch(writes);
 
-  for (const ip of wanted) out.set(ip, cached.get(ip) ?? fetched.get(ip) ?? { ...EMPTY_INFO });
+  for (const ip of wanted) {
+    const info = { ...(cached.get(ip) ?? fetched.get(ip) ?? EMPTY_INFO) };
+    // known game-server ranges with no public owner still get a name and country
+    const host = gameHostFor(ip);
+    if (host) {
+      info.owner ??= host.owner;
+      info.country ??= host.country;
+    }
+    out.set(ip, info);
+  }
   return out;
 }

@@ -8,7 +8,7 @@ import type {
 } from './types';
 import type {
   AppError, CaptureInterface, CaptureMode, CaptureReceived, CaptureStatus, CheckErrorEvent, HistoryItem, MonitorResult,
-  NetworkInfoBundle, PhoneMode, ReportOptions, SharingResult, SpeedResult,
+  MyServer, NetworkInfoBundle, PhoneMode, ReportOptions, ShareOutcome, SharingResult, SpeedResult,
 } from './extra-types';
 
 export const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -116,6 +116,8 @@ export const api = {
   readScreen: () => call<GamePingReading>('read_screen'),
   saveGameReading: (reading: GamePingReading) => call<void>('save_game_reading', { reading }),
   confirmRegions: (reading: GamePingReading) => call<CaptureResult>('confirm_regions', { reading }),
+  myServers: () => call<MyServer[]>('my_servers'),
+  shareMyServers: () => call<ShareOutcome[]>('share_my_servers'),
   sharingStart: (fromInterface: string, toInterface: string) =>
     call<SharingResult>('sharing_start', { fromInterface, toInterface }),
   sharingStop: (undoToken: string) => call<void>('sharing_stop', { undoToken }),

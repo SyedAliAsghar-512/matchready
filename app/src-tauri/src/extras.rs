@@ -30,6 +30,9 @@ pub struct ExtrasState {
 struct FoundRecord {
     server: GameServer,
     rtt_ms: Option<f64>,
+    /// how the capture was made (older records have none)
+    #[serde(default)]
+    setup: Option<ConnectionSetup>,
 }
 
 fn found_path(state: &AppState) -> std::path::PathBuf {
@@ -50,10 +53,10 @@ fn write_found(state: &AppState, list: &[FoundRecord]) {
 pub fn remember_found(state: &AppState, result: &CaptureResult) {
     let mut fresh: Vec<FoundRecord> = Vec::new();
     if let Some(m) = &result.match_server {
-        fresh.push(FoundRecord { server: m.clone(), rtt_ms: result.flows.iter().find(|f| f.remote_ip == m.ip).and_then(|f| f.rtt_ms) });
+        fresh.push(FoundRecord { server: m.clone(), rtt_ms: result.flows.iter().find(|f| f.remote_ip == m.ip).and_then(|f| f.rtt_ms), setup: Some(result.setup) });
     }
     for r in &result.region_servers {
-        fresh.push(FoundRecord { server: r.server.clone(), rtt_ms: r.rtt_ms });
+        fresh.push(FoundRecord { server: r.server.clone(), rtt_ms: r.rtt_ms, setup: Some(result.setup) });
     }
     if fresh.is_empty() {
         return;
@@ -391,6 +394,105 @@ async fn share_findings(state: &AppState, result: &CaptureResult, reading: Optio
             let _ = api.report_server(&rep).await;
         }
     });
+}
+
+/// A server this player found, for the "Your servers" list.
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MyServer {
+    pub server: GameServer,
+    /// region confirmed against the game's own server list
+    pub confirmed: bool,
+    /// ping when it was found
+    pub found_ms: Option<f64>,
+    /// ping right now from this computer (confirmed servers only)
+    pub live_ms: Option<f64>,
+    /// what the game's server list showed for its region, as the player typed it
+    pub game_ms: Option<f64>,
+}
+
+fn with_known_owner(state: &AppState, mut s: GameServer) -> GameServer {
+    if let Ok(ip) = s.ip.parse::<IpAddr>() {
+        if let Some(g) = state.engine.config().game_host(ip) {
+            s.owner.get_or_insert_with(|| g.owner.clone());
+            s.country.get_or_insert_with(|| g.country.clone());
+        }
+    }
+    s
+}
+
+fn last_reading(state: &AppState) -> Option<GamePingReading> {
+    state.history.lock().recent_readings(1).ok().and_then(|v| v.into_iter().next())
+}
+
+#[tauri::command]
+pub async fn my_servers(state: State<'_, AppState>) -> Res<Vec<MyServer>> {
+    let list = read_found(&state);
+    let confirmed_ips: Vec<String> = list.iter().filter(|r| r.server.confidence != Confidence::Low).map(|r| r.server.ip.clone()).collect();
+    let live = ping_ips(&state, confirmed_ips).await;
+    let reading = last_reading(&state);
+    let mut out: Vec<MyServer> = list
+        .into_iter()
+        .map(|r| {
+            let confirmed = r.server.confidence != Confidence::Low;
+            let live_ms = r.server.ip.parse::<IpAddr>().ok().and_then(|ip| live.get(&ip).copied());
+            let game_ms = confirmed.then(|| reading.as_ref().and_then(|g| g.regions.iter().find(|x| x.region_id == r.server.region_id).and_then(|x| x.ms))).flatten();
+            MyServer { server: with_known_owner(&state, r.server), confirmed, found_ms: r.rtt_ms, live_ms, game_ms }
+        })
+        .collect();
+    out.sort_by(|a, b| b.confirmed.cmp(&a.confirmed).then(a.found_ms.unwrap_or(f64::MAX).total_cmp(&b.found_ms.unwrap_or(f64::MAX))));
+    Ok(out)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShareOutcome {
+    pub ip: String,
+    pub accepted: bool,
+    pub reason: Option<String>,
+}
+
+/// Send the player's confirmed servers to the community list. Runs only when the player presses
+/// the button (that press is the consent, even with automatic sharing off).
+#[tauri::command]
+pub async fn share_my_servers(state: State<'_, AppState>) -> Res<Vec<ShareOutcome>> {
+    let list: Vec<FoundRecord> = read_found(&state).into_iter().filter(|r| r.server.confidence != Confidence::Low).collect();
+    if list.is_empty() {
+        return Err(AppError::new("nothing-confirmed", "Confirm your servers first: Find my server, then type what the game's server list shows."));
+    }
+    let settings = state.settings.lock().get();
+    let isp = state.engine.isp(settings.city.clone(), settings.isp_override.as_deref()).await;
+    let reading = last_reading(&state);
+    let live = ping_ips(&state, list.iter().map(|r| r.server.ip.clone()).collect()).await;
+    let api = state.engine.api().clone();
+    let futs = list.into_iter().map(|r| {
+        let api = api.clone();
+        let game_ms = reading.as_ref().and_then(|g| g.regions.iter().find(|x| x.region_id == r.server.region_id).and_then(|x| x.ms));
+        let measured_ms = r.server.ip.parse::<IpAddr>().ok().and_then(|ip| live.get(&ip).copied());
+        let rep = netcore::api::ServerReport {
+            install_id: settings.install_id.clone(),
+            app_version: state.app_version.clone(),
+            ip: r.server.ip.clone(),
+            region_id: r.server.region_id,
+            kind: r.server.kind.clone(),
+            mode: r.server.mode.clone(),
+            isp_asn: isp.asn,
+            city: isp.city.clone(),
+            setup: r.setup.unwrap_or(ConnectionSetup::None),
+            game_ms,
+            measured_ms,
+            rtt_from_capture_ms: r.rtt_ms,
+            at: chrono::Utc::now().to_rfc3339(),
+        };
+        async move {
+            match api.report_server(&rep).await {
+                // already sent this hour still means it is on the list
+                Ok(a) => ShareOutcome { ip: rep.ip, accepted: a.accepted || a.reason.as_deref() == Some("duplicate"), reason: a.reason },
+                Err(e) => ShareOutcome { ip: rep.ip, accepted: false, reason: Some(e.message) },
+            }
+        }
+    });
+    Ok(futures::future::join_all(futs).await)
 }
 
 /// Ping the given IPs from this computer (ICMP, a few probes each, in parallel).
