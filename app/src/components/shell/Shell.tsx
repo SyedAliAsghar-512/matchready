@@ -14,11 +14,14 @@ import { IC } from '../ui';
 import { ReportProblem } from './ReportProblem';
 import './shell.css';
 
+/** The MatchReady mark: a ping line shaped like an "M" ending in a live dot (same as the app icon). */
 export function Logo({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 18 18" aria-hidden>
-      <circle cx="9" cy="9" r="7.25" fill="none" stroke="var(--accent)" strokeWidth="1.5" />
-      <path d="M3.6 9.6h2.6l1.4-3.4 2.3 6 1.5-2.6h3" fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
+      <rect width="32" height="32" rx="7" fill="var(--bg-1)" />
+      <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="none" stroke="var(--line-strong)" />
+      <path d="M4.5 20H8.5L12 9.5L16 17L20 9.5L23.5 20H25" fill="none" stroke="var(--accent)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="27.6" cy="20" r="1.9" fill="var(--accent)" />
     </svg>
   );
 }
